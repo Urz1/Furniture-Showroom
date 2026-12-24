@@ -1,0 +1,7 @@
+# Raw sources (assets-src/) and review captures stay on the dev machine: they are git-ignored and
+# never pushed. Deployed assets in public/ are plain git files, so a deploy needs no Git LFS.
+# Heavy formats that should never be committed outside public/ go to LFS if they ever are.
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.webm filter=lfs diff=lfs merge=lfs -text
+*.exr filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text
