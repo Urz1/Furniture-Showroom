@@ -1,0 +1,40 @@
+{
+  "id": "smoke-soft",
+  "fps": 12,
+  "frameCount": 120,
+  "digits": 4,
+  "grey": true,
+  "tiers": {
+    "low": {
+      "width": 640,
+      "height": 338,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 320608
+      }
+    },
+    "medium": {
+      "width": 960,
+      "height": 508,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 543975
+      }
+    },
+    "high": {
+      "width": 1280,
+      "height": 676,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 831811
+      }
+    }
+  },
+  "source": "assets-src/elements/smoke_soft_9694805/9694805-uhd_4096_2160_25fps.mp4"
+}

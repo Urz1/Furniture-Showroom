@@ -1,0 +1,40 @@
+{
+  "id": "sawdust-spray",
+  "fps": 25,
+  "frameCount": 60,
+  "digits": 4,
+  "grey": true,
+  "tiers": {
+    "low": {
+      "width": 480,
+      "height": 270,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 559923
+      }
+    },
+    "medium": {
+      "width": 640,
+      "height": 360,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 919831
+      }
+    },
+    "high": {
+      "width": 960,
+      "height": 540,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 1818682
+      }
+    }
+  },
+  "source": "assets-src/elements/powder_burst_3045163/3045163-hd_1920_1080_25fps.mp4"
+}

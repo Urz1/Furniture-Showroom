@@ -1,0 +1,141 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LinearFilter, SRGBColorSpace, Texture, type WebGLRenderer } from 'three';
+import { STREAMING } from '@/three/config';
+
+// Node has no ImageBitmap: a stand-in the queue recognises as a plain image.
+class FakeBitmap {
+  constructor(
+    public width: number,
+    public height: number,
+  ) {}
+}
+vi.stubGlobal('ImageBitmap', FakeBitmap);
+
+const { drainGpuWork, drainUploads, queueGpuWork, uploadAsync, uploadsPending, uploadsQueued } =
+  await import('./uploadQueue');
+
+/** A renderer that records what the queue asks of it. */
+function fakeRenderer() {
+  const props = new Map<object, Record<string, unknown>>();
+  const calls = { init: 0, strips: [] as number[], mips: 0 };
+  const ctx = {
+    TEXTURE_2D: 1,
+    UNPACK_FLIP_Y_WEBGL: 2,
+    UNPACK_PREMULTIPLY_ALPHA_WEBGL: 3,
+    UNPACK_ALIGNMENT: 4,
+    UNPACK_COLORSPACE_CONVERSION_WEBGL: 5,
+    UNPACK_SKIP_ROWS: 6,
+    NONE: 0,
+    RGBA: 7,
+    UNSIGNED_BYTE: 8,
+    pixelStorei: () => {},
+    texSubImage2D: (_t: number, _l: number, _x: number, _y: number, _w: number, rows: number) =>
+      calls.strips.push(rows),
+    generateMipmap: () => calls.mips++,
+  };
+  const getProps = (o: object): Record<string, unknown> => {
+    if (!props.has(o)) props.set(o, {});
+    return props.get(o)!;
+  };
+  const gl = {
+    capabilities: { isWebGL2: true, maxTextureSize: 16384 },
+    properties: { get: getProps },
+    initTexture: (t: Texture) => {
+      calls.init++;
+      const p = getProps(t);
+      p.__webglTexture = {};
+      p.__version = t.version;
+    },
+    getContext: () => ctx,
+    state: { bindTexture: () => {} },
+  } as unknown as WebGLRenderer;
+  return { gl, calls };
+}
+
+function bitmapTexture(width: number, height: number): Texture {
+  const t = new Texture(new FakeBitmap(width, height) as unknown as ImageBitmap);
+  t.colorSpace = SRGBColorSpace;
+  t.flipY = false;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** Runs frames until the queue is empty (bounded). */
+function drainAll(gl: WebGLRenderer, max = 1000): number {
+  let frames = 0;
+  while (uploadsPending() && frames < max) {
+    if (!drainGpuWork()) drainUploads(gl);
+    frames++;
+  }
+  return frames;
+}
+
+afterEach(() => {
+  expect(uploadsQueued()).toBe(0);
+});
+
+describe('uploadQueue', () => {
+  it('streams a big image in strips, then builds its mipmaps', async () => {
+    const { gl, calls } = fakeRenderer();
+    drainUploads(gl); // a renderer is draining
+    const t = bitmapTexture(2048, 2048);
+    const done = uploadAsync(t);
+    drainAll(gl);
+    await done;
+    const rows = Math.floor(STREAMING.stripPixels / 2048);
+    expect(calls.init).toBe(1); // allocation only, through three
+    expect(calls.strips.length).toBe(Math.ceil(2048 / rows));
+    expect(calls.strips.reduce((a, b) => a + b, 0)).toBe(2048);
+    expect(calls.mips).toBe(1);
+  });
+
+  it('uploads small or unmipped images whole, and skips mipmaps when filtering has none', async () => {
+    const { gl, calls } = fakeRenderer();
+    drainUploads(gl);
+    const small = bitmapTexture(256, 256);
+    const flat = bitmapTexture(4096, 2048);
+    flat.minFilter = LinearFilter;
+    flat.generateMipmaps = false;
+    const done = uploadAsync(small, flat);
+    drainAll(gl);
+    await done;
+    expect(calls.init).toBe(2);
+    expect(calls.mips).toBe(0);
+    expect(calls.strips.reduce((a, b) => a + b, 0)).toBe(2048); // only the big one streamed
+  });
+
+  it('resolves for a texture disposed mid-stream and stops streaming it', async () => {
+    const { gl, calls } = fakeRenderer();
+    drainUploads(gl);
+    const t = bitmapTexture(2048, 2048);
+    const done = uploadAsync(t);
+    drainUploads(gl); // start
+    drainUploads(gl); // one strip
+    t.dispose();
+    await done;
+    drainAll(gl);
+    expect(calls.strips.length).toBe(1);
+  });
+
+  it('resolves at once when no renderer drains the queue', async () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
+    vi.advanceTimersByTime(STREAMING.drainerIdleSeconds * 1000 * 4);
+    const t = bitmapTexture(2048, 2048);
+    await uploadAsync(t);
+    expect(uploadsQueued()).toBe(0);
+    vi.useRealTimers();
+  });
+
+  it('runs GPU jobs one per frame ahead of uploads, and cancels on request', () => {
+    const { gl } = fakeRenderer();
+    const ran: number[] = [];
+    queueGpuWork(() => ran.push(1));
+    const cancel = queueGpuWork(() => ran.push(2));
+    queueGpuWork(() => ran.push(3));
+    cancel();
+    expect(drainGpuWork()).toBe(true);
+    expect(ran).toEqual([1]);
+    drainAll(gl);
+    expect(ran).toEqual([1, 3]);
+  });
+});

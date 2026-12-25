@@ -1,0 +1,30 @@
+{
+  "id": "workshop-set",
+  "kind": "photos",
+  "sources": [
+    "assets-src/hdri/carpentry_shop_02/carpentry_shop_02_4k.hdr"
+  ],
+  "tiers": {
+    "low": {
+      "files": [
+        "set-2048.avif",
+        "floor.avif"
+      ],
+      "bytes": 118126
+    },
+    "medium": {
+      "files": [
+        "set-2048.avif",
+        "floor.avif"
+      ],
+      "bytes": 118126
+    },
+    "high": {
+      "files": [
+        "set-4096.avif",
+        "floor.avif"
+      ],
+      "bytes": 311845
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "smoke-wisps",
+  "fps": 12,
+  "frameCount": 120,
+  "digits": 4,
+  "grey": true,
+  "tiers": {
+    "low": {
+      "width": 480,
+      "height": 270,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 192870
+      }
+    },
+    "medium": {
+      "width": 640,
+      "height": 360,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 251899
+      }
+    },
+    "high": {
+      "width": 960,
+      "height": 540,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 389438
+      }
+    }
+  },
+  "source": "assets-src/elements/smoke_wisps_855024/855024-hd_1920_1080_25fps.mp4"
+}

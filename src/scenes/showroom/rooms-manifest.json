@@ -1,0 +1,44 @@
+{
+  "rooms": {
+    "dining": {
+      "id": "old_room",
+      "light": "/hdri/showroom/old_room-light.hdr",
+      "set": {
+        "low": "/textures/showroom/old_room-2048.avif",
+        "medium": "/textures/showroom/old_room-2048.avif",
+        "high": "/textures/showroom/old_room-4096.avif"
+      },
+      "window": [0.638, 0.224, -0.736]
+    },
+    "living": {
+      "id": "lebombo",
+      "light": "/hdri/showroom/lebombo-light.hdr",
+      "set": {
+        "low": "/textures/showroom/lebombo-2048.avif",
+        "medium": "/textures/showroom/lebombo-2048.avif",
+        "high": "/textures/showroom/lebombo-4096.avif"
+      },
+      "window": [-0.951, 0.227, -0.209]
+    },
+    "bedroom": {
+      "id": "small_empty_room_1",
+      "light": "/hdri/showroom/small_empty_room_1-light.hdr",
+      "set": {
+        "low": "/textures/showroom/small_empty_room_1-2048.avif",
+        "medium": "/textures/showroom/small_empty_room_1-2048.avif",
+        "high": "/textures/showroom/small_empty_room_1-4096.avif"
+      },
+      "window": [0.004, 0.121, 0.993]
+    },
+    "office": {
+      "id": "small_empty_room_4",
+      "light": "/hdri/showroom/small_empty_room_4-light.hdr",
+      "set": {
+        "low": "/textures/showroom/small_empty_room_4-2048.avif",
+        "medium": "/textures/showroom/small_empty_room_4-2048.avif",
+        "high": "/textures/showroom/small_empty_room_4-4096.avif"
+      },
+      "window": [0.113, 0.104, -0.988]
+    }
+  }
+}

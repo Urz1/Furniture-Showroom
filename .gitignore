@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+.DS_Store
+coverage/
+reports/
+test-results/
+playwright-report/
+e2e/screenshots/
+/public/gpu-benchmarks/

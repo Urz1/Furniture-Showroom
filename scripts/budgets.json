@@ -1,0 +1,50 @@
+{
+  "$comment": "Asset budgets per scene, in KB (1 KB = 1024 bytes), measured on optimised output in public/{models,textures,hdri}/<scene>/. forest is the first scene, so it holds the 4 MB first-scene budget from CLAUDE.md. maxTextureSize is the largest allowed texture edge in px. grain holds the real wood scans at two sizes (2048 for medium/high, 1024 for low); a visitor downloads one size only (about 2.4 MB or 0.6 MB). lab holds the dev-only /lab/realism assets (the page 404s in production). showroom holds every room's photo (2048 and 4096 AVIF) and light HDR, plus each furniture model at two sizes (full and -low); a visitor downloads one size of each (about 4 MB on high, 2.5 MB on low), and only the rooms near the walk.",
+  "maxTextureSize": 2048,
+  "scenes": {
+    "forest": {
+      "maxKB": 4096
+    },
+    "grain": {
+      "maxKB": 3072
+    },
+    "workshop": {
+      "maxKB": 6144
+    },
+    "showroom": {
+      "maxKB": 12288
+    },
+    "city": {
+      "maxKB": 3072
+    },
+    "lab": {
+      "maxKB": 6144
+    }
+  },
+  "defaultSceneMaxKB": 2048,
+  "media": {
+    "$comment": "Per tier, in KB, for one image sequence (one format) or one splat: a visitor downloads a single tier. Sequences load progressively (every 8th frame first), so the first pass is about 1/8 of this. Overrides by id. photoKB is one photo set at one tier (all its photos). forest-walk is the whole forest chapter as one 25 s clip (254 frames at 10 fps); its first pass (every 8th frame) is about 1.1 / 2.1 / 4.1 MB, and the rest streams while the visitor scrolls.",
+    "sequenceKB": {
+      "low": 6144,
+      "medium": 16384,
+      "high": 32768
+    },
+    "splatKB": {
+      "low": 3072,
+      "medium": 6144,
+      "high": 12288
+    },
+    "photoKB": {
+      "low": 1024,
+      "medium": 2048,
+      "high": 3072
+    },
+    "overrides": {
+      "forest-walk": {
+        "low": 9216,
+        "medium": 17920,
+        "high": 34304
+      }
+    }
+  }
+}

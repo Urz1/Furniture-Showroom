@@ -1,0 +1,40 @@
+{
+  "id": "wood-closeup",
+  "fps": 24,
+  "frameCount": 144,
+  "digits": 4,
+  "grey": false,
+  "tiers": {
+    "low": {
+      "width": 854,
+      "height": 480,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 5109959
+      }
+    },
+    "medium": {
+      "width": 1280,
+      "height": 720,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 12984051
+      }
+    },
+    "high": {
+      "width": 1920,
+      "height": 1080,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 31259929
+      }
+    }
+  },
+  "source": "assets-src/footage/wood_closeup_7830752/7830752-hd_1920_1080_30fps.mp4"
+}

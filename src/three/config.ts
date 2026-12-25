@@ -1,0 +1,65 @@
+import type { Vector3Tuple } from 'three';
+
+/** Stage 0 canvas defaults. The camera rig in src/story takes over from Stage 1. */
+export const CANVAS_CONFIG = {
+  /** Initial camera before the story camera rig exists. */
+  camera: { position: [0, 1.6, 5] as Vector3Tuple, fov: 40, near: 0.1, far: 500 },
+  /** Clear colour, matches --poster-bottom so the fade from poster is seamless. */
+  clearColor: '#0e1615',
+} as const;
+
+/** Query parameter that enables the leva debug panel. */
+export const DEBUG_QUERY_PARAM = 'debug';
+
+/** Streaming assets to the GPU without hitches (src/three/loaders/uploadQueue.ts). */
+export const STREAMING = {
+  /** Pixels per strip when a big image texture is streamed to the GPU (uploadQueue.ts): 2048 x
+   *  256 copied in 3-6 ms on an integrated GPU, where the whole 2048² image took 20-175 ms. */
+  stripPixels: 2048 * 256,
+  /** uploadAsync waits for the queue only if a renderer drained it this recently (s); otherwise
+   *  (a page without StoryRenderer) it resolves at once and three uploads on first use. */
+  drainerIdleSeconds: 0.5,
+  /** A multi-pass frame slower than this (s) skips its upload step (StoryRenderer): the hand-over
+   *  frames are the GPU's heaviest, and room lights streaming through them cost 0.1-0.17 s stalls
+   *  (measured). Between 60 Hz (0.0167) and 30 Hz (0.033). */
+  busyFrameSeconds: 1 / 45,
+  /** The canvas shows (fading over the poster) after this many smooth frames in a row with no
+   *  warm-up or upload pending (SettleGate.tsx)... */
+  settleFrames: 20,
+  /** ...a frame counting as smooth under this many seconds (two frames at 60 Hz)... */
+  settleFrameSeconds: 1 / 30,
+  /** ...or after this many seconds whatever happens, so a slow device never waits on the poster. */
+  settleTimeoutSeconds: 6,
+  /** Frames between the last shader compile and the warm-up renders (StoryRenderer warmUp).
+   *  Without KHR_parallel_shader_compile nothing can ask whether a shader is ready, so this gives
+   *  the driver time to finish in the background (0.5 s was too short for a whole scene: the
+   *  render then waited 0.4-1 s, measured). With the extension the renders wait for readiness. */
+  warmRenderDelayFrames: 120,
+  /** Seconds to wait for a parsing worker to report it loaded before parsing on the main thread
+   *  instead (a worker that fails to load under Next never fires onerror). */
+  workerReadySeconds: 5,
+} as const;
+
+/**
+ * Adaptive resolution (src/three/quality/AdaptiveResolution.tsx): every device keeps its frame
+ * rate by trading pixels, in small steps with hysteresis, never by dropping frames.
+ */
+export const ADAPTIVE_RESOLUTION = {
+  /** Frame rate to hold: desktop 60, touch devices 30 (CLAUDE.md quality bar). */
+  targetFps: { desktop: 60, touch: 30 },
+  /** A frame counts as slow above this share of the target frame time. */
+  slowFactor: 1.25,
+  /** Seconds per measuring window. */
+  windowSeconds: 1,
+  /** Step down when more than this share of a window's frames were slow. */
+  dropShare: 0.3,
+  /** Step up after this many windows in a row with almost no slow frames (below raiseShare). */
+  raiseAfterWindows: 4,
+  raiseShare: 0.03,
+  /** Resolution step (share of the tier's DPR). */
+  step: 0.1,
+  /** Frames longer than this are not the GPU's fault (tab switch, asset arrival): ignored. */
+  ignoreFrameMs: 250,
+  /** Seconds after start before measuring (first assets arriving). */
+  settleSeconds: 2,
+} as const;

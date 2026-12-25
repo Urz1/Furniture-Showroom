@@ -1,0 +1,40 @@
+{
+  "id": "dust-falling",
+  "fps": 25,
+  "frameCount": 150,
+  "digits": 4,
+  "grey": true,
+  "tiers": {
+    "low": {
+      "width": 640,
+      "height": 360,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 2949994
+      }
+    },
+    "medium": {
+      "width": 960,
+      "height": 540,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 5346251
+      }
+    },
+    "high": {
+      "width": 1280,
+      "height": 720,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 8271318
+      }
+    }
+  },
+  "source": "assets-src/elements/dust_falling_9665237/9665237-hd_1920_1080_25fps.mp4"
+}

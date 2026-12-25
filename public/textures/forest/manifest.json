@@ -1,0 +1,39 @@
+{
+  "id": "forest-photos",
+  "kind": "photos",
+  "sources": [
+    "assets-src/photos/log_end_4153349/pexels-photo-4153349.jpeg",
+    "assets-src/photos/log_macro_4354638/pexels-photo-4354638.jpeg",
+    "assets-src/photos/board_flat_129733/pexels-photo-129733.jpeg",
+    "assets-src/footage/forest_walk_6487246/6487246-uhd_3840_2160_24fps.mp4"
+  ],
+  "tiers": {
+    "low": {
+      "files": [
+        "end-1536.avif",
+        "macro-1024.avif",
+        "board-1024.avif",
+        "walk-end-1920.avif"
+      ],
+      "bytes": 939652
+    },
+    "medium": {
+      "files": [
+        "end-2048.avif",
+        "macro-1536.avif",
+        "board-1536.avif",
+        "walk-end-2560.avif"
+      ],
+      "bytes": 1705547
+    },
+    "high": {
+      "files": [
+        "end-3072.avif",
+        "macro-2304.avif",
+        "board-2048.avif",
+        "walk-end-3840.avif"
+      ],
+      "bytes": 3043865
+    }
+  }
+}

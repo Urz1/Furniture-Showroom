@@ -1,0 +1,20 @@
+{
+  "$comment": "Written by scripts/generate-map.ts. Do not edit by hand.",
+  "source": "standin",
+  "attribution": "Stand-in city layout (not real streets) until map data is approved",
+  "origin": {
+    "lat": 9.036,
+    "lng": 38.751
+  },
+  "bounds": {
+    "minX": -3467,
+    "maxX": 5553,
+    "minY": -6826,
+    "maxY": 1600
+  },
+  "counts": {
+    "buildings": 6495,
+    "roads": 127,
+    "parks": 9
+  }
+}

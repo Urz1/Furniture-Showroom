@@ -1,0 +1,40 @@
+{
+  "id": "sawdust-cloud",
+  "fps": 10,
+  "frameCount": 100,
+  "digits": 4,
+  "grey": true,
+  "tiers": {
+    "low": {
+      "width": 480,
+      "height": 270,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 385107
+      }
+    },
+    "medium": {
+      "width": 640,
+      "height": 360,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 657742
+      }
+    },
+    "high": {
+      "width": 800,
+      "height": 450,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 1046280
+      }
+    }
+  },
+  "source": "assets-src/elements/powder_burst_3045163/3045163-hd_1920_1080_25fps.mp4"
+}

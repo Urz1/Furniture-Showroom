@@ -1,0 +1,13 @@
+.next
+node_modules
+public
+assets-src
+reports
+playwright-report
+test-results
+package-lock.json
+CLAUDE.md
+Realism.md
+src/three/materials/woodGrain/scan-manifest.json
+src/scenes/forest/plates/photo-manifest.json
+src/scenes/workshop/oil-manifest.json

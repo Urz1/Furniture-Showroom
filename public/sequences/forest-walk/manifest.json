@@ -1,0 +1,40 @@
+{
+  "id": "forest-walk",
+  "fps": 10,
+  "frameCount": 254,
+  "digits": 4,
+  "grey": false,
+  "tiers": {
+    "low": {
+      "width": 854,
+      "height": 480,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 8923262
+      }
+    },
+    "medium": {
+      "width": 1280,
+      "height": 720,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 17648331
+      }
+    },
+    "high": {
+      "width": 1920,
+      "height": 1080,
+      "formats": [
+        "avif"
+      ],
+      "bytes": {
+        "avif": 33958581
+      }
+    }
+  },
+  "source": "assets-src/footage/forest_walk_6487246/6487246-uhd_3840_2160_24fps.mp4"
+}

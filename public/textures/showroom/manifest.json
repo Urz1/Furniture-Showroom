@@ -1,0 +1,39 @@
+{
+  "id": "showroom-rooms",
+  "kind": "photos",
+  "sources": [
+    "assets-src/hdri/old_room/old_room_4k.hdr",
+    "assets-src/hdri/lebombo/lebombo_4k.hdr",
+    "assets-src/hdri/small_empty_room_1/small_empty_room_1_4k.hdr",
+    "assets-src/hdri/small_empty_room_4/small_empty_room_4_4k.hdr"
+  ],
+  "tiers": {
+    "low": {
+      "files": [
+        "old_room-2048.avif",
+        "lebombo-2048.avif",
+        "small_empty_room_1-2048.avif",
+        "small_empty_room_4-2048.avif"
+      ],
+      "bytes": 186686
+    },
+    "medium": {
+      "files": [
+        "old_room-2048.avif",
+        "lebombo-2048.avif",
+        "small_empty_room_1-2048.avif",
+        "small_empty_room_4-2048.avif"
+      ],
+      "bytes": 186686
+    },
+    "high": {
+      "files": [
+        "old_room-4096.avif",
+        "lebombo-4096.avif",
+        "small_empty_room_1-4096.avif",
+        "small_empty_room_4-4096.avif"
+      ],
+      "bytes": 573785
+    }
+  }
+}
