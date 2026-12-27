@@ -1,7 +1,7 @@
 {
   "$comment": "Written by scripts/generate-map.ts. Do not edit by hand.",
-  "source": "standin",
-  "attribution": "Stand-in city layout (not real streets) until map data is approved",
+  "source": "osm",
+  "attribution": "© OpenStreetMap contributors",
   "origin": {
     "lat": 9.036,
     "lng": 38.751
@@ -13,8 +13,8 @@
     "maxY": 1600
   },
   "counts": {
-    "buildings": 6495,
-    "roads": 127,
-    "parks": 9
+    "buildings": 8725,
+    "roads": 7412,
+    "parks": 137
   }
 }

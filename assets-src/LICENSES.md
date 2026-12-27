@@ -120,8 +120,8 @@ the capture app and the number of photos.
 | File | Made by | Notes |
 |---|---|---|
 | Google Photorealistic 3D Tiles | Streamed at run time from Google's Map Tiles API (never stored), only with the client's key | Not an asset in this repo. Google's Map Tiles API terms apply; their attribution (logo and data credits) shows on screen with the city (src/scenes/city/GoogleTiles.tsx). |
-| city/map.glb | scripts/generate-map.ts (`--standin`) | Deterministic stand-in city, no outside data. When the OpenStreetMap data is fetched, its "(c) OpenStreetMap contributors" (ODbL) entry goes here. |
-| public/textures/city/map-low.webp | scripts/generate-map.ts | The low tier's top-down map image, drawn from the same stand-in city data as city/map.glb. Ours. |
+| city/map.glb | scripts/generate-map.ts, from assets-src/city/overpass.json | Built from OpenStreetMap data, © OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0, https://opendatacommons.org/licenses/odbl/). Downloaded once from the Overpass API (overpass-api.de) on 2026-12-27 (OSM base 2026-12-27T08:38:20Z): bbox 8.97461,38.71943 to 9.05039,38.80157 (central Addis Ababa), 21,185 ways, 14,579,596 bytes. The credit "© OpenStreetMap contributors" shows under the contact section wherever the map is on screen. `--standin` still builds the old synthetic city with no outside data. |
+| public/textures/city/map-low.webp | scripts/generate-map.ts | The low tier's top-down map image, drawn from the same OpenStreetMap data as city/map.glb (ODbL, credited as above). |
 | public/posters/table-reveal.jpg | e2e/table.spec.ts (a screenshot of our own render) | Static poster for the table reveal. It shows only assets already listed in this file (wood scans, room HDRI) under our grade. Rebuild it after the room changes. |
 | grade/tidwood-look.cube, public/grade/tidwood-look.png | scripts/generate-lut.ts | The one look LUT (Realism.md: one grade). Ours. |
 

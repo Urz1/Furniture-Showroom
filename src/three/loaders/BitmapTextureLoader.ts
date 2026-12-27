@@ -42,7 +42,11 @@ export class BitmapTextureLoader extends Loader<Texture> {
         // Flipped at decode (see BITMAP_OPTIONS): WebGL ignores UNPACK_FLIP_Y for ImageBitmaps.
         texture.flipY = false;
         texture.needsUpdate = true;
-        texture.addEventListener('dispose', () => bitmap.close());
+        // Never bitmap.close() on dispose: textures from useLoader are cached by URL and reused
+        // after a remount (always in dev's Strict Mode, and on scrolling back), and three
+        // re-uploads a disposed texture from texture.image. A closed bitmap uploads as a 0 x 0
+        // texture ("source data has been detached"): the city map went black that way. The
+        // bitmap is freed with the texture by the garbage collector.
         onLoad?.(texture);
         done();
       })

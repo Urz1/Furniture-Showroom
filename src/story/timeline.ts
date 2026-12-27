@@ -505,8 +505,10 @@ export const ATMOSPHERE: readonly AtmosphereKey[] = [
   { at: 0.893, background: '#d9d3c9', fog: '#d9d3c9', fogDensity: 0, placeholder: 0 },
   // ...then dusk over the city: blue air, a gentle fog that softens the far districts (density
   // per scene unit; the map is a 1:200 model, src/scenes/city/config.ts).
-  { at: 0.903, background: '#1a2232', fog: '#243049', fogDensity: 0.03, placeholder: 0 },
-  { at: 1, background: '#141b29', fog: '#1f2942', fogDensity: 0.014, placeholder: 0 },
+  // The closing overview stands ~40 units back to frame every branch: at 0.006 the far districts
+  // soften without the street grid of central Addis (real OSM data) fading out.
+  { at: 0.903, background: '#1a2232', fog: '#243049', fogDensity: 0.02, placeholder: 0 },
+  { at: 1, background: '#141b29', fog: '#1f2942', fogDensity: 0.006, placeholder: 0 },
 ];
 
 /**

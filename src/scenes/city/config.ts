@@ -70,8 +70,10 @@ export const CITY = {
     ground: '#2b3240',
     building: '#b9a58f',
     buildingRoughness: 0.9,
-    road: '#3d4554',
-    mainRoad: '#4a5263',
+    /** Streets a step lighter than the ground, main roads two, so real OSM streets read as a
+     *  grid from the overview (the stand-in's few wide roads needed less). */
+    road: '#475064',
+    mainRoad: '#626b82',
     water: '#1f3550',
     park: '#33413a',
     /** Dusk sky and its bounce off the ground, and a low cool key light from the west. */

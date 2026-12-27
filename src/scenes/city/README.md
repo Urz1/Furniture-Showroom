@@ -37,8 +37,13 @@ merged into one mesh (height from OSM `height`, else `building:levels` x 3.2 m, 
 are ribbons (width by class), water and parks are flat areas, street lights sit along main roads.
 Buildings thin out toward the map's edges so the model dissolves into the dusk.
 
-- **Source today: a stand-in.** A deterministic synthetic city (seeded grid, ring road, river,
-  parks), clearly not real streets. While it is in use the UI says so in place of the OSM credit.
+- **Source today: real streets.** OpenStreetMap data for central Addis Ababa, fetched once on
+  2026-12-27 into `assets-src/city/overpass.json` (14.6 MB, in Git LFS): 8,725 buildings and 7,412
+  roads after the edge fade. The UI credits "© OpenStreetMap contributors" (ODbL). The fetch took
+  about 17 minutes of Overpass server time; Node's fetch dropped the long transfer once, so a
+  re-fetch with curl and the query from `overpassQuery()` is the reliable path.
+- **Stand-in:** `npm run generate-map -- --standin` still builds the deterministic synthetic city
+  (seeded grid, ring road, river, parks), which says it is not real streets in place of the credit.
 - **Real streets:** `npm run generate-map -- --fetch` downloads OpenStreetMap data from the
   Overpass API (overpass-api.de) once into `assets-src/city/overpass.json` (cached; the build
   never calls Overpass), then builds from it. The attribution "© OpenStreetMap contributors"
@@ -46,9 +51,10 @@ Buildings thin out toward the map's edges so the model dissolves into the dusk.
   the frame budget. Multipolygon relations are not read (a stylised model; large parks and lakes
   mapped as relations will be missing).
 
-## Budgets (stand-in, high tier, closing view)
+## Budgets (OpenStreetMap, high tier, closing view)
 
-8 draw calls, ~79k triangles; shipped city assets 1.5 MB (budget 3 MB).
+10 draw calls, ~163k triangles; shipped city assets 2.1 MB (budget 3 MB; the stand-in was
+1.5 MB).
 
 ## Low tier
 
