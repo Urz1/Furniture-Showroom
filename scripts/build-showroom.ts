@@ -23,7 +23,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { center, dedup, meshopt, prune, textureCompress, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
-import { products } from '../src/content/products';
+import { stagingPieces } from '../src/content/staging';
 import { SHOWROOM } from '../src/scenes/showroom/config';
 import { downsample, readHdr, writeHdr, type HdrImage } from './lib/hdr';
 import { grade, toDisplay, turn } from './lib/photoSet';
@@ -137,7 +137,7 @@ async function buildPieces(): Promise<void> {
   mkdirSync(outDir, { recursive: true });
   for (const [slug, model] of Object.entries(SHOWROOM.models)) {
     if (model.kind !== 'scan') continue;
-    if (!products.some((p) => p.slug === slug)) throw new Error(`no product ${slug}`);
+    if (!stagingPieces.some((p) => p.slug === slug)) throw new Error(`no staging piece ${slug}`);
     const src = join(root, 'assets-src/scans', model.id, `${model.id}_2k.gltf`);
     if (!existsSync(src)) throw new Error(`missing scan ${src}`);
     for (const [suffix, edge] of [

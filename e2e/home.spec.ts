@@ -1,4 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { STREAMING } from '../src/three/config';
+
+/** The poster holds until the first scene settles, or STREAMING.settleTimeoutSeconds at the
+ *  latest; software WebGL never runs smooth frames, so it always waits that long (and loads
+ *  slowly when another worker is rendering too). */
+const POSTER_TIMEOUT = (STREAMING.settleTimeoutSeconds + 30) * 1000;
 
 /** These specs test the scroll engine and poster, not the forest's look (forest.spec.ts does). */
 const ENGINE_URL = '/?skipScenes=forest';
@@ -20,7 +26,9 @@ test('home shows the poster, then the WebGL canvas, with a clean console', async
   // The lazy 3D chunk mounts the canvas, then the poster fades out.
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.poster')).toHaveAttribute('data-hidden', 'true');
+  await expect(page.locator('.poster')).toHaveAttribute('data-hidden', 'true', {
+    timeout: POSTER_TIMEOUT,
+  });
 
   const hasWebGL2 = await canvas.evaluate((el: HTMLCanvasElement) => {
     // R3F already owns a webgl2 context; getContext returns it rather than creating a new one.

@@ -99,6 +99,10 @@ export const SHOWROOM = {
     /** Slow noise on the edge (share of the radius) and its frequency (per radius). */
     noise: 0.3,
     noiseFreq: 2.2,
+    /** Share of the window over which whatever the radius never reaches (the far window wall
+     *  of the room photo) fades in. From 0.85 it arrived in about one scroll step and read as a
+     *  flash (e2e/table.spec.ts); from 0.6 it eases in under the growing room. */
+    settle: [0.6, 1] as const,
   },
 
   /** The room photos (kits[theme].photo): backdrop widths per tier (2:1 equirect), AVIF

@@ -1,8 +1,7 @@
+import { stagingRooms, stagingPieces } from '@/content/staging';
 import { describe, expect, it } from 'vitest';
-import { branches } from '@/content/branches';
 import { formatSize } from '@/content/format';
-import { products } from '@/content/products';
-import type { Branch, Product } from '@/content/schemas';
+import type { StagingPiece, StagingRoom } from '@/content/schemas';
 import { buildRooms, roomOfPiece, ROOMS, type RoomPlan } from '../layout';
 import { INSPECT } from './config';
 import {
@@ -64,9 +63,9 @@ function inspectProblems(room: RoomPlan): string[] {
       const r = rect(p, st.p[0], st.p[2], p.rotY + a);
       const b = room.bounds;
       if (!cornersOf(r).every(([x, z]) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1))
-        problems.push(`${room.branch.slug}/${p.key} hits a wall at ${a.toFixed(2)}`);
+        problems.push(`${room.set.slug}/${p.key} hits a wall at ${a.toFixed(2)}`);
       if (others.some((o) => rectsOverlap(r, o)))
-        problems.push(`${room.branch.slug}/${p.key} hits a piece at ${a.toFixed(2)}`);
+        problems.push(`${room.set.slug}/${p.key} hits a piece at ${a.toFixed(2)}`);
     }
   }
   return problems;
@@ -108,25 +107,25 @@ function sphereOnScreen(room: RoomPlan, p: Pickable, card: CardLayout) {
 }
 
 const fifth = (): RoomPlan[] => {
-  const extra: Branch = { ...branches[1]!, slug: 'test-branch', name: 'Test Branch' };
-  const extraProducts: Product[] = products
-    .filter((p) => p.branch === branches[1]!.slug)
-    .map((p) => ({ ...p, slug: `${p.slug}-test`, branch: 'test-branch' }));
-  return buildRooms([...branches, extra], [...products, ...extraProducts]);
+  const extra: StagingRoom = { ...stagingRooms[1]!, slug: 'test-branch' };
+  const extraProducts: StagingPiece[] = stagingPieces
+    .filter((p) => p.room === stagingRooms[1]!.slug)
+    .map((p) => ({ ...p, slug: `${p.slug}-test`, room: 'test-branch' }));
+  return buildRooms([...stagingRooms, extra], [...stagingPieces, ...extraProducts]);
 };
 
 describe('inspect mode', () => {
   it('offers every product of a room, the hero table and each chair', () => {
     for (const room of ROOMS) {
       const slugs = new Set(pickables(room).map((p) => p.slug));
-      for (const p of products.filter((x) => x.branch === room.branch.slug))
+      for (const p of stagingPieces.filter((x) => x.room === room.set.slug))
         expect(slugs.has(p.slug), p.slug).toBe(true);
       expect(new Set(pickables(room).map((p) => p.key)).size).toBe(pickables(room).length);
     }
     expect(pickables(ROOMS[0]!).filter((p) => p.kind === 'chair').length).toBe(
       ROOMS[0]!.chairs.length,
     );
-    for (const p of products) expect(roomOfPiece(p.slug), p.slug).toBeGreaterThanOrEqual(0);
+    for (const p of stagingPieces) expect(roomOfPiece(p.slug), p.slug).toBeGreaterThanOrEqual(0);
   });
 
   it('a lifted piece never touches a wall or another piece as it turns', () => {
@@ -205,11 +204,11 @@ describe('inspect mode', () => {
   });
 
   it('shows sizes in inches to the nearest half inch', () => {
-    const p = products[0]!;
+    const p = stagingPieces[0]!;
     expect(formatSize(p)).toMatch(/ cm$/);
     const inch = formatSize(p, 'in');
     expect(inch).toMatch(/ in$/);
-    const w = Number(inch.split(' × ')[0]);
+    const w = Number(inch!.split(' × ')[0]);
     expect(Math.abs(w - p.dimensionsCm.width / 2.54)).toBeLessThanOrEqual(0.25);
   });
 });

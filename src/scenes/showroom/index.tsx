@@ -42,7 +42,7 @@ function ShowroomRoom({
     return off;
   }, [room, photo]);
   return (
-    <group ref={group} name={`room-${room.branch.slug}`}>
+    <group ref={group} name={`room-${room.set.slug}`}>
       {photo && (
         <RoomPhoto room={room} map={photo.map} shadows={shadows} shadowMapSize={shadowMapSize} />
       )}
@@ -75,7 +75,7 @@ export default function ShowroomScene() {
         <Inspector />
         {ROOMS.filter((r) => Math.abs(r.index - current) <= 1).map((room) => (
           <ShowroomRoom
-            key={room.branch.slug}
+            key={room.set.slug}
             room={room}
             shadows={shadows}
             shadowMapSize={t.shadowMapSize}

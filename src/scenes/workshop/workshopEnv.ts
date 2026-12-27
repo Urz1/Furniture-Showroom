@@ -12,6 +12,7 @@ import {
   PMREMGenerator,
   Scene,
   type Texture,
+  type WebGLRenderTarget,
 } from 'three';
 import { WORKSHOP } from './config';
 
@@ -21,7 +22,7 @@ const ROOM = 6;
 const WINDOW = { pos: [-2.9, 0.8, -0.4] as const, size: [1.6, 1.2] as const };
 const LAMP = { pos: [-0.3, 2.9, 0.4] as const, size: [0.9, 0.9] as const };
 
-function buildEnv(pmrem: PMREMGenerator): Texture {
+function buildEnv(pmrem: PMREMGenerator): WebGLRenderTarget {
   const scene = new Scene();
   const disposables: { dispose: () => void }[] = [];
   const add = (mesh: Mesh) => {
@@ -46,7 +47,7 @@ function buildEnv(pmrem: PMREMGenerator): Texture {
   add(lamp);
   const target = pmrem.fromScene(scene, e.blur);
   disposables.forEach((d) => d.dispose());
-  return target.texture;
+  return target;
 }
 
 /**
@@ -56,12 +57,13 @@ function buildEnv(pmrem: PMREMGenerator): Texture {
  */
 export function useWorkshopEnv(): Texture {
   const gl = useThree((s) => s.gl);
-  const env = useMemo(() => {
+  const target = useMemo(() => {
     const pmrem = new PMREMGenerator(gl);
-    const texture = buildEnv(pmrem);
+    const built = buildEnv(pmrem);
     pmrem.dispose();
-    return texture;
+    return built;
   }, [gl]);
-  useEffect(() => () => env.dispose(), [env]);
-  return env;
+  // Dispose the target, not its texture: a render target's texture frees nothing on its own.
+  useEffect(() => () => target.dispose(), [target]);
+  return target.texture;
 }

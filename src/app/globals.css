@@ -23,6 +23,13 @@
   --ui-line-strong: rgba(236, 232, 225, 0.85);
   --ui-gap: clamp(1rem, 3vw, 2rem);
   /* Fonts are self-hosted in Stage 1; these are the fallbacks. */
+  /* Maika brand accents, sampled from the client's flyer and signs (assets-src/maika, frame 77).
+     For UI accents only (chips, dividers, links); the story's light palette is unchanged. */
+  --brand-gold: #c4975a;
+  --brand-charcoal: #22201d;
+  --brand-cream: #dfd2c6;
+  --brand-brown: #5c3b27;
+  --brand-blue: #3c739e;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -137,7 +144,8 @@ html.lenis body {
 }
 
 .skip,
-.sound-toggle {
+.sound-toggle,
+.header-link {
   font: inherit;
   font-size: 0.8125rem;
   letter-spacing: 0.04em;
@@ -154,7 +162,9 @@ html.lenis body {
 .skip:hover,
 .skip:focus-visible,
 .sound-toggle:hover,
-.sound-toggle:focus-visible {
+.sound-toggle:focus-visible,
+.header-link:hover,
+.header-link:focus-visible {
   border-color: var(--ui-line-strong);
 }
 /* Header buttons sit together on the right. */
@@ -165,6 +175,10 @@ html.lenis body {
 }
 .sound-toggle__state {
   opacity: 0.6;
+}
+/* The link to the pieces page (always shown, unlike "Skip the story"). */
+.header-link {
+  text-decoration: none;
 }
 html[data-past-skip] .skip {
   opacity: 0;

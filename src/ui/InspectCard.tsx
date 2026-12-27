@@ -9,8 +9,9 @@ import { useAppStore } from '@/store/useAppStore';
  *  kept here so the card never pulls the 3D config into the initial bundle). */
 const SHEET_CLOSE_SWIPE = 60;
 
-/** A piece as the card shows it: every value already formatted on the server from products.ts
- *  (so the content and its schemas stay out of the browser bundle). null shows nothing. */
+/** A piece as the card shows it: every value already formatted on the server (so the content
+ *  and its schemas stay out of the browser bundle). null shows nothing: an unknown client fact
+ *  is never shown, nor made up. */
 export interface InspectPiece {
   slug: string;
   name: string;
@@ -21,6 +22,8 @@ export interface InspectPiece {
   price: string | null;
   availability: string | null;
   branch: { slug: string; name: string } | null;
+  /** Link to the matching room of Maika's real pieces on /pieces (the 3D pieces are staging). */
+  room: { href: string; label: string } | null;
 }
 
 /** One row of facts; a missing value shows nothing at all (never a made-up figure). */
@@ -48,7 +51,8 @@ export function InspectCard({
 }: {
   pieces: readonly InspectPiece[];
   text: Copy['inspect'];
-  email: string;
+  /** The client's email, or null while unknown: "Ask" then goes to the contact form. */
+  email: string | null;
 }) {
   const slug = useAppStore((s) => s.selectedPiece);
   const product = slug ? pieces.find((p) => p.slug === slug) : undefined;
@@ -100,9 +104,9 @@ export function InspectCard({
   }, [product]);
 
   if (!product) return null;
-  const mail = `mailto:${email}?subject=${encodeURIComponent(
-    t.askSubject.replace('{name}', product.name),
-  )}`;
+  const mail = email
+    ? `mailto:${email}?subject=${encodeURIComponent(t.askSubject.replace('{name}', product.name))}`
+    : '#contact';
 
   return (
     <aside
@@ -166,6 +170,11 @@ export function InspectCard({
         <Fact label={t.availability} value={product.availability} />
       </dl>
       <div className="inspect-card__actions">
+        {product.room && (
+          <a className="inspect-card__action" href={product.room.href}>
+            {product.room.label}
+          </a>
+        )}
         {branch && (
           <a className="inspect-card__action" href={`/showrooms/${branch.slug}`}>
             {t.seeIn.replace('{branch}', branch.name)}

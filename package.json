@@ -28,7 +28,8 @@
     "assets:lab": "UV_THREADPOOL_SIZE=8 tsx scripts/build-realism-lab.ts",
     "assets:forest": "UV_THREADPOOL_SIZE=8 tsx scripts/build-forest-plates.ts",
     "assets:workshop": "UV_THREADPOOL_SIZE=8 tsx scripts/build-workshop-set.ts",
-    "assets:showroom": "UV_THREADPOOL_SIZE=8 tsx scripts/build-showroom.ts"
+    "assets:showroom": "UV_THREADPOOL_SIZE=8 tsx scripts/build-showroom.ts",
+    "assets:pieces": "UV_THREADPOOL_SIZE=8 tsx scripts/build-piece-images.ts"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",

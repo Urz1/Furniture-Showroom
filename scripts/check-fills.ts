@@ -13,6 +13,8 @@ const CONTENT = join(SRC, 'content');
 const TEXT_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.md', '.mdx', '.css']);
 /** Content modules that hold schemas only, not records. */
 const NON_RECORD_MODULES = new Set(['schemas.ts']);
+/** Defines the marker itself (pattern, type, helpers), so it holds no fact still to be filled. */
+const MARKER_DEFINITION = join(CONTENT, 'fill.ts');
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -25,7 +27,9 @@ async function main(): Promise<void> {
   const clientMode = process.argv.includes('--client');
 
   const sourceFiles = walk(SRC)
-    .filter((f) => TEXT_EXTENSIONS.has(extname(f)) && !/\.test\.tsx?$/.test(f))
+    .filter(
+      (f) => TEXT_EXTENSIONS.has(extname(f)) && !/\.test\.tsx?$/.test(f) && f !== MARKER_DEFINITION,
+    )
     .map((f) => ({ path: relative(root, f), text: readFileSync(f, 'utf8') }));
   const fills = findFillMarkers(sourceFiles);
 
@@ -59,7 +63,7 @@ async function main(): Promise<void> {
         : '\nClient check FAILED: replace every item above with approved client data.',
     );
   } else {
-    console.log('\nDemo mode: report only (use --client to enforce).');
+    console.log('\nReport only (use --client to enforce before launch).');
   }
   process.exit(code);
 }

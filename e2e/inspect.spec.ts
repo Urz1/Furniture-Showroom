@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { copy } from '../src/content/copy';
 
 /**
  * Stage 9 acceptance: inspect mode in the showroom.
@@ -134,14 +135,17 @@ test.describe('inspect mode', () => {
 
     const card = page.locator('[data-inspect-card]');
     await expect(card).toBeVisible();
-    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Sheba Three-Seat Sofa');
-    await expect(card).toContainText('ETB 168,000');
-    await expect(card).toContainText('214 × 92 × 80 cm');
-    await card.getByRole('button', { name: 'in', exact: true }).click();
-    await expect(card).toContainText(' in');
-    await expect(card.getByRole('link', { name: /See it in/ })).toHaveAttribute(
+    // Client mode: the 3D pieces are staging props, so the card names only the kind of piece and
+    // states no wood, size, price or showroom (those belong to Maika's real pieces).
+    await expect(card.getByRole('heading', { level: 2 })).toHaveText('Sofa');
+    await expect(card).not.toContainText('ETB');
+    await expect(card).not.toContainText('cm');
+    await expect(card).not.toContainText('[[FILL');
+    await expect(card.getByRole('link', { name: /See it in/ })).toHaveCount(0);
+    // The 3D pieces are staging; the card points to Maika's real pieces of that room on /pieces.
+    await expect(card.getByRole('link', { name: copy.pieces.seeRoom })).toHaveAttribute(
       'href',
-      /^\/showrooms\//,
+      /^\/pieces#room-[a-z]+$/,
     );
     expect((await overlap(page)).overlaps).toBe(false);
     await page.screenshot({ path: 'e2e/screenshots/inspect-desktop.png' });

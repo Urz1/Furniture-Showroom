@@ -131,3 +131,14 @@ No sound files ship. All audio (the forest wind, the saw's cut noise and the joi
 run time with the Web Audio API in our own code, so there is nothing to licence. Birds are off
 (`birdsUrl` is null). A recorded clip, if one is added later, goes here with the same columns as
 the footage table.
+
+## Client material (not third-party)
+
+Maika Furniture's own photos, supplied by the client. They are not covered by the licences
+above: use them only for Maika's site, under the client agreement, and drop them if that ends.
+The "no real brand" rule at the top applies to third-party assets, not to the client's own.
+
+| Folder      | Asset                                         | Author          | Source                                         | Licence                  | Files                                                        | Received   | Ships as                                                                                                   | Used for                                     |
+| ----------- | --------------------------------------------- | --------------- | ---------------------------------------------- | ------------------------ | ------------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| maika/      | Frames from Maika's TikTok videos (index.md)  | Maika Furniture | https://www.tiktok.com/@maikafurnitureid       | Client-owned, by agreement | 83 PNG frames, mostly 540 x 961, listed in maika/index.md   | 2026-12-25 | public/images/maika/<frame>-<width>.{avif,webp} via npm run assets:pieces (frames used by products.ts plus the hero and backdrop extras) | /pieces photos, hero and backdrops            |
+| maika/hd/   | Same frames at 2160 x 3844 (when present)     | Maika Furniture | Same videos, full resolution                   | Client-owned, by agreement | Same names as maika/; used instead of the frame when the crop matches | 2026-12-25 | Same outputs, sharper (up to 1440 px wide)                                                                   | Same                                          |

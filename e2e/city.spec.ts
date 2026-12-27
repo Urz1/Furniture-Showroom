@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { branches } from '../src/content/branches';
+import { branchName, mappedBranches as branches } from '../src/content/branches';
 import { directionsUrl } from '../src/scenes/city/project';
+import { copy } from '../src/content/copy';
 
 /**
  * Stage 10 acceptance: the city finale.
@@ -163,11 +164,13 @@ test.describe('city finale', () => {
         expect(overlap, `${r.label} overlaps ${o.label}`).toBe(false);
       }
     }
-    // Labels are real text at a readable size.
-    const fontSize = await page.$eval('.city-marker__label', (el) =>
-      parseFloat(getComputedStyle(el).fontSize),
-    );
-    expect(fontSize).toBeGreaterThanOrEqual(12);
+    // Labels are real text at a readable size (once a showroom has a known location).
+    if (branches.length > 0) {
+      const fontSize = await page.$eval('.city-marker__label', (el) =>
+        parseFloat(getComputedStyle(el).fontSize),
+      );
+      expect(fontSize).toBeGreaterThanOrEqual(12);
+    }
 
     // Tap each marker: its card opens, on screen, with the right branch and directions.
     for (const b of branches) {
@@ -175,7 +178,7 @@ test.describe('city finale', () => {
       await button.tap();
       const card = page.locator('#city-card');
       await expect(card).toBeVisible();
-      await expect(card.locator('.city-card__name')).toHaveText(b.name);
+      await expect(card.locator('.city-card__name')).toHaveText(branchName(b));
       await expect(card.getByRole('link', { name: /directions/i })).toHaveAttribute(
         'href',
         directionsUrl(b.coordinates),
@@ -188,8 +191,11 @@ test.describe('city finale', () => {
       expect(box.y + box.height).toBeLessThanOrEqual(844);
     }
     await page.screenshot({ path: 'e2e/screenshots/city-phone.png' });
-    await page.locator('#city-card .city-card__close').tap();
-    await expect(page.locator('#city-card')).toBeHidden();
+    // A card opens only from a marker: none until a showroom has a known location (FILL).
+    if (branches.length > 0) {
+      await page.locator('#city-card .city-card__close').tap();
+      await expect(page.locator('#city-card')).toBeHidden();
+    }
 
     // Contact: the markers step away as it covers the map; the stub validates and answers.
     await page.locator('#contact').scrollIntoViewIfNeeded();
@@ -203,7 +209,7 @@ test.describe('city finale', () => {
     await form.getByLabel('Email').fill('visitor@example.com');
     await form.getByLabel(/looking for/i).fill('Do you make the dining table in walnut?');
     await form.getByRole('button', { name: 'Send' }).tap();
-    await expect(page.locator('.contact__sent')).toHaveText(/demo/i);
+    await expect(page.locator('.contact__sent')).toHaveText(copy.contact.sent);
     await page.screenshot({ path: 'e2e/screenshots/city-contact-phone.png' });
     expect(problems).toEqual([]);
     await context.close();

@@ -20,6 +20,7 @@ import {
   ShadowMaterial,
   Vector3,
   type Texture,
+  type WebGLRenderTarget,
 } from 'three';
 import { GroundedSkybox } from 'three/examples/jsm/objects/GroundedSkybox.js';
 import { BitmapTextureLoader } from '@/three/loaders/BitmapTextureLoader';
@@ -37,9 +38,9 @@ type ManifestRoom = (typeof manifest.rooms)[keyof typeof manifest.rooms];
 
 /** The built files for a room (by its theme). */
 export function roomFiles(room: RoomPlan): ManifestRoom {
-  const files = (manifest.rooms as Record<string, ManifestRoom>)[room.branch.theme];
+  const files = (manifest.rooms as Record<string, ManifestRoom>)[room.set.theme];
   if (!files)
-    throw new Error(`No built photo for the ${room.branch.theme} room: npm run assets:showroom`);
+    throw new Error(`No built photo for the ${room.set.theme} room: npm run assets:showroom`);
   return files;
 }
 
@@ -52,7 +53,7 @@ export function useRoomPhoto(room: RoomPlan): { map: Texture; env: Texture } | n
     const files = roomFiles(room);
     let alive = true;
     let map: Texture | null = null;
-    let env: Texture | null = null;
+    let env: WebGLRenderTarget | null = null;
     let cancelJob: (() => void) | null = null;
     let loadedMap: Texture | null = null;
     Promise.all([new BitmapTextureLoader().loadAsync(files.set[tier]), loadHDR(files.light)]).then(
@@ -71,11 +72,13 @@ export function useRoomPhoto(room: RoomPlan): { map: Texture; env: Texture } | n
         cancelJob = queueGpuWork(() => {
           cancelJob = null;
           const pmrem = new PMREMGenerator(gl);
-          env = pmrem.fromEquirectangular(hdr).texture;
+          // Keep the render target: its texture's own dispose() frees nothing (three only frees
+          // render-target textures through the target), so a remount leaked a light map each time.
+          env = pmrem.fromEquirectangular(hdr);
           pmrem.dispose();
           hdr.dispose();
           map = m;
-          const light = env;
+          const light = env.texture;
           void uploadAsync(m).then(() => {
             if (alive) setMaps({ map: m, env: light });
           });

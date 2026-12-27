@@ -4,8 +4,8 @@
  * The photo is a placeholder sketch of the piece's kind until real product photos arrive.
  */
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { formatPrice, formatSize, formatWood } from '@/content/format';
-import type { Product } from '@/content/schemas';
+import { pieceKind } from '@/content/staging';
+import type { StagingPiece } from '@/content/schemas';
 import { SHOWROOM } from './config';
 
 const c = SHOWROOM.card;
@@ -16,7 +16,7 @@ function cssFont(variable: string, fallback: string): string {
 }
 
 /** A simple silhouette of the piece's kind, standing on the studio floor line (y = base). */
-function sketch(g: CanvasRenderingContext2D, p: Product, cx: number, base: number, s: number) {
+function sketch(g: CanvasRenderingContext2D, p: StagingPiece, cx: number, base: number, s: number) {
   const k = p.category.toLowerCase();
   const leg = (x: number, h: number) => g.fillRect(x - s * 0.012, base - h, s * 0.024, h);
   g.beginPath();
@@ -54,7 +54,7 @@ function sketch(g: CanvasRenderingContext2D, p: Product, cx: number, base: numbe
 }
 
 /** Draws the card for a product. `scale` shrinks the canvas (low tier). */
-export function photoCardTexture(p: Product, scale = 1): CanvasTexture {
+export function photoCardTexture(p: StagingPiece, scale = 1): CanvasTexture {
   const [w, h] = c.size;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * c.pixelsPerMetre * scale);
@@ -63,7 +63,6 @@ export function photoCardTexture(p: Product, scale = 1): CanvasTexture {
   const W = canvas.width;
   const H = canvas.height;
   const serif = cssFont('--font-serif', 'Georgia, serif');
-  const sans = cssFont('--font-sans', 'system-ui, sans-serif');
   // Paper mount, then the photo: a studio wall over a floor, the piece on it.
   g.fillStyle = c.paper;
   g.fillRect(0, 0, W, H);
@@ -84,21 +83,12 @@ export function photoCardTexture(p: Product, scale = 1): CanvasTexture {
   g.fillStyle = '#8a6544';
   sketch(g, p, W / 2, floorY + photoH * 0.02, photoH * 0.85);
   // Caption.
-  let y = m + photoH + H * 0.075;
+  const y = m + photoH + H * 0.075;
   g.fillStyle = c.ink;
   g.textBaseline = 'alphabetic';
   g.font = `500 ${Math.round(H * 0.052)}px ${serif}`;
-  g.fillText(p.name, m, y, W - 2 * m);
-  g.fillStyle = c.muted;
-  g.font = `400 ${Math.round(H * 0.03)}px ${sans}`;
-  y += H * 0.055;
-  g.fillText(formatWood(p), m, y, W - 2 * m);
-  y += H * 0.042;
-  g.fillText(formatSize(p), m, y, W - 2 * m);
-  g.fillStyle = c.ink;
-  g.font = `500 ${Math.round(H * 0.034)}px ${sans}`;
-  y += H * 0.06;
-  g.fillText(formatPrice(p.priceEtb), m, y, W - 2 * m);
+  // Staging props carry no client facts: the caption names the kind of piece only.
+  g.fillText(pieceKind(p), m, y, W - 2 * m);
   const t = new CanvasTexture(canvas);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 4;

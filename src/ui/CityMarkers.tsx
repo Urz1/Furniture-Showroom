@@ -80,7 +80,8 @@ export function CityMarkers({
 }: {
   markers: CityMarker[];
   text: Text;
-  phone: { display: string; href: string | null };
+  /** null while the phone is unknown (the card leaves it out). */
+  phone: { display: string; href: string | null } | null;
 }) {
   const root = useRef<HTMLElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -251,13 +252,14 @@ export function CityMarkers({
               <a href={m.directions} target="_blank" rel="noopener noreferrer">
                 {text.directions}
               </a>
-              {phone.href ? (
-                <a href={phone.href}>{text.call}</a>
-              ) : (
-                <span className="city-card__phone">
-                  {text.call} {phone.display}
-                </span>
-              )}
+              {phone &&
+                (phone.href ? (
+                  <a href={phone.href}>{text.call}</a>
+                ) : (
+                  <span className="city-card__phone">
+                    {text.call} {phone.display}
+                  </span>
+                ))}
             </div>
             <button
               type="button"

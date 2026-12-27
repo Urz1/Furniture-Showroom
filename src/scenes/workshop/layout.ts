@@ -1,5 +1,5 @@
 /** Workshop heights derived from the config (offsets from GRAIN_SURFACE, m). */
-import { products } from '@/content/products';
+import { stagingPieces } from '@/content/staging';
 import { WORKSHOP } from './config';
 
 const { plank, bench } = WORKSHOP;
@@ -32,15 +32,15 @@ export const SHAFT_POS: readonly [number, number, number] = [
   WINDOW_POS[2] - WINDOW_DIR[2] * room.shaft.length * 0.5,
 ];
 
-const hero = products.find((p) => p.slug === WORKSHOP.table.productSlug);
-if (!hero) throw new Error(`Hero product "${WORKSHOP.table.productSlug}" missing from products.ts`);
+const hero = stagingPieces.find((p) => p.slug === WORKSHOP.table.productSlug);
+if (!hero) throw new Error(`Hero product "${WORKSHOP.table.productSlug}" missing from staging.ts`);
 /** The hero table's size (m) from its product record: length (z), depth (x), height. */
 export const TABLE_SIZE = {
   length: hero.dimensionsCm.width / 100,
   depth: hero.dimensionsCm.depth / 100,
   height: hero.dimensionsCm.height / 100,
 } as const;
-/** The hero product itself (labels read its wood). */
+/** The hero staging piece (the table the story builds). */
 export const HERO_PRODUCT = hero;
 
 /** Plank ends along z. */

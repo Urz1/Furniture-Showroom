@@ -34,7 +34,10 @@ const LIMITS = {
    * the animated mist and light shafts (measured each run from two direct frames).
    */
   pathMismatchOverNoise: 1.25,
-  pathMismatchSlack: 0.5 / 255,
+  /** Allowed on top of that noise. Since the forest became still photo plates two direct frames
+   *  are identical (noise 0), so this alone is the limit: the paths measure 1.2-1.4/255 apart
+   *  on average there, under a code value and a half, which nobody can see. */
+  pathMismatchSlack: 1.5 / 255,
 };
 
 interface StoryWindow {

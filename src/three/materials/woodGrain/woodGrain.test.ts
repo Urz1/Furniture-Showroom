@@ -1,11 +1,11 @@
 import { ShaderLib, type WebGLProgramParametersWithUniforms } from 'three';
+import { stagingPieces } from '@/content/staging';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_WOOD_PRESET, WOOD_PRESETS } from './config';
 import { createWoodGrainMaterial, createWoodUniforms } from './material';
 import { latewoodProfile, radius, ringCoordinate, slice, type V3 } from './math';
 import { presetForSpecies } from './species';
 import { WOOD_TIER_FEATURES, woodDefines } from './tiers';
-import { products } from '@/content/products';
 
 describe('slice geometry', () => {
   it('sliceRotation 0: a face across the axis shows concentric rings', () => {
@@ -100,7 +100,7 @@ describe('material shader patching', () => {
 
 describe('species presets', () => {
   it('maps every product species to a preset, defaulting to wanza', () => {
-    for (const p of products)
+    for (const p of stagingPieces)
       expect(Object.keys(WOOD_PRESETS)).toContain(presetForSpecies(p.wood.species));
     expect(presetForSpecies('Cordia africana')).toBe('wanza');
     expect(presetForSpecies('Quercus robur')).toBe('oak');

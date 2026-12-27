@@ -1,8 +1,7 @@
 import { Vector3 } from 'three';
+import { stagingRooms, stagingPieces } from '@/content/staging';
 import { describe, expect, it } from 'vitest';
-import { branches } from '@/content/branches';
-import { products } from '@/content/products';
-import type { Branch, Product } from '@/content/schemas';
+import type { StagingPiece, StagingRoom } from '@/content/schemas';
 import { buildCameraPath, createPose, sampleCameraPath } from '@/story/cameraPath';
 import { storyKeyframes } from '@/story/cameraPathStore';
 import {
@@ -101,15 +100,15 @@ function walkProblems(rooms: readonly RoomPlan[], keyframes: readonly CameraKeyf
 
 describe('showroom rooms', () => {
   it('one room per branch, in content order, the first the dining room', () => {
-    expect(ROOMS.map((r) => r.branch.slug)).toEqual(branches.map((b) => b.slug));
-    expect(HERO_ROOM.branch.theme).toBe('dining');
+    expect(ROOMS.map((r) => r.set.slug)).toEqual(stagingRooms.map((b) => b.slug));
+    expect(HERO_ROOM.set.theme).toBe('dining');
     expect(HERO_ROOM.origin[0]).toBe(TABLE_X);
     expect(HERO_ROOM.origin[2]).toBe(TABLE_Z);
   });
 
   it('every product of a branch stands in its room (model, chairs, card or the hero table)', () => {
     for (const room of ROOMS) {
-      const mine = products.filter((p) => p.branch === room.branch.slug).map((p) => p.slug);
+      const mine = stagingPieces.filter((p) => p.room === room.set.slug).map((p) => p.slug);
       const shown = room.placements.map((p) => p.product.slug);
       if (room.chairProduct) shown.push(room.chairProduct.slug);
       if (room.index === 0) shown.push('meskel-dining-table');
@@ -262,12 +261,12 @@ describe('showroom walk', () => {
   });
 
   it('a fifth branch in content adds a fifth room and walk, with no code change', () => {
-    const extra: Branch = { ...branches[1]!, slug: 'test-branch', name: 'Test Branch' };
-    const extraProducts: Product[] = products
-      .filter((p) => p.branch === branches[1]!.slug)
-      .map((p) => ({ ...p, slug: `${p.slug}-test`, branch: 'test-branch' }));
-    const rooms = buildRooms([...branches, extra], [...products, ...extraProducts]);
-    expect(rooms.length).toBe(branches.length + 1);
+    const extra: StagingRoom = { ...stagingRooms[1]!, slug: 'test-branch' };
+    const extraProducts: StagingPiece[] = stagingPieces
+      .filter((p) => p.room === stagingRooms[1]!.slug)
+      .map((p) => ({ ...p, slug: `${p.slug}-test`, room: 'test-branch' }));
+    const rooms = buildRooms([...stagingRooms, extra], [...stagingPieces, ...extraProducts]);
+    expect(rooms.length).toBe(stagingRooms.length + 1);
     const last = rooms.at(-1)!;
     expect(last.placements.length).toBe(extraProducts.length);
     // New slugs have no model registered, so every piece is a photo card.

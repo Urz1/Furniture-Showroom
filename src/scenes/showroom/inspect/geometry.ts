@@ -3,7 +3,7 @@
  * piece may slide and how far it may turn without touching a wall or another piece, and the
  * camera that frames it in the part of the screen the card leaves free.
  */
-import type { Product } from '@/content/schemas';
+import type { StagingPiece } from '@/content/schemas';
 import { SHOWROOM } from '../config';
 import {
   FLOOR_Y,
@@ -25,7 +25,7 @@ export interface Pickable {
   /** Unique within its room: the product slug, or slug#i for chair i. */
   key: string;
   slug: string;
-  product: Product;
+  product: StagingPiece;
   kind: PickKind;
   room: number;
   /** Centre of its footprint on the floor (workshop frame) and its own turn. */

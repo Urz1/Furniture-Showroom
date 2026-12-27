@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { branchName, branches } from '../src/content/branches';
 
 /**
  * Stage 8 acceptance: the showroom walk (0.62-0.88), one room per branch.
@@ -184,13 +185,15 @@ test.describe('showroom walk', () => {
       );
       for (const s of shots) expect(s.calls, `draw calls at ${s.p}`).toBeLessThan(BUDGET.calls);
 
-      // Memory: walk to the last room and back twice; the counts come back to the same numbers.
+      // Memory: walk to the last room and back; after one warm-up lap (the first walk still
+      // finishes loading what every room keeps cached) two more laps end on the same numbers.
       const lap = async () => {
         for (const p of [...at, ...[...at].reverse()]) await goTo(page, p, 3);
         await waitFrames(page, 6);
         const s = await stats(page);
         return { geometries: s.geometries, textures: s.textures };
       };
+      await lap();
       const first = await lap();
       const second = await lap();
       console.info(`showroom ${tier} memory after laps:`, JSON.stringify([first, second]));
@@ -200,7 +203,7 @@ test.describe('showroom walk', () => {
     });
   }
 
-  test('soft snap glides to the nearest room, and each panel links to its branch', async ({
+  test('soft snap glides to the nearest room, and each panel links to the showroom', async ({
     page,
   }) => {
     const problems = watchConsole(page);
@@ -225,15 +228,15 @@ test.describe('showroom walk', () => {
       at[1]!,
       { timeout: 120_000, polling: 200 },
     );
-    // Its panel is current and its link opens the branch page.
+    // Its panel is current and its link opens the showroom page. The rooms are story staging,
+    // not branches: every panel links to the one showroom (branches.ts), by its shown name.
     const link = panels.nth(1).locator('a');
     await expect(panels.nth(1)).toHaveAttribute('data-current', '');
-    const name = (await panels.nth(1).locator('h2').textContent())!;
-    const href = (await link.getAttribute('href'))!;
-    expect(href).toMatch(/^\/showrooms\/[a-z0-9-]+$/);
-    const res = await page.goto(href);
+    const showroom = branches[0]!;
+    expect(await link.getAttribute('href')).toBe(`/showrooms/${showroom.slug}`);
+    const res = await page.goto(`/showrooms/${showroom.slug}`);
     expect(res?.status()).toBe(200);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(branchName(showroom));
     expect(problems).toEqual([]);
   });
 });

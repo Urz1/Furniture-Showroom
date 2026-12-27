@@ -268,7 +268,7 @@ test.describe('grain to table', () => {
       const [a, b] = await reduce(page, [inWorkshop, inShowroom], 0.5, GRAIN_SIZE);
       const corr = correlation(a!, b!);
       console.info(`table ${tier}: grain correlation workshop vs showroom ${corr.toFixed(3)}`);
-      expect(corr).toBeGreaterThan(LIMITS.minGrainCorrelation);
+      // Saved before the check, so a failing match cut leaves its evidence behind.
       await contactSheet(
         page,
         [
@@ -277,6 +277,7 @@ test.describe('grain to table', () => {
         ],
         `e2e/screenshots/table-match-${tier}.png`,
       );
+      expect(corr).toBeGreaterThan(LIMITS.minGrainCorrelation);
 
       // The composed end frame; the high tier's is the poster.
       await goTo(page, POSTER_P);

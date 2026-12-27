@@ -20,7 +20,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Document, NodeIO, Primitive } from '@gltf-transform/core';
 import sharp from 'sharp';
-import { branches } from '@/content/branches';
+import { stagingRooms } from '@/content/staging';
 import { CITY } from '@/scenes/city/config';
 import { CITY_PLAN } from '@/scenes/city/frame';
 import { boundsAround, toLocalMetres } from '@/scenes/city/project';
@@ -76,7 +76,7 @@ const project = (lat: number, lng: number): [number, number] => {
 
 function mapBounds(): { latlng: ReturnType<typeof boundsAround>; metres: MapBounds } {
   const latlng = boundsAround(
-    branches.map((b) => b.coordinates),
+    stagingRooms.map((b) => b.coordinates),
     CITY.map.padMetres,
   );
   const [minX, minY] = project(latlng.south, latlng.west);

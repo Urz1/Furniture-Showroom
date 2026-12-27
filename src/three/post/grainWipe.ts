@@ -58,6 +58,7 @@ uniform vec3 uCentre;
 uniform float uRadius;
 uniform float uRadialSoft;
 uniform float uGrainAmp;
+uniform vec2 uSettle;
 uniform float uSoft;
 uniform float uYearJitter;
 uniform float uNoise;
@@ -180,8 +181,8 @@ void main() {
     if (uKind == 2) {
       mask = uMask;
     } else if (uKind == 1) {
-      // Everything has turned by the end of the window, whatever the rays missed.
-      mask = max(radialMask(), smoothstep(0.85, 1.0, uMask));
+      // Everything has turned by the end of the window, whatever the radius never reached.
+      mask = max(radialMask(), smoothstep(uSettle.x, uSettle.y, uMask));
     } else {
       float m = uMask * (1.0 + 2.0 * uSoft) - uSoft;
       mask = 1.0 - smoothstep(m - uSoft, m + uSoft, wipeOrder());
@@ -238,6 +239,7 @@ export interface CompositeUniforms {
   uRadius: { value: number };
   uRadialSoft: { value: number };
   uGrainAmp: { value: number };
+  uSettle: { value: Vector2 };
   uSoft: { value: number };
   uYearJitter: { value: number };
   uNoise: { value: number };
@@ -280,6 +282,7 @@ export function createCompositeMaterial(
     uRadius: { value: 0 },
     uRadialSoft: { value: SHOWROOM.wipe.soft },
     uGrainAmp: { value: SHOWROOM.wipe.grainAmp },
+    uSettle: { value: new Vector2(...SHOWROOM.wipe.settle) },
     uSoft: { value: simple ? w.lowSoft : w.soft },
     uYearJitter: { value: w.yearJitter },
     uNoise: { value: w.noise },

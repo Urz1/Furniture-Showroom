@@ -1,4 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { STREAMING } from '../src/three/config';
+
+/** The poster holds until the first scene settles, or STREAMING.settleTimeoutSeconds at the
+ *  latest; software WebGL never runs smooth frames, so it always waits that long (and loads
+ *  slowly when another worker is rendering too). */
+const POSTER_TIMEOUT = (STREAMING.settleTimeoutSeconds + 30) * 1000;
 
 /** These specs test the scroll engine and poster, not the forest's look (forest.spec.ts does). */
 // Low tier: this checks the scroll engine, not the look; software-rendered macro DoF frames are
@@ -65,7 +71,9 @@ async function waitReady(page: Page) {
       timeout: 30_000,
     },
   );
-  await expect(page.locator('.poster')).toHaveAttribute('data-hidden', 'true');
+  await expect(page.locator('.poster')).toHaveAttribute('data-hidden', 'true', {
+    timeout: POSTER_TIMEOUT,
+  });
 }
 
 /** Real native scroll to a progress value, then wait until progress and camera have settled

@@ -1,15 +1,19 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { brand } from '@/content/brand';
 import { copy } from '@/content/copy';
 import './globals.css';
 
-/** Demo mode: every page is noindex while demo content is on screen (CLAUDE.md, Demo mode). */
-const isDemo = copy.source === 'demo';
+/**
+ * Every page stays noindex until the client has signed off on the content (brand.signedOff), and
+ * always while demo content is on screen (CLAUDE.md, Demo mode).
+ */
+const noindex = copy.source === 'demo' || brand.source !== 'client' || !brand.signedOff;
 
 export const metadata: Metadata = {
   title: copy.siteTitle,
   description: copy.siteDescription,
-  robots: isDemo ? { index: false, follow: false } : undefined,
+  robots: noindex ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = {

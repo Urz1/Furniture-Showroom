@@ -24,7 +24,7 @@ import {
   type Texture,
 } from 'three';
 import { useAppStore } from '@/store/useAppStore';
-import type { Product } from '@/content/schemas';
+import type { StagingPiece } from '@/content/schemas';
 import {
   createWoodUniforms,
   presetForSpecies,
@@ -69,7 +69,7 @@ function hash01(s: string, salt: number): number {
 }
 
 /** Finished (oiled) wood of a product's species, cut from its own place in a log. */
-function finishedWood(product: Product) {
+function finishedWood(product: StagingPiece) {
   const params: WoodGrainParams = {
     ...WOOD_PRESETS[presetForSpecies(product.wood.species)],
     sliceRotation: 1,
@@ -195,7 +195,7 @@ function Chairs({
   picks,
 }: {
   room: RoomPlan;
-  product: Product;
+  product: StagingPiece;
   picks: readonly Pickable[];
 }) {
   const geometry = useMemo(() => chairGeometry(sizeOf(product)), [product]);

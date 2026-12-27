@@ -1,13 +1,12 @@
 /**
- * Showroom room plans, derived from the content and the config: one room per branch in
- * branches.ts (in that order), furnished with that branch's products from products.ts. Pure
+ * Showroom room plans, derived from the staging content and the config: one room per staging room
+ * in staging.ts (in that order), furnished with its staging pieces. Pure
  * data (no three.js), unit-tested. Positions are offsets (m) in the workshop frame (from
  * GRAIN_SURFACE): the first room is built around the hero table where the workshop assembled it,
  * so the table never moves; each further room stands beside the last along +x.
  */
-import { branches as contentBranches } from '@/content/branches';
-import { products as contentProducts } from '@/content/products';
-import type { Branch, Product } from '@/content/schemas';
+import type { StagingPiece, StagingRoom } from '@/content/schemas';
+import { stagingPieces, stagingRooms } from '@/content/staging';
 import { WORKSHOP } from '@/scenes/workshop/config';
 import { FLOOR_Y, LONG_PIECE_Z, TABLE_SIZE, TABLE_TOP_Y } from '@/scenes/workshop/layout';
 import { TOP_DEPTH } from '@/scenes/workshop/table';
@@ -50,7 +49,7 @@ export interface Opening {
 /** A product standing in a room: as its 3D model, or as a framed photo card. `p` is its centre
  *  on the floor, `rotY` its turn (it faces +z unturned), `size` width, depth, height (m). */
 export interface Placement {
-  product: Product;
+  product: StagingPiece;
   kind: 'model' | 'card';
   model: PieceModel | null;
   p: Vec3;
@@ -72,7 +71,7 @@ export interface CameraView {
 
 export interface RoomPlan {
   index: number;
-  branch: Branch;
+  set: StagingRoom;
   kit: RoomKit;
   /** Floor reference point the kit is laid out from (the first room: the table centre). */
   origin: Vec3;
@@ -84,9 +83,9 @@ export interface RoomPlan {
   /** Chairs around the dining table, if the room has dining chairs. */
   chairs: ChairPose[];
   /** The product the chairs are, if any. */
-  chairProduct: Product | null;
+  chairProduct: StagingPiece | null;
   /** The hero table's product (first room only): the workshop's own table stands for it. */
-  hero: Product | null;
+  hero: StagingPiece | null;
   rug: { p: Vec3; size: [number, number] } | null;
   pendant: { p: Vec3 } | null;
   art: { p: Vec3 } | null;
@@ -98,8 +97,8 @@ export interface RoomPlan {
   photoCentre: Vec3;
 }
 
-/** Product size in metres: width (x), depth (z), height. */
-export const sizeOf = (p: Product): [number, number, number] => [
+/** StagingPiece size in metres: width (x), depth (z), height. */
+export const sizeOf = (p: StagingPiece): [number, number, number] => [
   p.dimensionsCm.width / 100,
   p.dimensionsCm.depth / 100,
   p.dimensionsCm.height / 100,
@@ -193,14 +192,14 @@ function roomOrigin(kit: RoomKit, previous: RoomPlan | null, first: RoomKit): Ve
 }
 
 function buildRoom(
-  branch: Branch,
+  set: StagingRoom,
   index: number,
   count: number,
-  products: readonly Product[],
+  products: readonly StagingPiece[],
   previous: RoomPlan | null,
   first: RoomKit,
 ): RoomPlan {
-  const kit: RoomKit = SHOWROOM.kits[branch.theme];
+  const kit: RoomKit = SHOWROOM.kits[set.theme];
   const origin = roomOrigin(kit, previous, first);
   const bounds: Bounds = {
     x0: origin[0] + kit.extent.x[0],
@@ -226,13 +225,13 @@ function buildRoom(
         };
 
   const placements: Placement[] = [];
-  const cards: Product[] = [];
+  const cards: StagingPiece[] = [];
   const used = new Set<KitAnchor>();
   let chairs: ChairPose[] = [];
-  let chairProduct: Product | null = null;
+  let chairProduct: StagingPiece | null = null;
   let table: { x: number; z: number; depth: number } | null = null;
-  let hero: Product | null = null;
-  const chairProducts: Product[] = [];
+  let hero: StagingPiece | null = null;
+  const chairProducts: StagingPiece[] = [];
 
   for (const product of products) {
     const model = SHOWROOM.models[product.slug] ?? null;
@@ -286,7 +285,7 @@ function buildRoom(
 
   return {
     index,
-    branch,
+    set,
     kit,
     origin,
     bounds,
@@ -308,23 +307,23 @@ function buildRoom(
   };
 }
 
-/** Every room, from branches and products (both default to src/content). The first branch must
- *  be a dining room: the hero table is revealed in it. */
+/** Every room, from the staging rooms and pieces (both default to src/content/staging.ts). The
+ *  first room must be a dining room: the hero table is revealed in it. */
 export function buildRooms(
-  branches: readonly Branch[] = contentBranches,
-  products: readonly Product[] = contentProducts,
+  sets: readonly StagingRoom[] = stagingRooms,
+  products: readonly StagingPiece[] = stagingPieces,
 ): RoomPlan[] {
-  if (branches[0]?.theme !== 'dining')
-    throw new Error('The first branch in branches.ts must be the dining room (the hero table)');
+  if (sets[0]?.theme !== 'dining')
+    throw new Error('The first staging room must be the dining room (the hero table)');
   const first = SHOWROOM.kits.dining;
   const rooms: RoomPlan[] = [];
-  branches.forEach((b, i) => {
+  sets.forEach((b, i) => {
     rooms.push(
       buildRoom(
         b,
         i,
-        branches.length,
-        products.filter((p) => p.branch === b.slug),
+        sets.length,
+        products.filter((p) => p.room === b.slug),
         rooms[i - 1] ?? null,
         first,
       ),
@@ -337,7 +336,7 @@ export function buildRooms(
 export const ROOMS: readonly RoomPlan[] = buildRooms();
 export const HERO_ROOM = ROOMS[0]!;
 
-/** Index of the room a product stands in (-1 if none): its branch's room. */
+/** Index of the room a piece stands in (-1 if none). */
 export function roomOfPiece(slug: string, rooms: readonly RoomPlan[] = ROOMS): number {
   return rooms.findIndex(
     (r) =>

@@ -1,14 +1,16 @@
 import { copySchema, type Copy } from './schemas';
 
 /**
- * Site and story copy for the demo brand (Tidwood). One short line per story beat; beat ids and
- * their scroll ranges live in STORY_LINES in src/story/timeline.ts.
+ * Site and story copy for Maika Furniture (client mode). One short line per story beat; beat ids
+ * and their scroll ranges live in STORY_LINES in src/story/timeline.ts. The story lines are the
+ * concept's own (kept as asked); the lines about how the wood is worked are claims for Maika to
+ * approve before sign-off.
  */
 export const copy: Copy = copySchema.parse({
-  source: 'demo',
-  siteTitle: 'Tidwood: from the tree to your table',
+  source: 'client',
+  siteTitle: 'Maika Furniture: designed for comfort, built for life',
   siteDescription:
-    'Follow one piece of wood from a living tree to a finished table in Addis Ababa.',
+    'Follow one piece of wood from a living tree to a finished table, then walk into the Maika Furniture showroom.',
   demoLabel: 'Demo brand, concept by Rhizan Tech',
   skipStory: 'Skip the story',
   progressLabel: 'Story chapters',
@@ -21,12 +23,21 @@ export const copy: Copy = copySchema.parse({
     { beat: 'workshopJoin', text: 'Every joint is fitted before anything is glued.' },
     { beat: 'workshopOil', text: 'Oil brings the colour up from inside the wood.' },
     { beat: 'tableReveal', text: 'And then, one day, it is a table.' },
-    { beat: 'showroomWalk', text: 'Four rooms across Addis. Come and sit at one.' },
+    { beat: 'showroomWalk', text: 'Room by room. Come and sit in one.' },
     { beat: 'cityClose', text: 'Every piece started as a tree. Come see where it ended up.' },
   ],
   orbitHint: 'Drag to look around',
+  categories: {
+    living: 'Sofas and armchairs',
+    dining: 'Dining',
+    kitchens: 'Kitchens',
+    office: 'Office fit-outs',
+    closets: 'Closets and storage',
+    details: 'Details and accessories',
+    workshop: 'How we make it',
+  },
   showroom: {
-    visit: 'Visit this showroom',
+    visit: 'Visit the showroom',
     themes: { dining: 'Dining room', living: 'Living room', bedroom: 'Bedroom', office: 'Study' },
     count: 'Room {n} of {total}',
   },
@@ -42,6 +53,7 @@ export const copy: Copy = copySchema.parse({
     units: 'Units',
     seeIn: 'See it in {branch}',
     ask: 'Ask about this piece',
+    askPrice: 'Ask for price',
     askSubject: 'About the {name}',
     hint: 'Drag to turn it',
   },
@@ -52,7 +64,7 @@ export const copy: Copy = copySchema.parse({
     leg: 'Leg',
   },
   city: {
-    markers: 'Tidwood showrooms on the map',
+    markers: 'Maika Furniture on the map',
     open: 'Show {name}',
     hours: 'Hours',
     directions: 'Get directions',
@@ -61,8 +73,7 @@ export const copy: Copy = copySchema.parse({
   },
   contact: {
     heading: 'Come and sit at one.',
-    intro:
-      'Write to us about a piece, a size or a wood, or just come by. Four rooms, one workshop.',
+    intro: 'Write to us about a piece, a kitchen or a whole office, or come by the showroom.',
     name: 'Your name',
     email: 'Email',
     message: 'What are you looking for?',
@@ -70,11 +81,42 @@ export const copy: Copy = copySchema.parse({
     anyBranch: 'Any of them',
     send: 'Send',
     sending: 'Sending…',
-    sent: 'Thank you. This is a demo, so your message was not sent anywhere.',
+    sent: 'Thank you. This preview does not send messages yet.',
     invalid: 'Please check the fields marked.',
     emailLabel: 'Email',
     phoneLabel: 'Phone',
     socialsLabel: 'Elsewhere',
-    showrooms: 'Showrooms',
+    showrooms: 'Visit us',
+    about: 'About: {name}',
+    askMessage: 'I would like to know more about {name}.',
+  },
+  nav: { label: 'Main', story: 'The story', pieces: 'Pieces', contact: 'Contact' },
+  pieces: {
+    title: 'Pieces',
+    description: 'Sofas, dining, kitchens, office fit-outs and storage by Maika Furniture.',
+    // Both lines are Maika's own words, from their flyer (assets-src/maika, frame 77).
+    heroLine: 'Designed for comfort, built for life.',
+    heroSub: 'Where style meets quality and comfort becomes a lifestyle.',
+    scrollCue: 'Walk through the rooms',
+    filterLabel: 'Rooms',
+    all: 'All',
+    count: '{n} pieces',
+    open: 'Open {name}',
+    close: 'Close',
+    prevPhoto: 'Previous photo',
+    nextPhoto: 'Next photo',
+    photoOf: 'Photo {n} of {total}',
+    back: 'All pieces',
+    // Process lines: claims for Maika to approve (like the story lines above).
+    process: {
+      heading: 'How we make it',
+      steps: [
+        { title: 'The tree', text: 'Every piece started as a tree.' },
+        { title: 'The workshop', text: 'Cut, joined and fitted.' },
+        { title: 'The room', text: 'Finished and set in place.' },
+      ],
+      link: 'Follow one piece from tree to table',
+    },
+    seeRoom: 'See the real pieces',
   },
 });

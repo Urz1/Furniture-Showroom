@@ -1,26 +1,37 @@
 import { brandSchema, type Brand } from './schemas';
 
 /**
- * Demo brand (CLAUDE.md, Demo mode). "Tid" is the Amharic name for the African juniper
- * (Juniperus procera). Name checked against a web search in Stage 1: no furniture company uses it.
+ * Maika Furniture (client mode). Taken from their own material only (assets-src/maika): the
+ * showroom sign (frames 22, 48: "Maika Furniture, since 1987") and their flyer (frame 77:
+ * "Furniture & interior design", "Designed for comfort, built for life", an Ethiopian +251
+ * number). Anything not seen there is a FILL marker (fill.ts) until Maika supplies it.
+ * noindex stays on until `signedOff` is true.
  */
 export const brand: Brand = brandSchema.parse({
-  source: 'demo',
-  name: 'Tidwood',
-  wordmark: 'Tidwood',
-  tagline: 'From the tree to your table.',
-  voice: 'Quiet, warm and plain-spoken, like a carpenter explaining their work.',
-  city: { name: 'Addis Ababa', country: 'Ethiopia', center: { lat: 9.0108, lng: 38.7613 } },
+  source: 'client',
+  signedOff: false,
+  name: 'Maika Furniture',
+  wordmark: 'Maika',
+  wordmarkSub: 'Furniture',
+  // The flyer's logo is ~260 px wide in a video frame: too soft to trace cleanly. The text
+  // wordmark stands in until Maika sends the logo file.
+  logo: '[[FILL: Maika logo file]]',
+  tagline: 'Designed for comfort, built for life.',
+  voice:
+    'Warm, assured and plain: style, quality and comfort for everyday life, in the words of their own flyer.',
+  // The map is Addis Ababa; the flyer only shows Ethiopia (+251) and an Amharic showroom name.
+  city: {
+    name: '[[FILL: city (Addis Ababa?)]]',
+    country: 'Ethiopia',
+    center: { lat: 9.0108, lng: 38.7613 },
+  },
   contact: {
-    email: 'hello@example.com',
-    site: 'https://www.example.com',
-    phoneDisplay: '+251 ... (demo)',
+    email: '[[FILL: email]]',
+    site: '[[FILL: website]]',
+    phoneDisplay: '[[FILL: phone]]',
     phoneIsDemo: true,
+    // No endpoint yet: the form sends nothing (src/app/actions.ts).
     formEndpoint: 'stub',
-    // Demo handles: shown as text, never linked (they could belong to someone real).
-    socials: [
-      { label: 'Instagram', handle: '@tidwood (demo)', url: null },
-      { label: 'Facebook', handle: 'Tidwood (demo)', url: null },
-    ],
+    socials: '[[FILL: social links]]',
   },
 });

@@ -2,18 +2,15 @@ import { brand } from '@/content/brand';
 import { copy } from '@/content/copy';
 import { DemoLabel } from '@/ui/DemoLabel';
 import { InspectCard, type InspectPiece } from '@/ui/InspectCard';
-import { branches } from '@/content/branches';
-import {
-  formatAvailability,
-  formatHours,
-  formatPrice,
-  formatSize,
-  formatWood,
-} from '@/content/format';
+import { mappedBranches } from '@/content/branches';
+import { known } from '@/content/fill';
+import { formatHours } from '@/content/format';
+import { pieceKind, stagingPieces, stagingRooms } from '@/content/staging';
+import type { Category, RoomTheme } from '@/content/schemas';
+import Link from 'next/link';
 import { directionsUrl } from '@/scenes/city/project';
 import { CityMarkers, type CityMarker } from '@/ui/CityMarkers';
 import { Contact } from '@/ui/Contact';
-import { products } from '@/content/products';
 import { OrbitHint } from '@/ui/OrbitHint';
 import { Poster } from '@/ui/Poster';
 import { ProgressLine } from '@/ui/ProgressLine';
@@ -26,31 +23,49 @@ import { StoryMount } from '@/ui/StoryMount';
 import { StorySpacer } from '@/ui/StorySpacer';
 import { Wordmark } from '@/ui/Wordmark';
 
-/** Every piece as the inspect card shows it, formatted here on the server. */
-const INSPECT_PIECES: InspectPiece[] = products.map((p) => {
-  const branch = branches.find((b) => b.slug === p.branch);
+/**
+ * The 3D pieces as the inspect card shows them. They are staging (set dressing for the story),
+ * so the card names their kind only: no wood, size, price or showroom is claimed for them.
+ */
+/** Which room of Maika's real pieces (/pieces) each staged room points to. */
+const ROOM_FOR_THEME: Record<RoomTheme, Category> = {
+  dining: 'dining',
+  living: 'living',
+  bedroom: 'closets',
+  office: 'office',
+};
+const themeOf = (room: string) => stagingRooms.find((r) => r.slug === room)?.theme;
+
+const INSPECT_PIECES: InspectPiece[] = stagingPieces.map((p) => {
+  const theme = themeOf(p.room);
   return {
     slug: p.slug,
-    name: p.name,
-    category: p.category || null,
-    wood: formatWood(p) || null,
-    size: { cm: formatSize(p, 'cm'), in: formatSize(p, 'in') },
-    finish: p.finish || null,
-    price: formatPrice(p.priceEtb),
-    availability: formatAvailability(p),
-    branch: branch ? { slug: branch.slug, name: branch.name } : null,
+    name: pieceKind(p),
+    category: null,
+    wood: null,
+    size: null,
+    finish: null,
+    price: null,
+    availability: null,
+    branch: null,
+    room: theme
+      ? { href: `/pieces#room-${ROOM_FOR_THEME[theme]}`, label: copy.pieces.seeRoom }
+      : null,
   };
 });
 
-/** The branch markers on the city map, formatted here on the server. */
-const CITY_MARKERS: CityMarker[] = branches.map((b) => ({
+/** The showrooms on the city map (only those whose location is known), formatted on the server. */
+const CITY_MARKERS: CityMarker[] = mappedBranches.map((b) => ({
   slug: b.slug,
-  name: b.name,
-  area: b.area,
-  address: b.address,
+  name: known(b.name) ?? brand.name,
+  area: known(b.area) ?? '',
+  address: known(b.address) ?? '',
   hours: formatHours(b),
   directions: directionsUrl(b.coordinates),
 }));
+
+/** The phone as text (a tel: link only for a real number), or null while unknown. */
+const PHONE = known(brand.contact.phoneDisplay);
 
 export default function HomePage() {
   return (
@@ -61,6 +76,9 @@ export default function HomePage() {
       <header className="story-header">
         <Wordmark />
         <div className="header-actions">
+          <Link className="header-link" href="/pieces" prefetch={false}>
+            {copy.nav.pieces}
+          </Link>
           <SoundToggle {...copy.sound} />
           <SkipStory label={copy.skipStory} />
         </div>
@@ -77,15 +95,17 @@ export default function HomePage() {
       <CityMarkers
         markers={CITY_MARKERS}
         text={copy.city}
-        phone={{
-          display: brand.contact.phoneDisplay,
-          // Demo numbers are never a working tel: link (CLAUDE.md, Demo mode).
-          href: brand.contact.phoneIsDemo
-            ? null
-            : `tel:${brand.contact.phoneDisplay.replace(/[^+\d]/g, '')}`,
-        }}
+        phone={
+          PHONE
+            ? {
+                display: PHONE,
+                // Demo numbers are never a working tel: link (CLAUDE.md, Demo mode).
+                href: brand.contact.phoneIsDemo ? null : `tel:${PHONE.replace(/[^+\d]/g, '')}`,
+              }
+            : null
+        }
       />
-      <InspectCard pieces={INSPECT_PIECES} text={copy.inspect} email={brand.contact.email} />
+      <InspectCard pieces={INSPECT_PIECES} text={copy.inspect} email={known(brand.contact.email)} />
       <OrbitHint text={copy.orbitHint} />
       <ProgressLine label={copy.progressLabel} />
       <div className="veil" data-story-veil aria-hidden="true" />

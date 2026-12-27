@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { fillable } from './fill';
 
 /**
  * Where a content record comes from. "demo" = invented demo brand (see CLAUDE.md, Demo mode).
- * "client" = supplied and approved by the real client. scripts/check-fills.ts lists every "demo".
+ * "client" = the real client: each value is theirs, or a FILL marker (fill.ts) until they supply it
+ * (fill.ts). scripts/check-fills.ts lists every "demo" record and every marker.
  */
 export const sourceSchema = z.enum(['demo', 'client']);
 export type Source = z.infer<typeof sourceSchema>;
@@ -17,28 +19,37 @@ export const coordinatesSchema = z.object({
 
 export const brandSchema = z.object({
   source: sourceSchema,
+  /** Client mode only: true once the client has signed the site off. Until then every page stays
+   *  noindex (src/app/layout.tsx). Demo content is always noindex. */
+  signedOff: z.boolean(),
   name: z.string().min(1),
-  /** Text set as the SVG wordmark. */
+  /** Text set as the wordmark, and an optional small line under it ("Furniture"). */
   wordmark: z.string().min(1),
+  wordmarkSub: z.string().min(1).optional(),
+  /** The logo file (public/ path), or a marker while the client has not supplied a clean one:
+   *  the text wordmark stands in. */
+  logo: fillable(z.string().startsWith('/')),
   tagline: z.string().min(1),
   /** One line describing how the brand speaks; guides all copy. */
   voice: z.string().min(1),
   city: z.object({
-    name: z.string().min(1),
+    name: fillable(z.string().min(1)),
     country: z.string().min(1),
     center: coordinatesSchema,
   }),
   contact: z.object({
-    email: z.email(),
-    site: z.url(),
+    email: fillable(z.email()),
+    site: fillable(z.url()),
     /** Shown as text. When phoneIsDemo is true it must never be rendered as a tel: link. */
-    phoneDisplay: z.string().min(1),
+    phoneDisplay: fillable(z.string().min(1)),
     phoneIsDemo: z.boolean(),
-    /** Where the contact form posts. "stub" = no real endpoint (demo). */
+    /** Where the contact form posts. "stub" = no real endpoint yet (sends nothing). */
     formEndpoint: z.union([z.literal('stub'), z.url()]),
     /** Social accounts. `url` null = shown as text only (demo handles are never linked). */
-    socials: z.array(
-      z.object({ label: z.string().min(1), handle: z.string().min(1), url: z.url().nullable() }),
+    socials: fillable(
+      z.array(
+        z.object({ label: z.string().min(1), handle: z.string().min(1), url: z.url().nullable() }),
+      ),
     ),
   }),
 });
@@ -49,39 +60,107 @@ export type RoomTheme = z.infer<typeof roomThemeSchema>;
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM');
 
+const hoursSchema = z.array(z.object({ days: z.string().min(1), open: time, close: time })).min(1);
+
+/** A real showroom of the client's. Each fact may still be a marker. */
 export const branchSchema = z.object({
   source: sourceSchema,
   slug,
-  name: z.string().min(1),
-  theme: roomThemeSchema,
-  /** Neighbourhood name, also used as the displayed address. */
-  area: z.string().min(1),
-  address: z.string().min(1),
-  coordinates: coordinatesSchema,
-  hours: z.array(z.object({ days: z.string().min(1), open: time, close: time })).min(1),
+  name: fillable(z.string().min(1)),
+  /** Neighbourhood name. */
+  area: fillable(z.string().min(1)),
+  address: fillable(z.string().min(1)),
+  coordinates: fillable(coordinatesSchema),
+  hours: fillable(hoursSchema),
 });
 export type Branch = z.infer<typeof branchSchema>;
+
+/**
+ * The fixed piece categories, in the order the pieces page shows its rooms. "workshop" is the
+ * process (how a piece is made), not something to buy.
+ */
+export const categorySchema = z.enum([
+  'living',
+  'dining',
+  'kitchens',
+  'office',
+  'closets',
+  'details',
+  'workshop',
+]);
+export type Category = z.infer<typeof categorySchema>;
+
+/** One photo of a piece. `src` is the original frame under assets-src/ ("maika/<file>.png");
+ *  npm run assets:pieces derives the AVIF/WebP sizes and the blur placeholder from it. */
+export const productImageSchema = z.object({
+  src: z.string().regex(/^[a-z0-9-]+\/[^/]+\.(png|jpe?g)$/, 'a frame under assets-src/'),
+  /** What the photo shows, for screen readers: visible facts only, never a claim. */
+  alt: z.string().min(1),
+  /** Pixel size of the original. */
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  /** Where the piece sits in the frame (0..1 from the top-left): crops keep this point in view. */
+  focal: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
+});
+export type ProductImage = z.infer<typeof productImageSchema>;
 
 export const productSchema = z.object({
   source: sourceSchema,
   slug,
-  /** Branch slug this piece is shown in. */
-  branch: slug,
+  /** Branch slugs it can be seen in: none (made to order, an installed project) or several. */
+  branches: z.array(slug),
+  /** Display name. May pair a FILL marker with a working label, e.g. "(kitchen 1)". */
   name: z.string().min(1),
-  category: z.string().min(1),
-  wood: z.object({ species: z.string().min(1), localName: z.string().optional() }),
+  category: categorySchema,
+  /** Photos, the cover first. */
+  images: z.array(productImageSchema).min(1),
+  wood: fillable(z.object({ species: z.string().min(1), localName: z.string().optional() })),
   /** Outer dimensions in centimetres. */
+  dimensionsCm: fillable(
+    z.object({
+      width: z.number().positive(),
+      depth: z.number().positive(),
+      height: z.number().positive(),
+    }),
+  ),
+  finish: fillable(z.string().min(1)),
+  priceEtb: fillable(z.number().int().positive()),
+  availability: fillable(z.enum(['in-stock', 'made-to-order'])),
+  description: fillable(z.string().min(1)),
+});
+export type Product = z.infer<typeof productSchema>;
+
+/**
+ * Set dressing for the 3D story (src/content/staging.ts): the showroom rooms the camera walks
+ * through, the pieces standing in them and the hero table. Sizes and woods shape the models and
+ * their shaders; none of it is a client fact, so it is never shown as text (no names, prices or
+ * places). `coordinates` only frame the city finale's camera; they are not showrooms.
+ */
+export const stagingRoomSchema = z.object({
+  source: z.literal('staging'),
+  slug,
+  theme: roomThemeSchema,
+  coordinates: coordinatesSchema,
+});
+export type StagingRoom = z.infer<typeof stagingRoomSchema>;
+
+export const stagingPieceSchema = z.object({
+  source: z.literal('staging'),
+  slug,
+  /** Staging room slug it stands in. */
+  room: slug,
+  /** Kind of piece ("Dining table"): picks its spot in the room and is its only visible label. */
+  category: z.string().min(1),
+  /** Wood the shader and the 3D finish imitate. */
+  wood: z.object({ species: z.string().min(1), localName: z.string().optional() }),
+  /** Outer dimensions in centimetres (the model's size). */
   dimensionsCm: z.object({
     width: z.number().positive(),
     depth: z.number().positive(),
     height: z.number().positive(),
   }),
-  finish: z.string().min(1),
-  priceEtb: z.number().int().positive(),
-  availability: z.enum(['in-stock', 'made-to-order']),
-  description: z.string().min(1),
 });
-export type Product = z.infer<typeof productSchema>;
+export type StagingPiece = z.infer<typeof stagingPieceSchema>;
 
 /** One short story line. `beat` is an id from STORY_LINES in src/story/timeline.ts. */
 export const storyLineSchema = z.object({ beat: z.string().min(1), text: z.string().min(1) });
@@ -98,6 +177,8 @@ export const copySchema = z.object({
   storyLines: z.array(storyLineSchema).min(1),
   /** Shown once over the exploded table: it can be orbited by drag. */
   orbitHint: z.string().min(1),
+  /** Category names, as the pieces page and the cards show them. */
+  categories: z.record(categorySchema, z.string().min(1)),
   /** The showroom walk's room overlay: the link to each branch's page and a name per theme. */
   showroom: z.object({
     visit: z.string().min(1),
@@ -119,6 +200,8 @@ export const copySchema = z.object({
     units: z.string().min(1),
     seeIn: z.string().min(1),
     ask: z.string().min(1),
+    /** Shown where a price is still to be supplied. */
+    askPrice: z.string().min(1),
     askSubject: z.string().min(1),
     hint: z.string().min(1),
   }),
@@ -155,6 +238,45 @@ export const copySchema = z.object({
     phoneLabel: z.string().min(1),
     socialsLabel: z.string().min(1),
     showrooms: z.string().min(1),
+    /** "About: {name}" above the form when it was opened from a piece. */
+    about: z.string().min(1),
+    /** Prefilled message for a piece: {name} is filled in. */
+    askMessage: z.string().min(1),
+  }),
+  /** The main navigation (story and pieces pages). */
+  nav: z.object({
+    label: z.string().min(1),
+    story: z.string().min(1),
+    pieces: z.string().min(1),
+    contact: z.string().min(1),
+  }),
+  /** The pieces page (/pieces): hero, room filter, rooms, detail view, process strip. */
+  pieces: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    heroLine: z.string().min(1),
+    heroSub: z.string().min(1),
+    scrollCue: z.string().min(1),
+    filterLabel: z.string().min(1),
+    all: z.string().min(1),
+    /** "{n} pieces" under each room's name. */
+    count: z.string().min(1),
+    /** Accessible label of a card: {name} is filled in. */
+    open: z.string().min(1),
+    close: z.string().min(1),
+    prevPhoto: z.string().min(1),
+    nextPhoto: z.string().min(1),
+    /** "Photo {n} of {total}". */
+    photoOf: z.string().min(1),
+    back: z.string().min(1),
+    /** The "How we make it" strip: heading, the three steps and the link to the story. */
+    process: z.object({
+      heading: z.string().min(1),
+      steps: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })).length(3),
+      link: z.string().min(1),
+    }),
+    /** Link from the 3D inspect card to the matching room on /pieces. */
+    seeRoom: z.string().min(1),
   }),
 });
 export type Copy = z.infer<typeof copySchema>;

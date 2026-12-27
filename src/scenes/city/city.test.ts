@@ -1,5 +1,6 @@
+import { mappedBranches } from '@/content/branches';
+import { stagingRooms } from '@/content/staging';
 import { describe, expect, it } from 'vitest';
-import { branches } from '@/content/branches';
 import { CAMERA_KEYFRAMES, PORTRAIT_FIT } from '@/story/timeline';
 import { storyKeyframes } from '@/story/cameraPathStore';
 import { CITY } from './config';
@@ -35,10 +36,10 @@ describe('lat/lng to map', () => {
     expect(toMap(frame.origin, frame)).toEqual([10, -20]);
   });
 
-  // Sample points: the four demo branches and two well-known Addis Ababa landmarks (Meskel Square,
+  // Sample points: the four staging rooms and two well-known Addis Ababa landmarks (Meskel Square,
   // Addis Ababa Bole International Airport), all within ~12 km of the origin.
   const samples: [string, LatLng][] = [
-    ...branches.map((b) => [b.name, b.coordinates] as [string, LatLng]),
+    ...stagingRooms.map((b) => [b.slug, b.coordinates] as [string, LatLng]),
     ['Meskel Square', { lat: 9.0107, lng: 38.7612 }],
     ['Bole airport', { lat: 8.9779, lng: 38.7993 }],
   ];
@@ -50,9 +51,9 @@ describe('lat/lng to map', () => {
     expect(Math.abs(m - d)).toBeLessThan(Math.max(1, d * 0.001));
   });
 
-  it('keeps distances between every pair of branches (under 0.1 %)', () => {
-    for (const a of branches)
-      for (const b of branches) {
+  it('keeps distances between every pair of stagingRooms (under 0.1 %)', () => {
+    for (const a of stagingRooms)
+      for (const b of stagingRooms) {
         if (a === b) continue;
         const d = haversine(a.coordinates, b.coordinates);
         const m = metres(toMap(a.coordinates, frame), toMap(b.coordinates, frame));
@@ -86,12 +87,14 @@ describe('lat/lng to map', () => {
 });
 
 describe('city plan and rise', () => {
-  it('puts the last room exactly over its own branch', () => {
+  it('puts the last room exactly over its own staging point, and marks only mapped showrooms', () => {
     const plan = buildCity();
-    const last = plan.markers.find((m) => m.branch.slug === plan.room.branch.slug)!;
-    expect(last.p[0]).toBeCloseTo(plan.frame.anchor[0], 9);
-    expect(last.p[2]).toBeCloseTo(plan.frame.anchor[1], 9);
-    expect(plan.markers).toHaveLength(branches.length);
+    const i = stagingRooms.findIndex((r) => r.slug === plan.room.set.slug);
+    const own = plan.framing[i]!;
+    expect(own[0]).toBeCloseTo(plan.frame.anchor[0], 9);
+    expect(own[2]).toBeCloseTo(plan.frame.anchor[1], 9);
+    expect(plan.framing).toHaveLength(stagingRooms.length);
+    expect(plan.markers).toHaveLength(mappedBranches.length);
   });
 
   it('crosses the ceiling during the white-out', () => {
@@ -117,7 +120,7 @@ describe('city plan and rise', () => {
       expect(
         framesMarkers(CITY_PLAN, end.position, end.fov, aspect, CITY.rise.overview.margin),
       ).toBe(true);
-    // ...and not from much nearer: the fit is tight, the branches fill the frame.
+    // ...and not from much nearer: the fit is tight, the stagingRooms fill the frame.
     const near: [number, number, number] = [
       end.lookAt[0] + (end.position[0] - end.lookAt[0]) * 0.8,
       end.lookAt[1] + (end.position[1] - end.lookAt[1]) * 0.8,

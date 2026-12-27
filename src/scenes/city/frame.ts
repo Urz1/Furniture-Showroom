@@ -1,13 +1,15 @@
 /**
  * Where the city model sits and how the camera rises into it. Pure (no three.js), unit-tested.
  *
- * The walk ends in the last room. The map is laid out so that room's own branch lies exactly
- * under it, on the showroom floor plane: as the camera rises through the ceiling, the room it
- * leaves becomes that branch's glowing point. The rise keyframes are generated here and joined in
- * by cameraPathStore (like the showroom walk).
+ * The walk ends in the last room. The map is laid out so that room's framing point (staging.ts)
+ * lies exactly under it, on the showroom floor plane, and the camera frames all the rooms'
+ * framing points as it rises: the choreography never depends on how many showrooms the client
+ * has. Only real showrooms with a known location (mappedBranches) glow on the map. The rise
+ * keyframes are generated here and joined in by cameraPathStore (like the showroom walk).
  */
-import { branches as contentBranches } from '@/content/branches';
-import type { Branch } from '@/content/schemas';
+import { mappedBranches, type MappedBranch } from '@/content/branches';
+import type { StagingRoom } from '@/content/schemas';
+import { stagingRooms } from '@/content/staging';
 import { SHOWROOM } from '@/scenes/showroom/config';
 import { FLOOR_Y, ROOMS, type RoomPlan, type Vec3 } from '@/scenes/showroom/layout';
 import { GRAIN_SURFACE, PORTRAIT_FIT, type CameraKeyframe } from '@/story/timeline';
@@ -27,9 +29,11 @@ export const CEILING_Y = GROUND_Y + SHOWROOM.room.height;
 
 export interface CityPlan {
   frame: MapFrame;
-  /** Each branch at its real lat/lng, on the map (world x, y, z). */
-  markers: { branch: Branch; p: Vec3 }[];
-  /** Centre and half extents (x, z) of the markers. */
+  /** Each real showroom at its lat/lng, on the map (world x, y, z). */
+  markers: { branch: MappedBranch; p: Vec3 }[];
+  /** The points the camera keeps in view as it rises (world x, y, z): the staging rooms'. */
+  framing: Vec3[];
+  /** Centre and half extents (x, z) of the framing points. */
   centre: Vec3;
   half: [number, number];
   /** The last room (the camera rises out of it). */
@@ -38,12 +42,13 @@ export interface CityPlan {
 
 export function buildCity(
   rooms: readonly RoomPlan[] = ROOMS,
-  branches: readonly Branch[] = contentBranches,
+  branches: readonly MappedBranch[] = mappedBranches,
+  framing: readonly StagingRoom[] = stagingRooms,
 ): CityPlan {
   const room = rooms.at(-1)!;
   const c = world(room.centre);
   const frame: MapFrame = {
-    origin: room.branch.coordinates,
+    origin: room.set.coordinates,
     anchor: [c[0], c[2]],
     scale: CITY.map.scale,
   };
@@ -51,8 +56,9 @@ export function buildCity(
     const [x, z] = toMap(branch.coordinates, frame);
     return { branch, p: [x, GROUND_Y, z] as Vec3 };
   });
-  const xs = markers.map((m) => m.p[0]);
-  const zs = markers.map((m) => m.p[2]);
+  const frameAt = framing.map((f) => toMap(f.coordinates, frame));
+  const xs = frameAt.map((m) => m[0]);
+  const zs = frameAt.map((m) => m[1]);
   const x0 = Math.min(...xs);
   const x1 = Math.max(...xs);
   const z0 = Math.min(...zs);
@@ -60,6 +66,7 @@ export function buildCity(
   return {
     frame,
     markers,
+    framing: frameAt.map(([x, z]) => [x, GROUND_Y, z] as Vec3),
     centre: [(x0 + x1) / 2, GROUND_Y, (z0 + z1) / 2],
     half: [(x1 - x0) / 2, (z1 - z0) / 2],
     room,
@@ -91,7 +98,7 @@ export function framesMarkers(
   ];
   const tv = Math.tan(((fov / 2) * Math.PI) / 180);
   const th = tv * aspect;
-  return plan.markers.every(({ p }) => {
+  return plan.framing.every((p) => {
     const d = [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
     const z = d[0]! * fw[0]! + d[1]! * fw[1]! + d[2]! * fw[2]!;
     const x = d[0]! * right[0]! + d[2]! * right[2]!;

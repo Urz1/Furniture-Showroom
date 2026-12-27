@@ -11,3 +11,6 @@ Realism.md
 src/three/materials/woodGrain/scan-manifest.json
 src/scenes/forest/plates/photo-manifest.json
 src/scenes/workshop/oil-manifest.json
+
+# Written by npm run assets:pieces
+src/content/generated/

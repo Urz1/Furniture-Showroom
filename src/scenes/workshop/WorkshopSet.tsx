@@ -19,6 +19,7 @@ import {
   ShaderMaterial,
   ShadowMaterial,
   type Texture,
+  type WebGLRenderTarget,
 } from 'three';
 import { BitmapTextureLoader } from '@/three/loaders/BitmapTextureLoader';
 import { loadHDR } from '@/three/loaders/loadHDR';
@@ -125,7 +126,7 @@ function useSetTextures(): { map: Texture; floor: Texture } | null {
   useEffect(() => {
     let alive = true;
     let loaded: Texture[] = [];
-    let env: Texture | null = null;
+    let env: WebGLRenderTarget | null = null;
     let unregister: (() => void) | null = null;
     const loader = new BitmapTextureLoader();
     Promise.all([
@@ -150,10 +151,12 @@ function useSetTextures(): { map: Texture; floor: Texture } | null {
       cancelJob = queueGpuWork(() => {
         cancelJob = null;
         const pmrem = new PMREMGenerator(gl);
-        env = pmrem.fromEquirectangular(hdr).texture;
+        // Keep the render target: its texture's own dispose() frees nothing (three only frees
+        // render-target textures through the target), so a remount leaked a light map each time.
+        env = pmrem.fromEquirectangular(hdr);
         pmrem.dispose();
         hdr.dispose();
-        unregister = setWorldEnvironment('workshop', env, 0);
+        unregister = setWorldEnvironment('workshop', env.texture, 0);
       });
     });
     return () => {

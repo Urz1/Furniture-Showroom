@@ -7,7 +7,7 @@ import { copy } from '@/content/copy';
 import { smoothstep } from '@/story/chapters';
 import { storyState } from '@/story/storyState';
 import { WORKSHOP } from './config';
-import { FLOOR_Y, HERO_PRODUCT, TABLE_SIZE } from './layout';
+import { FLOOR_Y, TABLE_SIZE } from './layout';
 import { LEG_HEIGHT, TABLE_PARTS, type Vec3 } from './table';
 
 const d = WORKSHOP.diagram;
@@ -25,7 +25,6 @@ const LABELS: { key: string; at: Vec3; text: string; sub?: string }[] = [
     key: 'top',
     at: [right.p[0], right.p[1] + d.offset, right.p[2] + TABLE_SIZE.length / 4],
     text: copy.diagram.top,
-    sub: `${HERO_PRODUCT.wood.localName}, ${HERO_PRODUCT.wood.species}`,
   },
   {
     // Above the apron's front tenon.
