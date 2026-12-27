@@ -6,11 +6,11 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 const ACTIVE_LINE = 0.4;
 
 /**
- * The sticky room filter: "All" plus one chip per room. Each chip is a plain anchor (it works
+ * The sticky collection bar: "All" plus one chip per chapter. Each chip is a plain anchor (it works
  * without JavaScript); with it, the chip of the room under the reading line is marked current and
  * scrolled into view in the strip (sideways on phones). A click scrolls to the room and replaces
- * the URL hash instead of pushing a history entry: an anchor-pushed entry is not one the Next
- * router owns, so the piece overlay's "back" would land on it and stay open.
+ * the URL hash instead of pushing a history entry, so "back" leaves the page instead of stepping
+ * through every chapter visited.
  */
 function jump(e: MouseEvent<HTMLAnchorElement>, id: string) {
   const target = document.getElementById(id);
@@ -31,7 +31,8 @@ export function RoomChips({
   all: string;
   /** Id of the element "All" jumps to (the top of the rooms). */
   allId: string;
-  rooms: { id: string; label: string }[];
+  /** Each chip: the chapter id, its name and (optional) number shown before it. */
+  rooms: { id: string; label: string; number?: string }[];
 }) {
   /** Current room id; null = above the rooms ("All"), '' = past them (no chip current). */
   const [active, setActive] = useState<string | null>(null);
@@ -87,6 +88,11 @@ export function RoomChips({
               onClick={(e) => jump(e, r.id)}
               aria-current={active === r.id ? 'true' : undefined}
             >
+              {r.number && (
+                <span className="room-chips__number" aria-hidden="true">
+                  {r.number}
+                </span>
+              )}
               {r.label}
             </a>
           </li>

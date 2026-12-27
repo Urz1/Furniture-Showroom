@@ -22,7 +22,6 @@
   --ui-line: rgba(236, 232, 225, 0.22);
   --ui-line-strong: rgba(236, 232, 225, 0.85);
   --ui-gap: clamp(1rem, 3vw, 2rem);
-  /* Fonts are self-hosted in Stage 1; these are the fallbacks. */
   /* Maika brand accents, sampled from the client's flyer and signs (assets-src/maika, frame 77).
      For UI accents only (chips, dividers, links); the story's light palette is unchanged. */
   --brand-gold: #c4975a;
@@ -30,8 +29,10 @@
   --brand-cream: #dfd2c6;
   --brand-brown: #5c3b27;
   --brand-blue: #3c739e;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Self-hosted in src/app/layout.tsx (@fontsource-variable); system fonts while they load. */
+  --font-serif:
+    'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 html[data-tone='light'] {
@@ -138,7 +139,7 @@ html.lenis body {
 }
 
 .wordmark {
-  width: 7.5rem;
+  width: 8.25rem;
   height: auto;
   color: var(--ui-fg);
 }

@@ -1,14 +1,15 @@
 /**
  * npm run assets:pieces
  *
- * Maika's frames (assets-src/maika, git LFS) -> public/images/maika/<stem>-<width>.{avif,webp}
- * plus src/content/generated/maikaImages.json (sizes, widths, blur placeholder, average colour).
- * - Reads every frame listed in products.ts plus PIECE_IMAGES.extra (hero and backdrops).
- * - Prefers a same-name HD copy in assets-src/maika/hd/ (or $MAIKA_HD_DIR) when its aspect ratio
- *   matches, so the crop (and any caption cut off the frame) stays the same.
- * - Never crops or upscales: the full frame is kept, logo included (top-right corner).
- * - Originals are never touched. Unchanged frames are skipped; --force rebuilds everything.
- * - Exits 1 if any output is over PIECE_IMAGES.maxFileKB or a source is missing.
+ * The pieces page's photos -> public/images/pieces/<stem>-<width>.{avif,webp} plus
+ * src/content/generated/pieceImages.json (size, widths, blur placeholder, average colour and,
+ * for stock photos, the credit from assets-src/stock/stock.json).
+ * - Reads every photo in src/content/collections.ts (collections and page photos) plus
+ *   PIECE_IMAGES.extra (stills of the story).
+ * - Never crops or upscales; the page crops around each photo's focal point.
+ * - Originals are never touched. Unchanged sources are skipped; --force rebuilds everything.
+ * - Exits 1 if any output is over PIECE_IMAGES.maxFileKB, a source is missing, or a stock photo
+ *   has no credit.
  */
 import {
   existsSync,
@@ -23,41 +24,49 @@ import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { products } from '../src/content/products';
+import { collections, pagePhotos } from '../src/content/collections';
 import { FORMATS, outputName, stemOf, type ImageEntry } from '../src/content/images';
-import { hdUsable, PIECE_IMAGES, widthsFor } from './lib/pieceImages';
+import { PIECE_IMAGES, widthsFor } from './lib/pieceImages';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const force = process.argv.includes('--force');
-const hdDir = process.env.MAIKA_HD_DIR ?? join(root, PIECE_IMAGES.hdDir);
 const outDir = join(root, PIECE_IMAGES.outDir);
 const manifestPath = join(root, PIECE_IMAGES.manifest);
 
+interface StockRecord {
+  name: string;
+  author: string;
+  page: string;
+  licence: string;
+}
+const stock = new Map(
+  (JSON.parse(readFileSync(join(root, PIECE_IMAGES.stockManifest), 'utf8')) as StockRecord[]).map(
+    (r) => [r.name, r],
+  ),
+);
+
 const hex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
 
+function creditFor(src: string): ImageEntry['credit'] {
+  if (!src.startsWith('stock/')) return undefined;
+  const r = stock.get(stemOf(src));
+  if (!r) throw new Error(`${src} has no credit in ${PIECE_IMAGES.stockManifest}`);
+  return { author: r.author, page: r.page, licence: r.licence };
+}
+
 async function build(src: string, previous: ImageEntry | undefined): Promise<ImageEntry> {
-  const framePath = join(root, PIECE_IMAGES.sourceRoot, src);
-  if (!existsSync(framePath)) throw new Error(`missing source ${framePath}`);
-  const frameMeta = await sharp(framePath).metadata();
-  const frame = { width: frameMeta.width!, height: frameMeta.height! };
-  const hdPath = join(hdDir, src.split('/').at(-1)!);
-  let input = framePath;
-  let size = frame;
-  if (existsSync(hdPath)) {
-    const m = await sharp(hdPath).metadata();
-    const hd = { width: m.width!, height: m.height! };
-    if (hdUsable(frame, hd)) {
-      input = hdPath;
-      size = hd;
-    } else
-      console.warn(`  ! ${src}: HD copy has a different crop or is not larger; using the frame`);
-  }
+  const input = join(root, PIECE_IMAGES.sourceRoot, src);
+  if (!existsSync(input)) throw new Error(`missing source ${input}`);
+  const meta = await sharp(input).metadata();
+  const size = { width: meta.width!, height: meta.height! };
   const st = statSync(input);
-  const stamp = `${input === hdPath ? 'hd' : 'frame'}:${st.size}:${Math.round(st.mtimeMs)}`;
+  const stamp = `${st.size}:${Math.round(st.mtimeMs)}`;
   const stem = stemOf(src);
   const widths = widthsFor(size.width);
+  const credit = creditFor(src);
   const outputs = widths.flatMap((w) => FORMATS.map((f) => join(outDir, outputName(stem, w, f))));
-  if (!force && previous?.stamp === stamp && outputs.every((o) => existsSync(o))) return previous;
+  if (!force && previous?.stamp === stamp && outputs.every((o) => existsSync(o)))
+    return { ...previous, credit };
 
   const image = sharp(input, { limitInputPixels: false }).rotate();
   for (const w of widths) {
@@ -81,11 +90,11 @@ async function build(src: string, previous: ImageEntry | undefined): Promise<Ima
   return {
     width: size.width,
     height: size.height,
-    hd: input === hdPath,
     widths,
     blur: `data:image/webp;base64,${blur.toString('base64')}`,
     color,
     stamp,
+    credit,
   };
 }
 
@@ -96,10 +105,15 @@ async function main(): Promise<void> {
     ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, ImageEntry>)
     : {};
   const sources = [
-    ...new Set([...products.flatMap((p) => p.images.map((i) => i.src)), ...PIECE_IMAGES.extra]),
+    ...new Set([
+      pagePhotos.hero.src,
+      ...collections.flatMap((c) => c.photos.map((p) => p.src)),
+      pagePhotos.closing.src,
+      ...PIECE_IMAGES.extra,
+    ]),
   ];
   const manifest: Record<string, ImageEntry> = {};
-  // Frames encode in parallel (sharp is single-threaded per AVIF encode): half the cores.
+  // Photos encode in parallel (sharp is single-threaded per AVIF encode): half the cores.
   const workers = Math.max(1, Math.floor(availableParallelism() / 2));
   let next = 0;
   let done = 0;
@@ -111,15 +125,13 @@ async function main(): Promise<void> {
         const e = await build(src, previous[stem]);
         manifest[stem] = e;
         done++;
-        console.log(
-          `${String(done).padStart(3)}/${sources.length} ${stem} ${e.hd ? 'HD' : '  '} ${e.widths.join(',')}`,
-        );
+        console.log(`${String(done).padStart(3)}/${sources.length} ${stem} ${e.widths.join(',')}`);
       }
     }),
   );
   // Stable manifest order (source order), whatever order the workers finished in.
   const ordered = Object.fromEntries(sources.map((s) => [stemOf(s), manifest[stemOf(s)]!]));
-  // Drop outputs no longer listed (a frame removed from products.ts).
+  // Drop outputs no longer listed.
   const keep = new Set(
     Object.entries(manifest).flatMap(([stem, e]) =>
       e.widths.flatMap((w) => FORMATS.map((f) => outputName(stem, w, f))),
@@ -135,9 +147,8 @@ async function main(): Promise<void> {
     total += kb;
     if (kb > PIECE_IMAGES.maxFileKB) over.push(`${f} ${kb.toFixed(0)} KB`);
   }
-  const hd = Object.values(manifest).filter((e) => e.hd).length;
   console.log(
-    `\n${sources.length} frames (${hd} from HD), ${keep.size} files, ${(total / 1024).toFixed(1)} MB in ${PIECE_IMAGES.outDir}`,
+    `\n${sources.length} photos, ${keep.size} files, ${(total / 1024).toFixed(1)} MB in ${PIECE_IMAGES.outDir}`,
   );
   if (over.length) {
     console.error(`Over ${PIECE_IMAGES.maxFileKB} KB:\n  ${over.join('\n  ')}`);

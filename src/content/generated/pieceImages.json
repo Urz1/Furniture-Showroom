@@ -1,0 +1,535 @@
+{
+  "hero": {
+    "width": 2400,
+    "height": 3600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoQABgAPtFWpEuoJKOhsAgBABoJYwC2yYv2tWXUqAm981d6cGAA/v5PVbBPapI34Tfm9nT6GXpopPmE8Nuu+bS/gPhsI9wq7MP/WybS+RalpT+fnalMqN1P0s39G7/5j1cJ0sOr+VNxs89rT95u4SYAAAA=",
+    "color": "#281f19",
+    "stamp": "849445:1798402618633",
+    "credit": {
+      "author": "Caroline Badran",
+      "page": "https://unsplash.com/photos/a-textured-brown-sofa-bathed-in-dramatic-sunlight-8wfoqYB4LgE",
+      "licence": "Unsplash License"
+    }
+  },
+  "living-1": {
+    "width": 2400,
+    "height": 3600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAABQBACdASoQABgAPtFUo0uoJKMhsAgBABoJQBbZMZZauPRopsIOJ8FpejysAP4esGOCaFEOKKOQG20y0mqbh0QuiLXWv/wd+9i/M+GQ5foz/JjL2spxVZEBIg0lQ7JYOMLmynd2+EucZzdbsKwSA6vTdzfWaRnwd1/AvUM3Jy+LGXWvUTkWKfFNbApjS8a6603apINSK89JkneUYAA=",
+    "color": "#8e8f8a",
+    "stamp": "863375:1798402640081",
+    "credit": {
+      "author": "Franco Debartolo",
+      "page": "https://unsplash.com/photos/living-room-with-white-sectional-sofa-391h5ocxZpY",
+      "licence": "Unsplash License"
+    }
+  },
+  "living-2": {
+    "width": 2400,
+    "height": 3600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADQBACdASoQABgAPtFUo0uoJKMhsAgBABoJYgCdMoAlwRYpGQ4WpBekaybvGu/kAAD+sbRtjXBqXpG2nfp3pNYv48rb2N2OscfSwGELQmHMayUSrc+/LEftCSMJYZnqEPbmPaNTnjaH2fUcSviQtdGZLv7oXvD5raOLqVxUW++fbv+VenrvvrzV1xoMhfHCBj+3Uuzulg8p0+AA",
+    "color": "#a69684",
+    "stamp": "776522:1798402642964",
+    "credit": {
+      "author": "Enio Pereira da Silva",
+      "page": "https://unsplash.com/photos/cream-armchair-with-gold-pillow-P-4lOEc1PXU",
+      "licence": "Unsplash License"
+    }
+  },
+  "living-3": {
+    "width": 2400,
+    "height": 2770,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwAwCdASoQABIAPtFUo0uoJKMhsAgBABoJZACdAB4OyT+j/R2uMKFEAP7pLZZjwf3ZlshyoDRPLR5OnbZwjpbCUv4rjQTsIrh1lASXapBTNe02r0Bsnyf1MRIPB77aLCecuk0oL8GSQjokUvAFHUWArh8FLT4OgY/zSktJSXoQqEw/QAA=",
+    "color": "#4e4032",
+    "stamp": "968059:1798402648442",
+    "credit": {
+      "author": "Milada Vigerova",
+      "page": "https://unsplash.com/photos/shallow-focus-photo-of-brown-padded-armchair-B3wTMszErQY",
+      "licence": "Unsplash License"
+    }
+  },
+  "living-5": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAgCdASoQAAsAAsBMJbACdAD7BTl+4oQAAP5hZDRW6hB751YFvWxveON53YDjl7MnMslXS4ctDXGSuPNfKGVnJnkcgK40dGCof6eiDmRpqjOElfsnXKXQr2Xwd2YJgxFQAA==",
+    "color": "#bf9b75",
+    "stamp": "285100:1798402654232",
+    "credit": {
+      "author": "McFollis",
+      "page": "https://unsplash.com/photos/elegant-living-room-with-marble-coffee-table-and-cream-sofas-YvLs9Xu-BCE",
+      "licence": "Unsplash License"
+    }
+  },
+  "living-4": {
+    "width": 2400,
+    "height": 3196,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBACdASoQABUAPtFUo0uoJKMhsAgBABoJZQDCgBjIPssBZFYDKC+cAAD+0C4uM2rKaXPrr/OWRlpacXit9gP+UrDwhUWxeKYzZjHEl2JWSAV3qL6EbPhlBiUPLDI5vGNGkWV9cjy+gpkiyO8ZjhB2vdh1hMS4LNdjqfUsTKHr6T4gAAA=",
+    "color": "#6a6661",
+    "stamp": "1375802:1798402652681",
+    "credit": {
+      "author": "Sven Finger",
+      "page": "https://unsplash.com/photos/square-white-and-black-throw-pillows-on-white-fabric-couch-bB8YHNYu1d8",
+      "licence": "Unsplash License"
+    }
+  },
+  "dining-1": {
+    "width": 2400,
+    "height": 2400,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoQABAAAsBMJYwCdAEDYoZZ8AAA/vdady3OXb39lE6uzyQ5obBWsz7PnS/fBt0dhfakedZiC3in998zKktm1IzYK8ArD2Cq5fI6bKPWITJiP2BQAAA=",
+    "color": "#bbb2a6",
+    "stamp": "881307:1798402659379",
+    "credit": {
+      "author": "Puscas Adryan",
+      "page": "https://unsplash.com/photos/stylish-dining-room-with-oval-table-green-chairs-and-plant-649Nu8EOVyM",
+      "licence": "Unsplash License"
+    }
+  },
+  "dining-2": {
+    "width": 2400,
+    "height": 3200,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoQABUAPtFUo0uoJKMhsAgBABoJZQCdAB58/Ol0hpStsqWOgAD+ZU21/Q3lrEqx4IVK++RZnTsRwJ1qUMOx94kaITNdL8qPJ7hixzV+/Iag2H64s+jR57e8Yt+JQYYd4fu9Eu0OdU/Qv0Cir3akAA==",
+    "color": "#9f9287",
+    "stamp": "940829:1798402673766",
+    "credit": {
+      "author": "João Emanuel",
+      "page": "https://unsplash.com/photos/dining-table-with-chairs-and-light-wby4nFO-m8o",
+      "licence": "Unsplash License"
+    }
+  },
+  "dining-3": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoQAAsAAsBMJZACdACzbrDxXgAA/msfpfVaDUq8QF1XVhP0NAYMonR7k5menBp+YNI7427yVF/FWKSrPudNwXcABENoSZAA",
+    "color": "#a69f99",
+    "stamp": "549953:1798402680323",
+    "credit": {
+      "author": "Franco Debartolo",
+      "page": "https://unsplash.com/photos/a-gray-banquette-seating-area-with-a-marble-table-xcZRj4p0XT8",
+      "licence": "Unsplash License"
+    }
+  },
+  "dining-4": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACwAQCdASoQAAsAAsBMJZwCw7Bf5hIAAP71Gh4UVz8OqVLpaOq8S5GSuDXXldtQO7T0yHpAezuOa3v9Tz9EWrbxBo9k1iyJ6GgrGlMJ47lY1kRSxG3J/DAA",
+    "color": "#a19d99",
+    "stamp": "348570:1798402682527",
+    "credit": {
+      "author": "Franco Debartolo",
+      "page": "https://unsplash.com/photos/dining-table-with-green-velvet-chairs-3VcUCMoIO7k",
+      "licence": "Unsplash License"
+    }
+  },
+  "kitchen-1": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQAgCdASoQAAsAAsBMJagCdAD6el3hjbkAAPllnjacFKF7SD1LALgyFTsFMxY8e3DLe/CxSmd++aZXWqFnnaSG99cUndeCEWVuuWXk4pyJKT+AAKv87CY90bZXEhLZQPcaXxfZAAA=",
+    "color": "#876c57",
+    "stamp": "418929:1798402684362",
+    "credit": {
+      "author": "Clay Banks",
+      "page": "https://unsplash.com/photos/modern-kitchen-with-walnut-cabinetry-TDXF1KUyyTk",
+      "licence": "Unsplash License"
+    }
+  },
+  "kitchen-3": {
+    "width": 2400,
+    "height": 3200,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAwBACdASoQABUAPtFUo0uoJKMhsAgBABoJYgC7LwABoSNvrmiK5fKYagAA/rX/IQ4FIG+VQYbx2plh1sAKU+O+UuRGgY9l8w8VwBjY7JgSiaiAhXMtaEB+OAKs+sGeixxMPb1mg/iLigyf6UyDMsG2hHcONdRWJNvCZgRjJzj7Mo8gOmUogs3vgAA=",
+    "color": "#9d8572",
+    "stamp": "1351301:1798402726888",
+    "credit": {
+      "author": "Sergei Sushchik",
+      "page": "https://unsplash.com/photos/brown-and-white-wooden-kitchen-cabinet-DQpUeNzRj6s",
+      "licence": "Unsplash License"
+    }
+  },
+  "kitchen-2": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAwAgCdASoQAAsAAsBMJYwCdAEfn7dUi8CAAAD+6KQSUC/tH8T5KRgg3HM+GqEBsFnjU8wGWZbsXanjMopGr4MurZhiGmgA",
+    "color": "#b5aba1",
+    "stamp": "431093:1798402688744",
+    "credit": {
+      "author": "Lisa Anna",
+      "page": "https://unsplash.com/photos/a-kitchen-with-a-sink-stove-and-cabinets-2g6aRZE9S8s",
+      "licence": "Unsplash License"
+    }
+  },
+  "kitchen-4": {
+    "width": 2400,
+    "height": 3600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBACdASoQABgAPtFUo0uoJKMhsAgBABoJQBOgBEPfkszG+Nw09Ybg1kAA/qN+BoOCcV1SfmSFQIX3X5bJEGYTMtSSgh7ad8EP4qrCXSs8fH1walGrexTdcty95ijBCLfeyt/zsgfxSK1qWWivzomRZt8wAj+6HNWl+4xPMsD23jQ/Mp1ted5vWQX37yyUamavrLgLLRwAAA==",
+    "color": "#72635c",
+    "stamp": "1600214:1798402733122",
+    "credit": {
+      "author": "charlesdeluvio",
+      "page": "https://unsplash.com/photos/ceramic-dish-on-shelf-x108OZZfzdc",
+      "licence": "Unsplash License"
+    }
+  },
+  "office-4": {
+    "width": 2400,
+    "height": 3600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACQBACdASoQABgAPtFUo0uoJKMhsAgBABoJYwCdMoAluxf8VCtqTq+aYEKnHAAA/uYLrCtN/mNQYe51ifZyjzMDjjCPR8Z6RbLBjfZmvCHBYg7CxuFOBRogm99ByciB25JE7u5HiFow93gjiPryinTrolHUy372en5PQftuDVs2LEu/Sv9Yi/qfPdnoT4qSddymddt5YJ8KlJhugk+y56322cxfss1hQ+TmVvgt60OXFaLLj4AAAA==",
+    "color": "#5e5047",
+    "stamp": "1555377:1798402766842",
+    "credit": {
+      "author": "Tsuyoshi Kozu",
+      "page": "https://unsplash.com/photos/elegant-office-with-desk-chair-and-large-window-e2PHzqr3L-0",
+      "licence": "Unsplash License"
+    }
+  },
+  "office-1": {
+    "width": 2400,
+    "height": 3600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAADQBACdASoQABgAPtFUo0uoJKMhsAgBABoJbACdMoRwHaAAXtZ6+M2X6l/D/2kQAAD+sfiWSbYsZkQYtKltvu/RBckP3Y5GiBCyJ3+fdmQJlxYSwlpDXLRFEqJrecJ3qcLqlgb4an7HYOxuTEe5EqLJDPshLNq6ABtWE3LwStVp+NcwjtfJp1Bf3LJxJra76coA0LDUXFTjeQZGg/hBkubYwi9oy33E9BqAEEIRAAA=",
+    "color": "#c89975",
+    "stamp": "971542:1798402737710",
+    "credit": {
+      "author": "Caroline Badran",
+      "page": "https://unsplash.com/photos/modern-office-with-wooden-desk-and-illuminated-shelves-rHGfFRgu5zE",
+      "licence": "Unsplash License"
+    }
+  },
+  "office-2": {
+    "width": 2400,
+    "height": 3256,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADwAwCdASoQABYAPtFUo0uoJKMhsAgBABoJYgCdMoACXE+2mwlqZFcYAP6yIekLA2KJhFRtf9EmMokBNV1bJ3g1laOQ1xOPSFX3X/802p9u5JXv+abS15X0Z4cK0P9U2wu3v9OS28jZ+sHZieaEypb/Ofb9xZ2diUI+WFLKAAA=",
+    "color": "#b99f8e",
+    "stamp": "855324:1798402742003",
+    "credit": {
+      "author": "Caroline Badran",
+      "page": "https://unsplash.com/photos/modern-office-with-wooden-desk-and-shelves-ePhpXlJ6H2g",
+      "licence": "Unsplash License"
+    }
+  },
+  "office-3": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwAgCdASoQAAsAAsBMJQBOgMVzxsKme3cwAAD+rUACOgIf3guXQiqZ1P+5RPnpr/yK0G7JUQwbaGotctB0l8pT36N12DdmZOYNzsKaCKkAc0m+13/eehYVfsp2Y41lqN5CYm8tjz/8MMe3oAA=",
+    "color": "#887668",
+    "stamp": "491930:1798402747889",
+    "credit": {
+      "author": "David Marquez",
+      "page": "https://unsplash.com/photos/conference-room-with-black-table-8ZGZYOLeYz0",
+      "licence": "Unsplash License"
+    }
+  },
+  "closet-1": {
+    "width": 2400,
+    "height": 2398,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwAgCdASoQABAAAsBMJZACdAEPhvj2WFB0AAD+8zkNKaryVlVUZnTOR1OUQJdK3O0Ov+LN2iVVOcA3sIuznp6eLc+PQ7XhgscM6s7ZrpJOPqb0mIcsTClWgt4umt6uj2UfMjgNZ7DYxRqNSMEYpCCsGFXrR2aAAAA=",
+    "color": "#5c432f",
+    "stamp": "796041:1798402775895",
+    "credit": {
+      "author": "Aswa Hanifah",
+      "page": "https://unsplash.com/photos/a-walk-in-closet-with-shelves-drawers-and-a-suitcase-qlAWpiUiFyc",
+      "licence": "Unsplash License"
+    }
+  },
+  "closet-3": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQAgCdASoQAAsAAsBMJYgCdAEVZBEDnfIAAPqfGdVaWEX0CQVOYLonT48Fo0NBaQCcRaf60GLaVtwRZ8nf1VzVcS+rQF0AOISTWeEP9rUYhm322eHST+ebcAA=",
+    "color": "#7e7062",
+    "stamp": "486901:1798402780460",
+    "credit": {
+      "author": "Gabriel Rosenblut",
+      "page": "https://unsplash.com/photos/a-large-walk-in-closet-with-a-wooden-floor-22bEhQA7SMo",
+      "licence": "Unsplash License"
+    }
+  },
+  "closet-2": {
+    "width": 2400,
+    "height": 1837,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAwAAsBMJZQCdAEPhXKNkzWAAP6JOOczc5CufjibU4dZD4BpUdQCrIOodYd0axyE5p7oMAGQnLVbXWUvFwZH21yfGDvQWMuqNx6AAAA=",
+    "color": "#60584f",
+    "stamp": "614742:1798402778491",
+    "credit": {
+      "author": "Ali Moradi",
+      "page": "https://unsplash.com/photos/a-walk-in-closet-filled-with-lots-of-clothes-9KVtDmNnFP4",
+      "licence": "Unsplash License"
+    }
+  },
+  "detail-1": {
+    "width": 2400,
+    "height": 3610,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoQABgAPtFYpEwoJSOiMAgBABoJZQAAW++2OyymhY8myQAA/vBYGXcCRh0s0/R25rXIMxIvWGWbSq3FqPUqcMUm+eDQgeu4qbyx89A/YgAAAA==",
+    "color": "#e9edee",
+    "stamp": "748665:1798402782318",
+    "credit": {
+      "author": "Noyo creatif",
+      "page": "https://unsplash.com/photos/three-brass-candlesticks-on-a-white-background-mwrMvNJYic8",
+      "licence": "Unsplash License"
+    }
+  },
+  "detail-2": {
+    "width": 2400,
+    "height": 1350,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADwAQCdASoQAAkAAsBMJZQC7AERHhTnpQAA/u5RSkd7i02C7whTYv2Izf7qS68qLmAXfnNoD10Ud8oJBHIAAA==",
+    "color": "#c6c3bf",
+    "stamp": "173839:1798402783651",
+    "credit": {
+      "author": "Skiking Photos",
+      "page": "https://unsplash.com/photos/a-pair-of-tables-with-marble-top-and-gold-legs-BcK00MSvjSU",
+      "licence": "Unsplash License"
+    }
+  },
+  "detail-3": {
+    "width": 2400,
+    "height": 1800,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAwAAsBMJZwAAh3pbiuAAP7x34ym87Bzs81tMyhyWErxhZB5cqJRImnQhbg3cTg/PT7flgAAAA==",
+    "color": "#9b9896",
+    "stamp": "303469:1798402785223",
+    "credit": {
+      "author": "Kier in Sight Archives",
+      "page": "https://unsplash.com/photos/a-couple-of-candles-sitting-on-top-of-a-table-zDiEAkCFSA8",
+      "licence": "Unsplash License"
+    }
+  },
+  "detail-4": {
+    "width": 2400,
+    "height": 3171,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQAwCdASoQABUAPtFUo0uoJKMhsAgBABoJZQC/OBX+As7o9JZ48pAA/rtmvdZv89w2XbYHaz4WcqvUS962xl/s7notn6BEwosAzTxjV1jeCXApb8gogvBSck6fyG6apq2wAA==",
+    "color": "#a8a391",
+    "stamp": "901071:1798402787744",
+    "credit": {
+      "author": "Bill Ringer",
+      "page": "https://unsplash.com/photos/a-single-mug-sits-on-a-marble-countertop-2BI6mino4eY",
+      "licence": "Unsplash License"
+    }
+  },
+  "closing": {
+    "width": 2400,
+    "height": 1600,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      2400
+    ],
+    "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoQAAsAAsBMJQBOgBhhlCKRwADiRdjWAPI37d4NUw50CeeuuON+IAfHUqRNhbN6f3YDLAHLEi7bCQVEcqUd0xranRUtFxOWqfkn6AmLAAA=",
+    "color": "#95887c",
+    "stamp": "394699:1798402809449",
+    "credit": {
+      "author": "Franco Debartolo",
+      "page": "https://unsplash.com/photos/elegant-living-room-with-large-sofa-and-windows-ax88FpOsgeM",
+      "licence": "Unsplash License"
+    }
+  },
+  "forest": {
+    "width": 1440,
+    "height": 900,
+    "widths": [
+      480,
+      800,
+      1200,
+      1440
+    ],
+    "blur": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACQAQCdASoQAAoAAsBMJZwAAWdvIeAA/uwMm8jIZTr4qPy5x2HE+S1VVxdhbKJ6gWp6x9ZDt1gAAA==",
+    "color": "#535959",
+    "stamp": "1323414:1798262402409"
+  },
+  "workshop": {
+    "width": 1440,
+    "height": 900,
+    "widths": [
+      480,
+      800,
+      1200,
+      1440
+    ],
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAQCdASoQAAoAAsBMJZACdAB2UNUaQAD++GvCEsrwzylkloNkg4pq/mFdtSpVfTgdeW8lptCua1th01EmXHDZoUJVZr615XiWNClyuvd6U8kqqOq26oVUqOaPSJJrp75hYoAA",
+    "color": "#73553d",
+    "stamp": "1266362:1798262422093"
+  },
+  "table": {
+    "width": 1440,
+    "height": 900,
+    "widths": [
+      480,
+      800,
+      1200,
+      1440
+    ],
+    "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQAAoAAsBMJQBOgCFrj01CTuAA/tcs4O+/pKyVFyf3uZKnVE28lV+zqfo/7tPsm49pP1a4cNHHtUdCa8S0ebMXahli7ywGWQyc+sJFuqAAAA==",
+    "color": "#907f73",
+    "stamp": "1150102:1798262436276"
+  }
+}

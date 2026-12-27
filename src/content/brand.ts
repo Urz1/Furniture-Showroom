@@ -13,8 +13,8 @@ export const brand: Brand = brandSchema.parse({
   name: 'Maika Furniture',
   wordmark: 'Maika',
   wordmarkSub: 'Furniture',
-  // The flyer's logo is ~260 px wide in a video frame: too soft to trace cleanly. The text
-  // wordmark stands in until Maika sends the logo file.
+  // No master file yet: src/ui/MaikaLogo.tsx is a faithful redraw from the sign and flyer,
+  // to be checked against Maika's own logo file when it arrives.
   logo: '[[FILL: Maika logo file]]',
   tagline: 'Designed for comfort, built for life.',
   voice:

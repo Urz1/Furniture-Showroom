@@ -1,16 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
+import { collections } from '../src/content/collections';
 import { copy } from '../src/content/copy';
-import { shown } from '../src/content/fill';
-import { products } from '../src/content/products';
 
 /**
- * The /pieces page: the room chips, the piece overlay and full page, "Ask about this piece", and
- * client-mode hygiene (no raw [[FILL]] on screen, noindex, clean console). Screenshots of each
- * part at phone (390) and desktop (1440) width go to e2e/screenshots/pieces-<width>-<part>.png.
+ * The /pieces portfolio: the collections index and chips, each chapter's grid and "Ask about…",
+ * the illustrative-photo note and credits, and client-mode hygiene (no raw [[FILL]] on screen,
+ * noindex, clean console). Screenshots at phone (390) and desktop (1440) width go to
+ * e2e/screenshots/pieces-<width>-<part>.png.
  */
 
-/** Rooms in page order, as the brief sets them (workshop has no room of its own). */
-const ROOM_ORDER = ['living', 'dining', 'kitchens', 'office', 'closets', 'details'] as const;
+/** Chapters in page order, as the brief sets them (workshop has no chapter of its own). */
+const ORDER = ['living', 'dining', 'kitchens', 'office', 'closets', 'details'] as const;
 /** Time for a smooth chip jump to land and the observer to mark the chip (ms). */
 const SETTLE_MS = 1200;
 /** Widths to photograph: phone first (with a retina pixel ratio), then desktop. */
@@ -18,14 +18,7 @@ const VIEWPORTS = [
   { name: '390', width: 390, height: 844, deviceScaleFactor: 2 },
   { name: '1440', width: 1440, height: 900, deviceScaleFactor: 1 },
 ];
-
-/** The name a piece shows on screen (a FILL name falls back to its label, e.g. "Kitchen 1"). */
-function nameOf(slug: string): string {
-  const name = shown(products.find((p) => p.slug === slug)!.name);
-  if (!name) throw new Error(`${slug} has no name to show`);
-  return name;
-}
-const multiPhoto = products.find((p) => p.images.length >= 3)!;
+const label = (c: (typeof ORDER)[number]) => copy.categories[c];
 
 /** Collects console errors and warnings, and uncaught page errors. */
 function watchConsole(page: Page): string[] {
@@ -55,19 +48,8 @@ async function chip(page: Page, id: string) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-async function openPiece(page: Page, slug: string) {
-  await page.locator(`a[href="/pieces/${slug}"]`).click();
-  await expect(page).toHaveURL(new RegExp(`/pieces/${slug}$`));
-  await expect(page.locator('dialog[open] h2')).toHaveText(nameOf(slug));
-}
-
-async function expectClosed(page: Page) {
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  await expect(page).toHaveURL(/\/pieces(#[\w-]+)?$/);
-}
-
 test.describe('/pieces', () => {
-  test('rooms, cards and client-mode hygiene', async ({ page }) => {
+  test('chapters, photos, credits and client-mode hygiene', async ({ page }) => {
     const problems = watchConsole(page);
     await page.goto('/pieces');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
@@ -75,49 +57,50 @@ test.describe('/pieces', () => {
     expect(body).not.toContain('[[FILL');
     expect(await page.content()).not.toMatch(/tidwood/i);
 
-    // Rooms in the brief's order, each holding exactly its category's pieces.
-    const ids = await page.locator('.piece-room').evaluateAll((els) => els.map((e) => e.id));
-    expect(ids).toEqual(ROOM_ORDER.map((c) => `room-${c}`));
-    for (const c of ROOM_ORDER) {
-      const slugs = products.filter((p) => p.category === c).map((p) => `/pieces/${p.slug}`);
-      const hrefs = await page
-        .locator(`#room-${c} .piece-card a`)
-        .evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(hrefs.sort()).toEqual(slugs.sort());
+    // Chapters in the brief's order, each with its title, makes list and every photo.
+    const ids = await page.locator('.chapter').evaluateAll((els) => els.map((e) => e.id));
+    expect(ids).toEqual(ORDER.map((c) => `room-${c}`));
+    for (const c of collections) {
+      const ch = page.locator(`#room-${c.category}`);
+      await expect(ch.locator('h2')).toHaveText(copy.categories[c.category]);
+      await expect(ch.locator('.chapter__makes li')).toHaveCount(c.makes.length);
+      await expect(ch.locator('.plate img')).toHaveCount(c.photos.length);
     }
-    // Every card says what it opens; every photo has alt text.
-    for (const p of products.slice(0, 5)) {
-      await expect(page.locator(`a[href="/pieces/${p.slug}"]`)).toHaveAttribute(
-        'aria-label',
-        copy.pieces.open.replace('{name}', nameOf(p.slug)),
-      );
-    }
-    expect(await page.locator('main img:not([alt])').count()).toBe(0);
-    // Only the hero loads eagerly; the collage waits for the reader.
-    expect(await page.locator('.piece-card img[loading="lazy"]').count()).toBeGreaterThan(0);
+    // The index lists every chapter; every photo has alt text.
+    await expect(page.locator('.pieces-index a')).toHaveCount(ORDER.length);
+    expect(await page.locator('main img:not([alt]), main img[alt=""]').count()).toBe(0);
+    // Only the first photos load eagerly; the chapters wait for the reader.
+    expect(await page.locator('.plate img[loading="lazy"]').count()).toBeGreaterThan(20);
+
+    // Honest about the photos: the note shows, and every photographer is credited.
+    expect(body).toContain(copy.pieces.illustrative);
+    const credits = page.locator('.pieces-footer__credits a[href^="https://unsplash.com/photos/"]');
+    expect(await credits.count()).toBeGreaterThanOrEqual(
+      collections.flatMap((c) => c.photos).length,
+    );
+    // No piece pages any more: no link points to one.
+    expect(await page.locator('a[href^="/pieces/"]').count()).toBe(0);
     expect(problems).toEqual([]);
   });
 
-  test('chips: jump to rooms, mark the current one, keep history clean', async ({ page }) => {
+  test('chips: jump to chapters, mark the current one, keep history clean', async ({ page }) => {
     const problems = watchConsole(page);
     await page.goto('/pieces');
     await expect(page.locator('.room-chips a[aria-current="true"]')).toHaveText(copy.pieces.all);
 
     const historyBefore = await page.evaluate(() => history.length);
-    for (const c of ROOM_ORDER) {
+    for (const c of ORDER) {
       await chip(page, `room-${c}`);
-      await expect(page.locator(`.room-chips a[href="#room-${c}"]`)).toHaveAttribute(
-        'aria-current',
-        'true',
-      );
+      const current = page.locator(`.room-chips a[href="#room-${c}"]`);
+      await expect(current).toHaveAttribute('aria-current', 'true');
+      await expect(current).toContainText(label(c));
       await expect(page.locator('.room-chips a[aria-current="true"]')).toHaveCount(1);
       await expect(page.locator(`#room-${c} h2`)).toBeInViewport();
       await expect(page).toHaveURL(new RegExp(`#room-${c}$`));
     }
-    // Chips replace the hash, so Back from a piece still belongs to the router.
+    // Chips replace the hash, so Back leaves the page.
     expect(await page.evaluate(() => history.length)).toBe(historyBefore);
-
-    // The chips stick to the top while the rooms scroll under them.
+    // The chips stick to the top while the chapters scroll under them.
     expect(await page.locator('.room-chips').evaluate((el) => el.getBoundingClientRect().top)).toBe(
       0,
     );
@@ -133,63 +116,19 @@ test.describe('/pieces', () => {
     await expect(page.locator('.room-chips a[href="#room-details"]')).toBeInViewport();
   });
 
-  test('detail overlay: gallery, every way to close, and after a chip jump', async ({ page }) => {
+  test('"Ask about…" prefills the form with the collection', async ({ page }) => {
     const problems = watchConsole(page);
     await page.goto('/pieces');
-
-    await openPiece(page, multiPhoto.slug);
-    const total = multiPhoto.images.length;
-    const live = page.locator('dialog[open] .gallery [aria-live]');
-    await expect(live).toHaveText(
-      copy.pieces.photoOf.replace('{n}', '1').replace('{total}', String(total)),
-    );
-    await page.locator('dialog[open]').getByRole('button', { name: copy.pieces.nextPhoto }).click();
-    await expect(live).toHaveText(
-      copy.pieces.photoOf.replace('{n}', '2').replace('{total}', String(total)),
-    );
-    await page.locator('.detail-dialog__close').click();
-    await expectClosed(page);
-
-    // Esc, and a tap on the backdrop.
-    await openPiece(page, 'armchair-1');
-    await page.keyboard.press('Escape');
-    await expectClosed(page);
-    await openPiece(page, 'armchair-1');
-    await page.mouse.click(5, page.viewportSize()!.height - 5);
-    await expectClosed(page);
-
-    // Regression: a chip jump before opening must not trap the overlay open.
-    await chip(page, 'room-office');
-    const card = page.locator('a[href="/pieces/office-2"]');
-    await card.scrollIntoViewIfNeeded();
-    const scrollBefore = await page.evaluate(() => window.scrollY);
-    await openPiece(page, 'office-2');
-    await page.locator('.detail-dialog__close').click();
-    await expectClosed(page);
-    // The page underneath stays where the reader left it.
-    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrollBefore)).toBeLessThan(2);
-    await expect(card).toBeInViewport();
-    expect(problems).toEqual([]);
-  });
-
-  test('full piece page and "Ask about this piece"', async ({ page }) => {
-    const problems = watchConsole(page);
-    const slug = 'kitchen-1';
-    await page.goto(`/pieces/${slug}`);
-    await expect(page.locator('h1')).toHaveText(nameOf(slug));
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    expect(await page.locator('body').innerText()).not.toContain('[[FILL');
-
-    await page.goto('/pieces');
-    await openPiece(page, slug);
-    await page.locator('dialog[open]').getByRole('link', { name: copy.inspect.ask }).click();
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
-    await expect(page).toHaveURL(new RegExp(`\\?ask=${slug}#contact$`));
-    const name = nameOf(slug);
+    const name = label('kitchens');
+    await page
+      .locator('#room-kitchens')
+      .getByRole('link', { name: copy.pieces.askAbout.replace('{name}', name.toLowerCase()) })
+      .click();
+    await expect(page).toHaveURL(/\?ask=kitchens#contact$/);
     await expect(page.locator('.contact__about')).toContainText(
       copy.contact.about.replace('{name}', name),
     );
-    await expect(page.locator('input[name="piece"]')).toHaveValue(slug);
+    await expect(page.locator('input[name="piece"]')).toHaveValue('kitchens');
     await expect(page.locator('textarea[name="message"]')).toHaveValue(
       copy.contact.askMessage.replace('{name}', name),
     );
@@ -215,20 +154,20 @@ test.describe('/pieces', () => {
       await page.goto('/pieces');
       await settle(page);
       await shot('hero');
-      for (const c of ['living', 'kitchens', 'details'] as const) {
+      await page.locator('#collections').scrollIntoViewIfNeeded();
+      await settle(page);
+      await shot('index');
+      for (const c of ['living', 'kitchens', 'office', 'details'] as const) {
         await chip(page, `room-${c}`);
         await settle(page);
         await shot(`room-${c}`);
       }
-      await openPiece(page, multiPhoto.slug);
-      await settle(page);
-      await shot('detail');
-      await page.keyboard.press('Escape');
-      await expectClosed(page);
-      await page.locator('.process-strip').scrollIntoViewIfNeeded();
-      await settle(page);
-      await shot('process');
-      await page.goto(`/pieces?ask=${multiPhoto.slug}#contact`);
+      for (const part of ['pieces-closing', 'process-strip'] as const) {
+        await page.locator(`.${part}`).scrollIntoViewIfNeeded();
+        await settle(page);
+        await shot(part.replace('pieces-', '').replace('-strip', ''));
+      }
+      await page.goto('/pieces?ask=living#contact');
       await page.locator('#contact').scrollIntoViewIfNeeded();
       await settle(page);
       await shot('contact');

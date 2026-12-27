@@ -93,21 +93,27 @@ export const copy: Copy = copySchema.parse({
   nav: { label: 'Main', story: 'The story', pieces: 'Pieces', contact: 'Contact' },
   pieces: {
     title: 'Pieces',
-    description: 'Sofas, dining, kitchens, office fit-outs and storage by Maika Furniture.',
-    // Both lines are Maika's own words, from their flyer (assets-src/maika, frame 77).
+    description:
+      'Sofas, dining, kitchens, office fit-outs, wardrobes and details by Maika Furniture, Addis Ababa.',
+    // From Maika's own logo and flyer (assets-src/maika, frames 22, 48 and 77).
+    eyebrow: 'Furniture & Interior Design · Since 1987',
     heroLine: 'Designed for comfort, built for life.',
     heroSub: 'Where style meets quality and comfort becomes a lifestyle.',
-    scrollCue: 'Walk through the rooms',
-    filterLabel: 'Rooms',
+    scrollCue: 'See the collections',
+    // Lines below are copy for Maika to approve (like the story lines above).
+    intro: 'Six kinds of work under one roof, from a single armchair to a whole office.',
+    indexLabel: 'Collections',
+    filterLabel: 'Collections',
     all: 'All',
-    count: '{n} pieces',
-    open: 'Open {name}',
-    close: 'Close',
-    prevPhoto: 'Previous photo',
-    nextPhoto: 'Next photo',
-    photoOf: 'Photo {n} of {total}',
-    back: 'All pieces',
-    // Process lines: claims for Maika to approve (like the story lines above).
+    makesLabel: 'What we make',
+    askAbout: 'Ask about {name}',
+    // The photos are stock, chosen to match Maika's work: the page says so, every time.
+    illustrative: 'Photos are illustrative. Maika’s own pieces are in the showroom.',
+    closing: {
+      line: 'Come and sit in one.',
+      text: 'The photos here set the mood. The real pieces are in the showroom, waiting to be sat in.',
+      cta: 'Write to us',
+    },
     process: {
       heading: 'How we make it',
       steps: [
@@ -117,6 +123,11 @@ export const copy: Copy = copySchema.parse({
       ],
       link: 'Follow one piece from tree to table',
     },
-    seeRoom: 'See the real pieces',
+    credits: {
+      heading: 'Photo credits',
+      line: '{author} on Unsplash',
+      licence: 'Used under the Unsplash License.',
+    },
+    seeRoom: 'See the collection',
   },
 });

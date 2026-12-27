@@ -5,6 +5,8 @@ import { brand } from './brand';
 import { copy } from './copy';
 import { FILL_PATTERN, hasFill, known, shown } from './fill';
 import { formatPrice } from './format';
+import { collections, pagePhotos } from './collections';
+import { stemOf } from './images';
 import { categorySchema } from './schemas';
 import { products } from './products';
 import { stagingPieces, stagingRooms } from './staging';
@@ -124,22 +126,45 @@ describe('story staging', () => {
 
 describe('processed photos (npm run assets:pieces)', () => {
   const manifest = JSON.parse(
-    readFileSync('src/content/generated/maikaImages.json', 'utf8'),
-  ) as Record<string, { width: number; height: number; widths: number[]; blur: string }>;
+    readFileSync('src/content/generated/pieceImages.json', 'utf8'),
+  ) as Record<
+    string,
+    {
+      width: number;
+      widths: number[];
+      blur: string;
+      credit?: { author: string; page: string; licence: string };
+    }
+  >;
+  const sources = [pagePhotos.hero, ...collections.flatMap((c) => c.photos), pagePhotos.closing];
 
-  it('has every product photo at its own aspect, in AVIF and WebP, with a blur placeholder', () => {
-    for (const i of products.flatMap((p) => p.images)) {
-      const stem = frameOf(i.src).replace(/\.png$/, '');
+  it('has every collection and page photo in AVIF and WebP, with a blur placeholder', () => {
+    for (const p of sources) {
+      const stem = stemOf(p.src);
       const e = manifest[stem];
       expect(e, stem).toBeDefined();
-      expect(Math.abs(e!.width / e!.height - i.width / i.height)).toBeLessThan(0.01);
       expect(e!.widths.at(-1)).toBeLessThanOrEqual(e!.width);
       expect(e!.blur).toMatch(/^data:image\/webp;base64,/);
       for (const w of e!.widths)
         for (const f of ['avif', 'webp'])
-          expect(existsSync(`public/images/maika/${stem}-${w}.${f}`), `${stem}-${w}.${f}`).toBe(
+          expect(existsSync(`public/images/pieces/${stem}-${w}.${f}`), `${stem}-${w}.${f}`).toBe(
             true,
           );
     }
+  });
+
+  it('credits every stock photo to its author under the Unsplash License', () => {
+    for (const p of sources) {
+      const c = manifest[stemOf(p.src)]!.credit;
+      expect(c, p.src).toBeDefined();
+      expect(c!.author.length).toBeGreaterThan(0);
+      expect(c!.page).toMatch(/^https:\/\/unsplash\.com\/photos\//);
+      expect(c!.licence).toBe('Unsplash License');
+    }
+  });
+
+  it('never uses a photo twice', () => {
+    const srcs = sources.map((p) => p.src);
+    expect(new Set(srcs).size).toBe(srcs.length);
   });
 });

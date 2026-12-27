@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { copy } from '@/content/copy';
-import { Wordmark } from '@/ui/Wordmark';
+import { MaikaLogo } from '@/ui/MaikaLogo';
 
 /** Header of the pieces pages: the wordmark (home) and the main navigation. */
 export function SiteHeader({ current }: { current: 'story' | 'pieces' }) {
@@ -8,7 +8,7 @@ export function SiteHeader({ current }: { current: 'story' | 'pieces' }) {
   return (
     <header className="site-header">
       <Link href="/" aria-label={n.story}>
-        <Wordmark />
+        <MaikaLogo variant="mono" className="wordmark" />
       </Link>
       <nav aria-label={n.label}>
         <ul className="site-nav">

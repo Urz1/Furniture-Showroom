@@ -26,8 +26,8 @@ export const brandSchema = z.object({
   /** Text set as the wordmark, and an optional small line under it ("Furniture"). */
   wordmark: z.string().min(1),
   wordmarkSub: z.string().min(1).optional(),
-  /** The logo file (public/ path), or a marker while the client has not supplied a clean one:
-   *  the text wordmark stands in. */
+  /** The client's master logo file (public/ path), or a marker until it arrives: the redraw in
+   *  src/ui/MaikaLogo.tsx stands in. */
   logo: fillable(z.string().startsWith('/')),
   tagline: z.string().min(1),
   /** One line describing how the brand speaks; guides all copy. */
@@ -250,32 +250,41 @@ export const copySchema = z.object({
     pieces: z.string().min(1),
     contact: z.string().min(1),
   }),
-  /** The pieces page (/pieces): hero, room filter, rooms, detail view, process strip. */
+  /** The pieces page (/pieces): hero, collections index and chapters, closing, process strip,
+   *  photo credits. */
   pieces: z.object({
     title: z.string().min(1),
     description: z.string().min(1),
+    /** Small line over the hero headline. */
+    eyebrow: z.string().min(1),
     heroLine: z.string().min(1),
     heroSub: z.string().min(1),
     scrollCue: z.string().min(1),
+    /** The statement beside the collections index. */
+    intro: z.string().min(1),
+    indexLabel: z.string().min(1),
+    /** Label of the sticky collection bar, and its first chip. */
     filterLabel: z.string().min(1),
     all: z.string().min(1),
-    /** "{n} pieces" under each room's name. */
-    count: z.string().min(1),
-    /** Accessible label of a card: {name} is filled in. */
-    open: z.string().min(1),
-    close: z.string().min(1),
-    prevPhoto: z.string().min(1),
-    nextPhoto: z.string().min(1),
-    /** "Photo {n} of {total}". */
-    photoOf: z.string().min(1),
-    back: z.string().min(1),
+    makesLabel: z.string().min(1),
+    /** "Ask about {name}": prefills the contact form with the collection. */
+    askAbout: z.string().min(1),
+    /** Says the photos are illustrative (shown in the hero, the closing band and the credits). */
+    illustrative: z.string().min(1),
+    closing: z.object({ line: z.string().min(1), text: z.string().min(1), cta: z.string().min(1) }),
     /** The "How we make it" strip: heading, the three steps and the link to the story. */
     process: z.object({
       heading: z.string().min(1),
       steps: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })).length(3),
       link: z.string().min(1),
     }),
-    /** Link from the 3D inspect card to the matching room on /pieces. */
+    /** Credits for the stock photos: "{author} on Unsplash", and the licence line. */
+    credits: z.object({
+      heading: z.string().min(1),
+      line: z.string().min(1),
+      licence: z.string().min(1),
+    }),
+    /** Link from the 3D inspect card to the matching collection on /pieces. */
     seeRoom: z.string().min(1),
   }),
 });

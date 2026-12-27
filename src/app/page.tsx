@@ -21,7 +21,7 @@ import { SoundToggle } from '@/ui/SoundToggle';
 import { StoryLines } from '@/ui/StoryLines';
 import { StoryMount } from '@/ui/StoryMount';
 import { StorySpacer } from '@/ui/StorySpacer';
-import { Wordmark } from '@/ui/Wordmark';
+import { MaikaLogo } from '@/ui/MaikaLogo';
 
 /**
  * The 3D pieces as the inspect card shows them. They are staging (set dressing for the story),
@@ -74,7 +74,7 @@ export default function HomePage() {
       <SceneMount />
       <StoryMount />
       <header className="story-header">
-        <Wordmark />
+        <MaikaLogo variant="mono" className="wordmark" />
         <div className="header-actions">
           <Link className="header-link" href="/pieces" prefetch={false}>
             {copy.nav.pieces}

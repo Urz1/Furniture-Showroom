@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { brand } from '@/content/brand';
 import { branches } from '@/content/branches';
-import { products } from '@/content/products';
+import { collections } from '@/content/collections';
 
 /** What the contact form sends (src/ui/ContactForm.tsx). */
 const contactSchema = z.object({
@@ -11,8 +11,12 @@ const contactSchema = z.object({
   email: z.email().max(200),
   message: z.string().trim().min(1).max(4000),
   branch: z.union([z.literal(''), z.enum(branches.map((b) => b.slug) as [string, ...string[]])]),
-  /** The piece asked about ("Ask about this piece"), or none. */
-  piece: z.union([z.literal(''), z.enum(products.map((p) => p.slug) as [string, ...string[]])]),
+  /** The collection asked about (a chapter's "Ask about…" on /pieces), or none. The field
+   *  keeps its name "piece" for the form endpoint. */
+  piece: z.union([
+    z.literal(''),
+    z.enum(collections.map((c) => c.category) as [string, ...string[]]),
+  ]),
 });
 
 export interface ContactState {

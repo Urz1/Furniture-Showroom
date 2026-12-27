@@ -1,21 +1,103 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { copy } from '@/content/copy';
 import { Contact } from '@/ui/Contact';
 import { DemoLabel } from '@/ui/DemoLabel';
+import { MaikaLogo } from '@/ui/MaikaLogo';
 import { PieceImage } from '@/ui/PieceImage';
 import { RoomChips } from '@/ui/pieces/RoomChips';
 import { SiteHeader } from '@/ui/pieces/SiteHeader';
-import { HERO_IMAGE, PROCESS_IMAGES, ROOMS } from '@/ui/pieces/data';
+import {
+  askHref,
+  CLOSING_IMAGE,
+  COLLECTIONS,
+  CREDITS,
+  HERO_IMAGE,
+  PROCESS_IMAGES,
+  type CollectionView,
+} from '@/ui/pieces/data';
+import { slotSizes, type Slot } from '@/ui/pieces/layouts';
 
-/** Card widths per breakpoint (matches the collage columns in pieces.css). */
-const CARD_SIZES = '(min-width: 1100px) 24vw, (min-width: 700px) 31vw, 47vw';
+/** Chapters drawn on charcoal instead of paper (a change of light mid-portfolio). */
+const DARK_CHAPTERS = new Set(['office']);
+
+/** A slot's placement as CSS custom properties (read by .plate in pieces.css). */
+function slotStyle(s: Slot): CSSProperties {
+  return {
+    '--col': s.col,
+    '--span': s.span,
+    '--row': s.row,
+    '--rows': s.rows ?? 1,
+    '--aspect': s.aspect,
+    '--shift': `${s.shift ?? 0}rem`,
+    '--m': s.m,
+    '--m-aspect': s.mAspect,
+    '--align': s.end ? 'end' : 'start',
+  } as CSSProperties;
+}
+
+function Chapter({ c, index }: { c: CollectionView; index: number }) {
+  const t = copy.pieces;
+  const { aside } = c.layout;
+  return (
+    <section
+      id={c.id}
+      className="chapter"
+      data-tone={DARK_CHAPTERS.has(c.category) ? 'dark' : index % 2 ? 'warm' : 'light'}
+      aria-labelledby={`${c.id}-title`}
+    >
+      <header className="chapter__head">
+        <span className="chapter__number" aria-hidden="true">
+          {c.number}
+        </span>
+        <h2 id={`${c.id}-title`} className="chapter__title">
+          {c.label}
+        </h2>
+        <p className="chapter__line">{c.line}</p>
+      </header>
+      <div className="chapter__grid">
+        <div
+          className="chapter__aside"
+          style={{ '--col': aside.col, '--span': aside.span, '--row': aside.row } as CSSProperties}
+        >
+          <h3 className="chapter__label">{t.makesLabel}</h3>
+          <ul className="chapter__makes">
+            {c.makes.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+          <Link className="chapter__ask" href={askHref(c.category)} scroll={false}>
+            {t.askAbout.replace('{name}', c.label.toLowerCase())}
+          </Link>
+        </div>
+        {c.photos.map((p, k) => {
+          const slot = c.layout.slots[k]!;
+          return (
+            <figure key={p.src} className="plate" style={slotStyle(slot)}>
+              <PieceImage
+                image={p}
+                sizes={slotSizes(slot)}
+                aspect="fill"
+                priority={index === 0 && k === 0}
+              />
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 /**
- * /pieces: Maika's real pieces. A hero on their showroom sign, a sticky room filter, then one
- * full-screen room per category (a portrait collage of the pieces), the "How we make it" strip
- * back to the story, and the contact form. Every piece opens its detail (an overlay here, a page
- * of its own when opened directly). Server-rendered; the only client code is the chips, the
- * gallery, the overlay and the form.
+ * /pieces: Maika's work as a portfolio that stands on its own. A split hero (the client's own
+ * tagline), a statement and numbered index of the six collections, then one chapter per
+ * collection: number, title, line, what Maika makes, an "Ask about" link to the form, and a
+ * bespoke editorial grid of photos (src/ui/pieces/layouts.ts). Then a closing invitation, the
+ * "How we make it" strip back to the story, the contact form and the photo credits.
+ *
+ * The photos are illustrative stock (src/content/collections.ts), never shown as a named Maika
+ * piece; the page says so in the hero, the closing band and the footer. Server-rendered; the only
+ * client code is the collection chips and the form.
  */
 export default function PiecesPage() {
   const t = copy.pieces;
@@ -25,66 +107,78 @@ export default function PiecesPage() {
       <main>
         <section className="pieces-hero" aria-labelledby="pieces-title">
           <div className="pieces-hero__text">
+            <p className="pieces-hero__eyebrow">{t.eyebrow}</p>
             <h1 id="pieces-title" className="pieces-hero__line">
               {t.heroLine}
             </h1>
             <p className="pieces-hero__sub">{t.heroSub}</p>
-            <Link className="pieces-hero__cue" href="/pieces#rooms">
+            <a className="pieces-hero__cue" href="#collections">
               {t.scrollCue}
-            </Link>
+            </a>
           </div>
-          <PieceImage
-            image={HERO_IMAGE}
-            sizes="(min-width: 900px) 45vw, 100vw"
-            priority
-            className="pieces-hero__photo"
-          />
+          <figure className="pieces-hero__photo">
+            <PieceImage
+              image={HERO_IMAGE}
+              sizes="(min-width: 900px) 50vw, 100vw"
+              aspect="fill"
+              priority
+            />
+            <figcaption className="pieces-hero__note">{t.illustrative}</figcaption>
+          </figure>
         </section>
 
-        {/* The chips stick only while the rooms are on screen (they live inside them). */}
-        <div id="rooms" className="rooms-list">
+        <section id="collections" className="pieces-intro" aria-labelledby="index-title">
+          <p className="pieces-intro__statement">{t.intro}</p>
+          <div className="pieces-index">
+            <h2 id="index-title" className="pieces-index__label">
+              {t.indexLabel}
+            </h2>
+            <ol>
+              {COLLECTIONS.map((c) => (
+                <li key={c.id}>
+                  <a href={`#${c.id}`}>
+                    <span className="pieces-index__number">{c.number}</span>
+                    <span className="pieces-index__name">{c.label}</span>
+                    <span className="pieces-index__line">{c.line}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* The chips stick only while the chapters are on screen (they live inside them). */}
+        <div className="chapters">
           <RoomChips
             label={t.filterLabel}
             all={t.all}
-            allId="rooms"
-            rooms={ROOMS.map((r) => ({ id: r.id, label: r.label }))}
+            allId="collections"
+            rooms={COLLECTIONS.map((c) => ({ id: c.id, label: c.label, number: c.number }))}
           />
-          {ROOMS.map((room, i) => (
-            <section
-              key={room.id}
-              id={room.id}
-              className="piece-room"
-              data-tone={i % 2 ? 'warm' : 'light'}
-              aria-labelledby={`${room.id}-title`}
-            >
-              <header className="piece-room__head">
-                <h2 id={`${room.id}-title`}>{room.label}</h2>
-                <p>{t.count.replace('{n}', String(room.pieces.length))}</p>
-              </header>
-              <ul className="piece-room__collage">
-                {room.pieces.map((p, k) => (
-                  <li key={p.slug} className="piece-card">
-                    <Link
-                      href={`/pieces/${p.slug}`}
-                      scroll={false}
-                      aria-label={t.open.replace('{name}', p.name)}
-                    >
-                      <PieceImage
-                        image={p.images[0]!}
-                        sizes={CARD_SIZES}
-                        priority={i === 0 && k < 2}
-                      />
-                      <span className="piece-card__name" aria-hidden="true">
-                        {p.name}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="tibeb-rule" aria-hidden="true" />
-            </section>
+          {COLLECTIONS.map((c, i) => (
+            <Chapter key={c.id} c={c} index={i} />
           ))}
         </div>
+
+        <section className="pieces-closing" aria-labelledby="closing-title">
+          <PieceImage
+            image={CLOSING_IMAGE}
+            sizes="100vw"
+            aspect="fill"
+            className="pieces-closing__photo"
+          />
+          <div className="pieces-closing__card">
+            <MaikaLogo className="pieces-closing__logo" />
+            <h2 id="closing-title" className="pieces-closing__line">
+              {t.closing.line}
+            </h2>
+            <p>{t.closing.text}</p>
+            <a className="button" href="#contact">
+              {t.closing.cta}
+            </a>
+            <p className="pieces-closing__note">{t.illustrative}</p>
+          </div>
+        </section>
 
         <section className="process-strip" aria-labelledby="process-title">
           <h2 id="process-title">{t.process.heading}</h2>
@@ -93,9 +187,12 @@ export default function PiecesPage() {
               <li key={s.title}>
                 <PieceImage
                   image={PROCESS_IMAGES[i]!}
-                  sizes="(min-width: 900px) 30vw, 80vw"
-                  fit="cover"
+                  sizes="(min-width: 900px) 30vw, 90vw"
+                  aspect="4 / 3"
                 />
+                <span className="process-strip__number" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </li>
@@ -108,6 +205,38 @@ export default function PiecesPage() {
 
         <Contact askable />
       </main>
+      <footer className="pieces-footer">
+        <MaikaLogo variant="mono" className="pieces-footer__logo" />
+        <div className="pieces-footer__credits">
+          <h2>{t.credits.heading}</h2>
+          <p>{t.illustrative}</p>
+          <ul>
+            {CREDITS.map((c) => (
+              <li key={c.author}>
+                <a href={c.pages[0]} rel="noopener noreferrer" target="_blank">
+                  {t.credits.line.replace('{author}', c.author)}
+                </a>
+                {c.pages.length > 1 && (
+                  <span>
+                    {c.pages.slice(1).map((page, k) => (
+                      <a
+                        key={page}
+                        href={page}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        aria-label={`${c.author}, ${k + 2}`}
+                      >
+                        {k + 2}
+                      </a>
+                    ))}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p>{t.credits.licence}</p>
+        </div>
+      </footer>
       <DemoLabel />
     </>
   );

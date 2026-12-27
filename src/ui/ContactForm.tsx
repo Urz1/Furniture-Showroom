@@ -32,7 +32,7 @@ export function ContactForm({
 }: {
   text: Text;
   branches: { slug: string; name: string }[];
-  /** The piece the visitor asked about ("Ask about this piece"): named above the form, sent
+  /** What the visitor asked about (a collection's "Ask about…"): named above the form, sent
    *  along, and the message starts with it. */
   about?: { slug: string; name: string } | null;
 }) {
@@ -119,16 +119,16 @@ export function ContactForm({
 }
 
 /**
- * The form on the pieces page: reads ?ask=<piece slug> (set by "Ask about this piece") and names
- * that piece. Needs a Suspense boundary (search params are read on the client).
+ * The form on the pieces page: reads ?ask=<collection> (set by a chapter's "Ask about…") and
+ * names it. Needs a Suspense boundary (search params are read on the client).
  */
 export function AskableContactForm({
-  pieces,
+  topics,
   ...props
 }: Omit<Parameters<typeof ContactForm>[0], 'about'> & {
-  pieces: { slug: string; name: string }[];
+  topics: { slug: string; name: string }[];
 }) {
   const ask = useSearchParams().get('ask');
-  const about = pieces.find((p) => p.slug === ask) ?? null;
+  const about = topics.find((p) => p.slug === ask) ?? null;
   return <ContactForm {...props} about={about} />;
 }

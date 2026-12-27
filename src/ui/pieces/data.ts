@@ -1,78 +1,50 @@
 /**
- * The pieces page's view of the content (server only): rooms in order, each piece with only the
- * facts that are known. Unknown client facts (FILL markers) are left out, never shown or guessed;
- * the price reads "Ask for price" until there is one.
+ * The pieces page's view of the content (server only): the collections in order, each with its
+ * label, number and grid composition, the story stills for the process strip, and the photo
+ * credits.
  */
+import { collections, pagePhotos, type Collection } from '@/content/collections';
 import { copy } from '@/content/copy';
-import { known, shown } from '@/content/fill';
-import { formatAvailability, formatPrice, formatSize, formatWood } from '@/content/format';
-import { products } from '@/content/products';
-import { categorySchema, type Category, type Product, type ProductImage } from '@/content/schemas';
+import type { Category } from '@/content/schemas';
+import { imageEntry, type PagePhoto } from '@/ui/PieceImage';
+import { LAYOUTS, type Layout } from './layouts';
 
-/** Rooms on the page, in order: every category but the process one ("workshop" is the strip). */
-export const ROOM_ORDER: Category[] = categorySchema.options.filter((c) => c !== 'workshop');
-
-/** Element id of a room's section (chips and the 3D inspect card link to it). */
+/** Element id of a collection's chapter (the chips, the index and the 3D inspect card link to
+ *  it; the story page links /pieces#room-<category>). */
 export const roomId = (c: Category) => `room-${c}`;
 
-export interface PieceView {
-  slug: string;
-  name: string;
-  category: Category;
-  categoryLabel: string;
-  facts: { label: string; value: string }[];
-  price: string;
-  images: ProductImage[];
-}
-
-export function pieceView(p: Product): PieceView {
-  const t = copy.inspect;
-  const facts = [
-    { label: t.wood, value: formatWood(p) },
-    { label: t.size, value: formatSize(p) },
-    { label: t.finish, value: known(p.finish) },
-    { label: t.availability, value: formatAvailability(p) },
-  ].filter((f): f is { label: string; value: string } => !!f.value);
-  return {
-    slug: p.slug,
-    name: shown(p.name) ?? copy.categories[p.category],
-    category: p.category,
-    categoryLabel: copy.categories[p.category],
-    facts,
-    price: formatPrice(p.priceEtb) ?? t.askPrice,
-    images: p.images,
-  };
-}
-
-export interface RoomView {
+export interface CollectionView extends Collection {
   id: string;
-  category: Category;
+  /** "01", "02"... */
+  number: string;
   label: string;
-  pieces: PieceView[];
+  layout: Layout;
 }
 
-/** Rooms with at least one piece, in ROOM_ORDER. */
-export const ROOMS: RoomView[] = ROOM_ORDER.map((c) => ({
-  id: roomId(c),
-  category: c,
-  label: copy.categories[c],
-  pieces: products.filter((p) => p.category === c).map(pieceView),
-})).filter((r) => r.pieces.length > 0);
+export const COLLECTIONS: CollectionView[] = collections.map((c, i) => {
+  const layout = LAYOUTS[c.category];
+  if (layout.slots.length !== c.photos.length)
+    throw new Error(`${c.category}: ${c.photos.length} photos, layout has ${layout.slots.length}`);
+  return {
+    ...c,
+    id: roomId(c.category),
+    number: String(i + 1).padStart(2, '0'),
+    label: copy.categories[c.category],
+    layout,
+  };
+});
 
-export function findPiece(slug: string): PieceView | null {
-  const p = products.find((x) => x.slug === slug);
-  return p ? pieceView(p) : null;
-}
+/** Topics the contact form can be about (?ask=<category>). */
+export const ASK_TOPICS = COLLECTIONS.map((c) => ({ slug: c.category, name: c.label }));
 
-/** The hero photo: Maika's sign over the lit showroom floor (frame 48), shown whole. */
-export const HERO_IMAGE = {
-  src: 'maika/48-maika-sign-full-showroom-hero.png',
-  alt: 'The Maika Furniture sign, Since 1987, over the lit showroom floor',
-  focal: { x: 0.5, y: 0.4 },
-} as const;
+/** Link that opens the contact form about a collection. */
+export const askHref = (c: Category) => `/pieces?ask=${c}#contact`;
+
+export const HERO_IMAGE = pagePhotos.hero;
+export const CLOSING_IMAGE = pagePhotos.closing;
 
 /** Stills of the story (our own renders, assets-src/stills) for the "How we make it" strip. */
-export const PROCESS_IMAGES = [
+export const PROCESS_IMAGES: PagePhoto[] = [
   {
     src: 'stills/forest.png',
     alt: 'A misty forest at dawn, from the story',
@@ -88,4 +60,21 @@ export const PROCESS_IMAGES = [
     alt: 'A finished dining table in a sunlit room, from the story',
     focal: { x: 0.5, y: 0.5 },
   },
-] as const;
+];
+
+/** One line per photographer, with links to each of their photos used, in page order. */
+export interface Credit {
+  author: string;
+  pages: string[];
+}
+
+export const CREDITS: Credit[] = (() => {
+  const photos = [HERO_IMAGE, ...collections.flatMap((c) => c.photos), CLOSING_IMAGE];
+  const by = new Map<string, string[]>();
+  for (const p of photos) {
+    const c = imageEntry(p.src).credit;
+    if (!c) throw new Error(`No credit for ${p.src}`);
+    by.set(c.author, [...(by.get(c.author) ?? []), c.page]);
+  }
+  return [...by].map(([author, pages]) => ({ author, pages }));
+})();

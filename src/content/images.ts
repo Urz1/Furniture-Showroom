@@ -1,33 +1,33 @@
 /**
- * Where Maika's processed photos live and how they are named (shared by the build script,
- * scripts/build-piece-images.ts, and the page component, src/ui/PieceImage.tsx).
+ * Where the pieces page's processed photos live and how they are named (shared by the build
+ * script, scripts/build-piece-images.ts, and the page component, src/ui/PieceImage.tsx).
  */
 
-/** URL of the processed photos (public/images/maika). */
-export const IMAGE_URL = '/images/maika';
+/** URL of the processed photos (public/images/pieces). */
+export const IMAGE_URL = '/images/pieces';
 
 export type ImageFormat = 'avif' | 'webp';
 /** Formats in <picture> order: the first a browser supports wins. */
 export const FORMATS: ImageFormat[] = ['avif', 'webp'];
 
-/** One frame's entry in the generated manifest. */
+/** One photo's entry in the generated manifest. */
 export interface ImageEntry {
-  /** Size of the source actually used (the HD copy when there is one). */
+  /** Size of the source. */
   width: number;
   height: number;
-  /** True when the HD copy was used. */
-  hd: boolean;
   /** Output widths, ascending. */
   widths: number[];
   /** Inline blur placeholder (data:image/webp;base64,...). */
   blur: string;
   /** Average colour (#rrggbb): the box colour before even the placeholder paints. */
   color: string;
-  /** Source fingerprint (size + mtime) so unchanged frames are skipped on the next run. */
+  /** Source fingerprint (size + mtime) so unchanged sources are skipped on the next run. */
   stamp: string;
+  /** Stock photos only: who took it, where it is published and under which licence. */
+  credit?: { author: string; page: string; licence: string };
 }
 
-/** File stem of a source key: "maika/05-ottoman.png" -> "05-ottoman". */
+/** File stem of a source key: "stock/living-1.jpg" -> "living-1". */
 export function stemOf(src: string): string {
   return src
     .split('/')
@@ -40,7 +40,7 @@ export function outputName(stem: string, width: number, format: ImageFormat): st
   return `${stem}-${width}.${format}`;
 }
 
-/** `srcset` for one format: "/images/maika/x-360.avif 360w, /images/maika/x-720.avif 720w". */
+/** `srcset` for one format: "/images/pieces/x-480.avif 480w, /images/pieces/x-800.avif 800w". */
 export function srcSet(stem: string, widths: readonly number[], format: ImageFormat): string {
   return widths.map((w) => `${IMAGE_URL}/${outputName(stem, w, format)} ${w}w`).join(', ');
 }

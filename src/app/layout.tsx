@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { brand } from '@/content/brand';
 import { copy } from '@/content/copy';
+// Self-hosted variable fonts (OFL): Fraunces for story lines and headings, Manrope for UI, data
+// and the logo's lettering. Subset by unicode-range, font-display: swap.
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/manrope/wght.css';
 import './globals.css';
 
 /**
