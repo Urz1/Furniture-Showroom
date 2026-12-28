@@ -14,3 +14,12 @@ test-results/
 playwright-report/
 e2e/screenshots/
 /public/gpu-benchmarks/
+
+# Raw sources and review captures stay on this machine, never in the repo: the client's photos
+# and frames, stock, footage, HDRIs and scans (assets-src/, built into public/ by npm run assets),
+# and the realism-check recordings. Only the licence list is shared.
+/assets-src/*
+!/assets-src/LICENSES.md
+/maika-furniture-frames.zip
+/docs/realism-check/
+*.zip

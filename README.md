@@ -7,7 +7,7 @@ Project rules and story: see [CLAUDE.md](CLAUDE.md).
 
 Requires Node 24 (`.nvmrc`). One-time system tools:
 
-- **git LFS** (raw assets in `assets-src/`): `sudo apt install git-lfs && git lfs install --local`
+- **Raw assets** (`assets-src/`) are kept locally and git-ignored, never pushed; the built, optimised files in `public/` are what the repo and the deploy carry.
 - **KTX-Software** (`toktx`/`ktx`, needed by `npm run assets` once models have textures):
   https://github.com/KhronosGroup/KTX-Software/releases
 
