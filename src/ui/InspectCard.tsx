@@ -5,8 +5,10 @@ import type { Copy } from '@/content/schemas';
 import { inspectControls, inspectLayout } from '@/store/inspect';
 import { useAppStore } from '@/store/useAppStore';
 
-/** Swipe-down distance (px) on the bottom sheet that closes it (matches INSPECT.sheetCloseSwipe,
- *  kept here so the card never pulls the 3D config into the initial bundle). */
+/** Swipe distance (px) on the bottom sheet that closes it (matches INSPECT.sheetCloseSwipe,
+ *  kept here so the card never pulls the 3D config into the initial bundle). Down from its top,
+ *  or up once it has nothing left to scroll: on a phone, swiping up is how the visitor tries to
+ *  scroll on, and the sheet used to swallow it (the page felt stuck). */
 const SHEET_CLOSE_SWIPE = 60;
 
 /** A piece as the card shows it: every value already formatted on the server (so the content
@@ -123,7 +125,10 @@ export function InspectCard({
         const y = e.touches[0]?.clientY;
         const el = ref.current;
         if (swipe.current === null || y === undefined || !el) return;
-        if (el.scrollTop <= 0 && y - swipe.current > SHEET_CLOSE_SWIPE) {
+        const dy = y - swipe.current;
+        const atTop = el.scrollTop <= 0;
+        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+        if ((atTop && dy > SHEET_CLOSE_SWIPE) || (atBottom && -dy > SHEET_CLOSE_SWIPE)) {
           swipe.current = null;
           inspectControls.close();
         }

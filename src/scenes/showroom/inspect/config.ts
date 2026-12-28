@@ -103,12 +103,22 @@ export const INSPECT = {
      *  a drag and never selects. */
     slop: 8,
     maxMs: 350,
+    /** A touch this soon (ms) after the page last scrolled is the finger stopping a fling, not a
+     *  tap: it never opens a piece (on a phone that opened inspect mid-scroll and the page "stuck"). */
+    afterScrollMs: 350,
   },
+  /**
+   * On touch, a drag on the canvas mostly up or down while inspecting closes the card: the
+   * visitor is trying to scroll on (a sideways drag still turns the piece). Distance (px), and how
+   * much more vertical than sideways it must be.
+   */
+  swipeClose: { px: 40, ratio: 1.5 },
   /** Screen space kept free around the card for the piece (CSS px): top bar, bottom bar (demo
    *  label), sides, and the gap between the piece and the card. */
   screen: { top: 64, bottom: 56, side: 24, gap: 24 },
   /** Below this viewport width the card is a bottom sheet; at or above, a column on the right. */
   sideCardMinWidth: 768,
-  /** Swipe-down distance (px) on the bottom sheet that closes it. */
+  /** Swipe distance (px) on the bottom sheet that closes it (down, or up once it has nothing left
+   *  to scroll: src/ui/InspectCard.tsx). */
   sheetCloseSwipe: 60,
 } as const;

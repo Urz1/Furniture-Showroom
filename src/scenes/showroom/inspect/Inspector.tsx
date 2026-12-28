@@ -335,7 +335,14 @@ export function Inspector() {
     >();
     let pinch = 0;
     let lastHover = 0;
+    /** When the page last scrolled, and whether the current touch began during a fling. */
+    let lastScroll = -Infinity;
+    let duringFling = false;
+    const scrolled = (e: Event) => {
+      lastScroll = e.timeStamp;
+    };
     const down = (e: PointerEvent) => {
+      duringFling = e.timeStamp - lastScroll < INSPECT.tap.afterScrollMs;
       pointers.set(e.pointerId, {
         x: e.clientX,
         y: e.clientY,
@@ -367,6 +374,17 @@ export function Inspector() {
           if (pinch > 0 && d > 0) zoomBy(pinch / d);
           pinch = d;
         } else if (ins.dragging) {
+          const sx = Math.abs(e.clientX - p.x0);
+          const sy = Math.abs(e.clientY - p.y0);
+          if (
+            e.pointerType === 'touch' &&
+            sy > INSPECT.swipeClose.px &&
+            sy > sx * INSPECT.swipeClose.ratio
+          ) {
+            pointers.clear();
+            close();
+            return;
+          }
           const turn = dx * INSPECT.turn.dragSpeed;
           ins.angle += turn;
           const dt = Math.max(1, e.timeStamp - (p.t || e.timeStamp)) / 1000;
@@ -401,6 +419,7 @@ export function Inspector() {
       const tap = moved < INSPECT.tap.slop && e.timeStamp - p.t0 < INSPECT.tap.maxMs;
       if (!tap && ins.active) return;
       if (!tap || !inShowroom()) return;
+      if (duringFling && !ins.active) return;
       const hit = pickAt(e.clientX, e.clientY, el, camera);
       if (hit && hit !== ins.entry) open(hit, null);
       else if (!hit && ins.active) close();
@@ -442,6 +461,7 @@ export function Inspector() {
     window.addEventListener('pointercancel', up);
     el.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('keydown', key);
+    window.addEventListener('scroll', scrolled, { passive: true });
 
     const debug = new URLSearchParams(window.location.search).has('debug') || navigator.webdriver;
     if (debug)
@@ -507,6 +527,7 @@ export function Inspector() {
       window.removeEventListener('pointercancel', up);
       el.removeEventListener('wheel', wheel);
       window.removeEventListener('keydown', key);
+      window.removeEventListener('scroll', scrolled);
       if (ins.active) close();
       settleNow();
       if (ins.hover) restPose(ins.hover);
