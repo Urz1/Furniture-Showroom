@@ -355,6 +355,9 @@ export const WORKSHOP = {
     tick: 0.04,
     /** Leg label height above the leg's centre, as a share of the leg height. */
     legLabelRise: 0.3,
+    /** Labels keep at least this far (px) inside the screen's sides: on a narrow phone one near
+     *  the edge slides inward rather than being cut. */
+    edgeMargin: 12,
   },
 
   /** Oiling: a cloth wipes along the grain in strokes; a mask target records where it has been. */
