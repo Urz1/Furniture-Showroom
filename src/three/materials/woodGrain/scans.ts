@@ -25,7 +25,7 @@ import {
   type Texture,
 } from 'three';
 import { BitmapTextureLoader } from '@/three/loaders/BitmapTextureLoader';
-import { uploadAsync } from '@/three/loaders/uploadQueue';
+import { uploadFirst } from '@/three/loaders/uploadQueue';
 import type { Tier } from '@/three/quality/tiers';
 import type { WoodGrainParams } from './config';
 import manifest from './scan-manifest.json';
@@ -68,6 +68,12 @@ export const SCAN = {
   magnify: [1.5, 4] as const,
   /** Range the scan's tone may scale the procedural colour by, once magnified. */
   toneRange: [0.7, 1.3] as const,
+  /**
+   * Seconds the scans stay loaded after their last user lets go. A jump in the story (the skip
+   * link, a chapter on the progress line) unmounts the forest's log in the same commit that mounts
+   * the workshop plank: without the wait the scans were disposed and loaded all over again.
+   */
+  releaseDelaySeconds: 3,
 } as const;
 
 export interface ScanUniforms {
@@ -222,6 +228,8 @@ interface Loaded {
   /** Uniform sets using the scans, with how many components hold each (several share one). */
   users: Map<ScanUniforms, number>;
   ready: boolean;
+  /** Pending release once the last user let go (SCAN.releaseDelaySeconds). */
+  releaseTimer: ReturnType<typeof setTimeout> | null;
 }
 let loaded: Loaded | null = null;
 
@@ -255,6 +263,8 @@ function reset(u: ScanUniforms): void {
 }
 
 function release(l: Loaded): void {
+  if (l.releaseTimer) clearTimeout(l.releaseTimer);
+  l.releaseTimer = null;
   for (const u of l.users.keys()) reset(u);
   l.users.clear();
   for (const t of l.textures) t.dispose();
@@ -269,7 +279,7 @@ function release(l: Loaded): void {
 export function acquireScans(u: ScanUniforms, tier: Tier): () => void {
   if (loaded && loaded.tier !== tier) release(loaded);
   if (!loaded) {
-    const l: Loaded = { tier, textures: [], users: new Map(), ready: false };
+    const l: Loaded = { tier, textures: [], users: new Map(), ready: false, releaseTimer: null };
     loaded = l;
     const size = SCAN.size[tier];
     const loader = new BitmapTextureLoader();
@@ -282,8 +292,9 @@ export function acquireScans(u: ScanUniforms, tier: Tier): () => void {
     Promise.all(files.map(([f]) => loader.loadAsync(f)))
       .then(async (textures) => {
         textures.forEach((t, i) => prepare(t, files[i]![1], tier));
-        // Bound only once on the GPU: the grain materials may already be drawing.
-        if (loaded === l) await uploadAsync(...textures);
+        // Bound only once on the GPU: the grain materials may already be drawing. Ahead of the
+        // rest of the queue: the hero wood is on screen in every chapter that holds the scans.
+        if (loaded === l) await uploadFirst(...textures);
         if (loaded !== l) {
           for (const t of textures) t.dispose();
           return;
@@ -298,6 +309,8 @@ export function acquireScans(u: ScanUniforms, tier: Tier): () => void {
       });
   }
   const l = loaded;
+  if (l.releaseTimer) clearTimeout(l.releaseTimer);
+  l.releaseTimer = null;
   l.users.set(u, (l.users.get(u) ?? 0) + 1);
   if (l.ready) apply(u, l);
   return () => {
@@ -308,6 +321,10 @@ export function acquireScans(u: ScanUniforms, tier: Tier): () => void {
     }
     l.users.delete(u);
     reset(u);
-    if (l.users.size === 0) release(l);
+    if (l.users.size > 0 || l.releaseTimer) return;
+    l.releaseTimer = setTimeout(() => {
+      l.releaseTimer = null;
+      if (l.users.size === 0) release(l);
+    }, SCAN.releaseDelaySeconds * 1000);
   };
 }

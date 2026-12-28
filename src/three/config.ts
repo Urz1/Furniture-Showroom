@@ -23,6 +23,11 @@ export const STREAMING = {
    *  frames are the GPU's heaviest, and room lights streaming through them cost 0.1-0.17 s stalls
    *  (measured). Between 60 Hz (0.0167) and 30 Hz (0.033). */
   busyFrameSeconds: 1 / 45,
+  /** ...but at most this many such frames in a row: then one step runs anyway. A device slower
+   *  than busyFrameSeconds all through a hand-over (a mid-range phone, software GL) otherwise
+   *  uploads nothing until it ends, and what the hand-over itself shows (the hero wood's scans)
+   *  pops in afterwards. One 3-6 ms strip every fourth slow frame. */
+  busyFrameMaxSkips: 3,
   /** The canvas shows (fading over the poster) after this many smooth frames in a row with no
    *  warm-up or upload pending (SettleGate.tsx)... */
   settleFrames: 20,

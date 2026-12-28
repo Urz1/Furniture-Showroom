@@ -55,12 +55,22 @@ function onDispose(this: Texture): void {
   finish(this);
 }
 
-export function queueUpload(...textures: Texture[]): void {
-  for (const t of textures) {
-    if (queue.includes(t) || active?.texture === t) continue;
-    queue.push(t);
-    t.addEventListener('dispose', onDispose);
+function enqueue(textures: Texture[], first: boolean): void {
+  // Front of the queue keeps the given order (the first texture goes up first).
+  const fresh = textures.filter((t) => active?.texture !== t);
+  for (const t of first ? [...fresh].reverse() : fresh) {
+    const i = queue.indexOf(t);
+    if (i >= 0) {
+      if (!first) continue;
+      queue.splice(i, 1);
+    } else t.addEventListener('dispose', onDispose);
+    if (first) queue.unshift(t);
+    else queue.push(t);
   }
+}
+
+export function queueUpload(...textures: Texture[]): void {
+  enqueue(textures, false);
 }
 
 /**
@@ -69,10 +79,22 @@ export function queueUpload(...textures: Texture[]): void {
  * once, on the next frame.
  */
 export function uploadAsync(...textures: Texture[]): Promise<void> {
+  return upload(textures, false);
+}
+
+/**
+ * uploadAsync for what the hero object needs now (the wood scans): ahead of everything queued,
+ * which mostly belongs to worlds further along the story.
+ */
+export function uploadFirst(...textures: Texture[]): Promise<void> {
+  return upload(textures, true);
+}
+
+function upload(textures: Texture[], first: boolean): Promise<void> {
   // No renderer draining the queue (a lab page, a canvas without StoryRenderer): three uploads on
   // first use, as it always did.
   if (performance.now() - lastDrain > STREAMING.drainerIdleSeconds * 1000) return Promise.resolve();
-  queueUpload(...textures);
+  enqueue(textures, first);
   return Promise.all(
     textures.map(
       (t) =>

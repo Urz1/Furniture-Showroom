@@ -185,6 +185,9 @@ interface WarmTask {
   id: WorldId;
   room: number;
 }
+/** Over-budget frames in a row that skipped their upload step (STREAMING.busyFrameMaxSkips). */
+const uploadSkips = { count: 0 };
+
 const warm = {
   compile: [] as WarmTask[],
   render: [] as WarmTask[],
@@ -437,8 +440,14 @@ function renderStoryFrame(
 
   // One heavy GPU job or one upload step per frame, ahead of first use (no stall on arrival). Not
   // on a multi-pass frame that is already over budget (the dive, a hand-over): what streams then
-  // belongs to worlds further ahead, and three still uploads anything drawn before its turn.
-  const overBudget = renderStats.passes > 1 && delta > STREAMING.busyFrameSeconds;
+  // mostly belongs to worlds further ahead, and three still uploads anything drawn before its
+  // turn. Never skipped more than STREAMING.busyFrameMaxSkips frames in a row, so a device that is
+  // slow all through a hand-over still streams what the hand-over shows.
+  const overBudget =
+    renderStats.passes > 1 &&
+    delta > STREAMING.busyFrameSeconds &&
+    uploadSkips.count < STREAMING.busyFrameMaxSkips;
+  uploadSkips.count = overBudget ? uploadSkips.count + 1 : 0;
   if (!overBudget && !drainGpuWork()) drainUploads(gl);
   renderStats.uploadsQueued = uploadsQueued();
   warmUp(gl, scene, camera);

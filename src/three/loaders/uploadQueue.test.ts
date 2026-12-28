@@ -11,8 +11,15 @@ class FakeBitmap {
 }
 vi.stubGlobal('ImageBitmap', FakeBitmap);
 
-const { drainGpuWork, drainUploads, queueGpuWork, uploadAsync, uploadsPending, uploadsQueued } =
-  await import('./uploadQueue');
+const {
+  drainGpuWork,
+  drainUploads,
+  queueGpuWork,
+  uploadAsync,
+  uploadFirst,
+  uploadsPending,
+  uploadsQueued,
+} = await import('./uploadQueue');
 
 /** A renderer that records what the queue asks of it. */
 function fakeRenderer() {
@@ -115,6 +122,29 @@ describe('uploadQueue', () => {
     await done;
     drainAll(gl);
     expect(calls.strips.length).toBe(1);
+  });
+
+  it('puts uploadFirst textures ahead of the queue, in their own order', async () => {
+    const { gl } = fakeRenderer();
+    drainUploads(gl);
+    const order: string[] = [];
+    const [a, b, c, d] = [0, 1, 2, 3].map(() => bitmapTexture(256, 256)) as [
+      Texture,
+      Texture,
+      Texture,
+      Texture,
+    ];
+    const later = uploadAsync(a, b).then(() => order.push('later'));
+    const first = uploadFirst(c, d, b).then(() => order.push('first'));
+    drainUploads(gl); // c
+    drainUploads(gl); // d
+    drainUploads(gl); // b (moved up, not queued twice)
+    await first;
+    expect(order).toEqual(['first']);
+    expect(uploadsQueued()).toBe(1); // a
+    drainAll(gl);
+    await later;
+    expect(order).toEqual(['first', 'later']);
   });
 
   it('resolves at once when no renderer drains the queue', async () => {
