@@ -8,7 +8,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { createPose, sampleCameraPath } from './cameraPath';
 import { cameraPathStore } from './cameraPathStore';
 import { markOrbitHintSeen } from './orbitHint';
-import { rangeProgress } from './chapters';
+import { rangeProgress, trapezoidWeight } from './chapters';
 import { storyState } from './storyState';
 import { portraitFit } from './portraitFit';
 import { CAMERA_OVERRIDES, PORTRAIT_FIT, RIG } from './timeline';
@@ -169,13 +169,19 @@ export function CameraRig() {
       base.roll *= 1 - ins.weight;
     }
 
-    // Tall screens: widen the shot where it must show everything (the city overview).
-    const fitWeight = rangeProgress(storyState.progress, PORTRAIT_FIT.range);
+    // Tall screens: widen the shot where it must show everything (the city overview, the
+    // exploded diagram).
+    const d = PORTRAIT_FIT.diagram;
+    const cityWeight = rangeProgress(storyState.progress, PORTRAIT_FIT.range);
+    const diagramWeight = trapezoidWeight(storyState.progress, d.start, d.end, d.blend);
+    const fitWeight = cityWeight > 0 ? cityWeight : diagramWeight;
     storyState.camera.fitDistance = 1;
     if (fitWeight > 0) {
       const aspect = (camera as PerspectiveCamera).aspect;
-      const f = PORTRAIT_FIT;
-      portraitFit(base.fov, aspect, cameraPathStore.fitAspect, f.maxFov, fitWeight, fit);
+      const city = cityWeight > 0;
+      const design = city ? cameraPathStore.fitAspect : d.designAspect;
+      const maxFov = city ? PORTRAIT_FIT.maxFov : d.maxFov;
+      portraitFit(base.fov, aspect, design, maxFov, fitWeight, fit);
       base.fov = fit.fov;
       storyState.camera.fitDistance = fit.distance;
       if (fit.distance !== 1) {

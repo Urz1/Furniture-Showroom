@@ -609,6 +609,18 @@ export const PORTRAIT_FIT = {
   range: { start: 0.9, end: 0.95 },
   wideAspect: 1.6,
   maxFov: 58,
+  /**
+   * The exploded diagram too: on a phone held upright the floating table ran off both sides
+   * (legs and the "leg" label cut). From the explode to the joints locking, eased in and out over
+   * `blend`, the shot widens to show what a screen of `designAspect` shows.
+   */
+  diagram: {
+    start: BEATS.explode.start,
+    end: BEATS.lockJoints.end,
+    blend: 0.03,
+    designAspect: 1.3,
+    maxFov: 62,
+  },
 } as const;
 
 /** When the overlay UI turns near-black (light showroom behind it); off-white otherwise. */
