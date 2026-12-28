@@ -53,3 +53,32 @@ its main-thread (JavaScript) cost can. Read fps and draw calls on a real phone a
   sideways on purpose.
 - The console is clean on every page and size checked.
 - The real map's phone overview fits all three showrooms without overlap.
+
+## Touch pass (2026-12-29): where the story got stuck
+
+Driven with real touch events (CDP `Input.dispatchTouchEvent`, a Pixel 7 at 412 × 915), one
+swipe of about one screen at a time, on the production build. Scripts: one swipe per step,
+progress and the inspect state logged after each.
+
+- **The showroom walk held the visitor in the first room.** Its soft snap glided to the
+  *nearest* room stop whenever scrolling paused. One phone swipe moves the story about 0.025,
+  a third of the distance between rooms, so every swipe was pulled back: 55 swipes in a row
+  stayed at 0.64. The snap now pages like a carousel. Past ROOM_WALK.snap.commit (12 %) of a
+  room gap, it carries on to the next room in that direction, and past the first or last room it
+  lets go. Measured after: one swipe went from room 1 (0.640) to room 2 (0.715).
+- **Inspect mode swallowed every swipe.** After a tap lifted a piece, the canvas took all touch
+  (`touch-action: none`) and a vertical drag only turned the piece; the bottom sheet closed only
+  on a swipe *down*. 43 swipes in a row did nothing. Now a mostly vertical drag on the scene
+  closes it (INSPECT.swipeClose), and so does a swipe up on the sheet once it has nothing left to
+  scroll. Measured after: closed by the swipe from either place; the next swipe scrolled
+  1,150-1,450 px.
+- **A touch that stops a fling no longer opens a piece** (INSPECT.tap.afterScrollMs). Not
+  verifiable here: at software GL's ~1 fps the browser handles a swipe's scrolling 0.6 s behind
+  the finger. Check on a phone.
+- **The grain chapter's line was unreadable** on the light wood macro. Story lines now carry a
+  soft halo (dark on dark scenes, light on the light showroom).
+- **The exploded diagram ran off an upright phone** (legs and labels cut). The portrait fit that
+  frames the city overview now also covers the diagram (PORTRAIT_FIT.diagram).
+
+Not measurable here: frame rate. Read fps at `/?debug` on a real phone; if it holds under 30,
+the quality tier is the next lever.
