@@ -2,13 +2,14 @@ import { brand } from '@/content/brand';
 import { branchName, branches } from '@/content/branches';
 import { known } from '@/content/fill';
 import { copy } from '@/content/copy';
-import { formatHours } from '@/content/format';
+import { ethiopianYear, ethiopicNumeral, formatHours } from '@/content/format';
 import { CITY } from '@/scenes/city/config';
-import manifest from '@/scenes/city/map-manifest.json';
+import { REAL_MAP } from '@/scenes/city/realMap/config';
 import { hasGoogleTiles } from '@/scenes/city/tilesKey';
 import { directionsUrl } from '@/scenes/city/project';
 import { Suspense } from 'react';
 import { AskableContactForm, ContactForm } from './ContactForm';
+import { Tibeb } from './Tibeb';
 import { ASK_TOPICS } from './pieces/data';
 
 /**
@@ -16,12 +17,15 @@ import { ASK_TOPICS } from './pieces/data';
  * endpoint), email, phone and socials, and every showroom with its hours and directions, as plain
  * HTML (also the no-WebGL and search-engine version of the city map). A fact still to be supplied
  * (a FILL marker) is left out; demo phone and socials are text, never links.
+ * It opens on a tibeb band and the Amharic welcome, and closes with the city and the year in
+ * the Ethiopian calendar, in Ethiopic numerals (the page's build date).
  * `askable` (the pieces page): the form names the collection from "Ask about…", and the
  * city-map credit is left out (there is no map on that page).
  */
 
 export function Contact({ askable = false }: { askable?: boolean }) {
   const c = copy.contact;
+  const a = copy.amharic;
   const contact = brand.contact;
   const email = known(contact.email);
   const phone = known(contact.phoneDisplay);
@@ -30,6 +34,10 @@ export function Contact({ askable = false }: { askable?: boolean }) {
   return (
     <section className="contact" id="contact" aria-labelledby="contact-heading">
       <div className="contact__inner">
+        <Tibeb className="contact__tibeb" />
+        <p className="contact__welcome" lang="am">
+          {a.welcome}
+        </p>
         <h2 id="contact-heading" className="contact__heading">
           {c.heading}
         </h2>
@@ -107,12 +115,19 @@ export function Contact({ askable = false }: { askable?: boolean }) {
             );
           })}
         </ul>
+        <p className="contact__colophon">
+          {brand.name}
+          <span aria-hidden="true"> · </span>
+          <span lang="am">{a.city}</span>
+          <span aria-hidden="true"> · </span>
+          <span lang="am">
+            {ethiopicNumeral(ethiopianYear(new Date()))} {a.yearMark}
+          </span>
+        </p>
         {!askable && (
-          <p
-            className="contact__attribution"
-            data-map-source={hasGoogleTiles ? 'google' : manifest.source}
-          >
-            {hasGoogleTiles ? CITY.tiles.credit : manifest.attribution}
+          <p className="contact__attribution" data-map-source="openfreemap">
+            {REAL_MAP.source.credit}
+            {hasGoogleTiles && ` · ${CITY.tiles.credit}`}
           </p>
         )}
       </div>

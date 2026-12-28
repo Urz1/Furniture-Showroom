@@ -162,6 +162,12 @@ export const stagingPieceSchema = z.object({
 });
 export type StagingPiece = z.infer<typeof stagingPieceSchema>;
 
+/** Text with Ethiopic script in it (U+1200 to U+139F), checked so a Latin slip never shows. */
+const ethiopic = z
+  .string()
+  .min(1)
+  .regex(/[\u1200-\u139f]/u, 'expected Ethiopic script');
+
 /** One short story line. `beat` is an id from STORY_LINES in src/story/timeline.ts. */
 export const storyLineSchema = z.object({ beat: z.string().min(1), text: z.string().min(1) });
 
@@ -289,6 +295,25 @@ export const copySchema = z.object({
     }),
     /** Link from the 3D inspect card to the matching collection on /pieces. */
     seeRoom: z.string().min(1),
+  }),
+  /** Amharic accents beside the English (always marked lang="am"): a greeting, the chapter and
+   *  collection names, the city. Words only, never claims. `pattern` credits the tibeb border
+   *  ornament (src/ui/Tibeb.tsx). */
+  amharic: z.object({
+    welcome: ethiopic,
+    city: ethiopic,
+    chapters: z.object({
+      forest: ethiopic,
+      grain: ethiopic,
+      workshop: ethiopic,
+      tableReveal: ethiopic,
+      showroom: ethiopic,
+      city: ethiopic,
+    }),
+    categories: z.record(categorySchema, ethiopic),
+    /** The Ethiopian calendar's year mark after a year: "2019 ዓ.ም." */
+    yearMark: ethiopic,
+    pattern: z.string().min(1),
   }),
 });
 export type Copy = z.infer<typeof copySchema>;

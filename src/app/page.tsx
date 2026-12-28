@@ -112,7 +112,7 @@ export default function HomePage() {
       />
       <InspectCard pieces={INSPECT_PIECES} text={copy.inspect} email={known(brand.contact.email)} />
       <OrbitHint text={copy.orbitHint} />
-      <ProgressLine label={copy.progressLabel} />
+      <ProgressLine label={copy.progressLabel} amharic={copy.amharic.chapters} />
       <div className="veil" data-story-veil aria-hidden="true" />
       <DemoLabel />
     </>

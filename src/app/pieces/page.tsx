@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { copy } from '@/content/copy';
 import { Contact } from '@/ui/Contact';
 import { DemoLabel } from '@/ui/DemoLabel';
+import { Tibeb } from '@/ui/Tibeb';
 import { MaikaLogo } from '@/ui/MaikaLogo';
 import { PieceImage } from '@/ui/PieceImage';
 import { RoomChips } from '@/ui/pieces/RoomChips';
@@ -49,10 +50,16 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
       <header className="chapter__head">
         <span className="chapter__number" aria-hidden="true">
           {c.number}
+          <span className="chapter__geez" lang="am">
+            {c.ethiopicNumber}
+          </span>
         </span>
         <h2 id={`${c.id}-title`} className="chapter__title">
           {c.label}
         </h2>
+        <p className="chapter__am" lang="am">
+          {c.amharic}
+        </p>
         <p className="chapter__line">{c.line}</p>
       </header>
       <div className="chapter__grid">
@@ -127,6 +134,8 @@ export default function PiecesPage() {
           </figure>
         </section>
 
+        <Tibeb size="band" woven className="pieces-tibeb" />
+
         <section id="collections" className="pieces-intro" aria-labelledby="index-title">
           <p className="pieces-intro__statement">{t.intro}</p>
           <div className="pieces-index">
@@ -138,7 +147,12 @@ export default function PiecesPage() {
                 <li key={c.id}>
                   <a href={`#${c.id}`}>
                     <span className="pieces-index__number">{c.number}</span>
-                    <span className="pieces-index__name">{c.label}</span>
+                    <span className="pieces-index__name">
+                      {c.label}{' '}
+                      <span className="pieces-index__am" lang="am">
+                        {c.amharic}
+                      </span>
+                    </span>
                     <span className="pieces-index__line">{c.line}</span>
                   </a>
                 </li>
@@ -168,6 +182,7 @@ export default function PiecesPage() {
             className="pieces-closing__photo"
           />
           <div className="pieces-closing__card">
+            <Tibeb className="pieces-closing__tibeb" />
             <MaikaLogo className="pieces-closing__logo" />
             <h2 id="closing-title" className="pieces-closing__line">
               {t.closing.line}
@@ -235,6 +250,7 @@ export default function PiecesPage() {
             ))}
           </ul>
           <p>{t.credits.licence}</p>
+          <p>{copy.amharic.pattern}</p>
         </div>
       </footer>
       <DemoLabel />

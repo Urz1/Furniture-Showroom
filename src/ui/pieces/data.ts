@@ -5,6 +5,7 @@
  */
 import { collections, pagePhotos, type Collection } from '@/content/collections';
 import { copy } from '@/content/copy';
+import { ethiopicNumeral } from '@/content/format';
 import type { Category } from '@/content/schemas';
 import { imageEntry, type PagePhoto } from '@/ui/PieceImage';
 import { LAYOUTS, type Layout } from './layouts';
@@ -17,7 +18,11 @@ export interface CollectionView extends Collection {
   id: string;
   /** "01", "02"... */
   number: string;
+  /** The same in Ethiopic numerals: "፩", "፪"... */
+  ethiopicNumber: string;
   label: string;
+  /** The collection's Amharic name (copy.amharic.categories). */
+  amharic: string;
   layout: Layout;
 }
 
@@ -29,7 +34,9 @@ export const COLLECTIONS: CollectionView[] = collections.map((c, i) => {
     ...c,
     id: roomId(c.category),
     number: String(i + 1).padStart(2, '0'),
+    ethiopicNumber: ethiopicNumeral(i + 1),
     label: copy.categories[c.category],
+    amharic: copy.amharic.categories[c.category],
     layout,
   };
 });

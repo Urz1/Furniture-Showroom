@@ -27,6 +27,7 @@ npm run dev
 | `npm run test:e2e`                                       | Playwright (builds, serves on :3100, screenshots to `e2e/screenshots/`)                                                  |
 | `npm run assets`                                         | `assets-src/<scene>` -> `public/models/<scene>` (Meshopt + KTX2), size report, budgets in `scripts/budgets.json`         |
 | `npm run check-fills`                                    | Lists `[[FILL` markers and `source: "demo"` records; `-- --client` fails if any remain                                   |
+| `npm run fonts:ethiopic`                                 | Subsets Noto Serif/Sans Ethiopic to the Amharic used in `src/` (`public/fonts/ethiopic/`); rerun after new Amharic copy  |
 | `npm run encode-sequence -- <video or folder> --id <id>` | Video or render folder -> AVIF/WebP frames per tier in `public/sequences/<id>/`, manifest, size report                   |
 | `npm run prepare-splat -- <.ply/.spz/.gltf> --id <id>`   | Crop, decimate per tier and compress to `.spz` in `public/splats/<id>/`; reports splat count and size                    |
 | `npm run generate-lut`                                   | Writes the one grade LUT (`assets-src/grade/*.cube`, `public/grade/*.png`); `-- --from file.cube` uses a colourist's LUT |

@@ -132,4 +132,29 @@ export const copy: Copy = copySchema.parse({
     },
     seeRoom: 'See the collection',
   },
+  // Amharic accents, for Maika to check before sign-off (words only, no claims). The tibeb line
+  // credits where the border ornament comes from.
+  amharic: {
+    welcome: 'እንኳን ደህና መጡ',
+    city: 'አዲስ አበባ',
+    chapters: {
+      forest: 'ጫካ',
+      grain: 'እንጨት',
+      workshop: 'ዎርክሾፕ',
+      tableReveal: 'ጠረጴዛ',
+      showroom: 'ማሳያ ክፍል',
+      city: 'ከተማ',
+    },
+    categories: {
+      living: 'ሳሎን',
+      dining: 'መመገቢያ',
+      kitchens: 'ማዕድ ቤት',
+      office: 'ቢሮ',
+      closets: 'ቁም ሣጥን',
+      details: 'ማስጌጫ',
+      workshop: 'ዎርክሾፕ',
+    },
+    yearMark: 'ዓ.ም.',
+    pattern: 'The border is drawn after ጥበብ (tibeb), the woven edge of Ethiopian cloth.',
+  },
 });
