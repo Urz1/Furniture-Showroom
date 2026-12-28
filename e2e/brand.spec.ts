@@ -81,7 +81,8 @@ test.describe('client mode: Maika Furniture', () => {
 
   test('showroom page: only known facts, no markers', async ({ page }) => {
     await page.goto('/showrooms/showroom');
-    await expect(page.locator('h1')).toHaveText('Maika Furniture showroom');
+    // Named after its Google listing (src/content/branches.ts).
+    await expect(page.locator('h1')).toHaveText('Maika Furniture');
     await noLeaks(page);
     await page.screenshot({ path: 'e2e/screenshots/brand-showroom-page.png', fullPage: true });
   });

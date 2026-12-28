@@ -23,10 +23,23 @@ describe('client content (Maika Furniture)', () => {
     expect(hasFill(brand.contact.email)).toBe(true);
     expect(hasFill(brand.contact.phoneDisplay)).toBe(true);
     expect(hasFill(brand.contact.socials)).toBe(true);
+    // The Google Maps links give each showroom's pin, and the listings' names; the rest is still
+    // to come.
     for (const b of branches) {
-      expect(hasFill(b.name)).toBe(true);
       expect(hasFill(b.address)).toBe(true);
       expect(hasFill(b.hours)).toBe(true);
+      expect(known(b.coordinates)).not.toBeNull();
+    }
+    expect(branches.map((b) => known(b.name))).toEqual(['Maika Furniture', null, 'Ayat branch']);
+  });
+
+  it('places every showroom in east Addis Ababa, at the pins Maika sent', () => {
+    for (const b of branches) {
+      const c = known(b.coordinates)!;
+      expect(c.lat).toBeGreaterThan(8.9);
+      expect(c.lat).toBeLessThan(9.1);
+      expect(c.lng).toBeGreaterThan(38.7);
+      expect(c.lng).toBeLessThan(38.95);
     }
   });
 

@@ -2,7 +2,7 @@ import { brand } from '@/content/brand';
 import { copy } from '@/content/copy';
 import { DemoLabel } from '@/ui/DemoLabel';
 import { InspectCard, type InspectPiece } from '@/ui/InspectCard';
-import { mappedBranches } from '@/content/branches';
+import { branchName, mappedBranches } from '@/content/branches';
 import { known } from '@/content/fill';
 import { formatHours } from '@/content/format';
 import { pieceKind, stagingPieces, stagingRooms } from '@/content/staging';
@@ -57,7 +57,7 @@ const INSPECT_PIECES: InspectPiece[] = stagingPieces.map((p) => {
 /** The showrooms on the city map (only those whose location is known), formatted on the server. */
 const CITY_MARKERS: CityMarker[] = mappedBranches.map((b) => ({
   slug: b.slug,
-  name: known(b.name) ?? brand.name,
+  name: branchName(b),
   area: known(b.area) ?? '',
   address: known(b.address) ?? '',
   hours: formatHours(b),
