@@ -6,6 +6,7 @@ import { BufferGeometry, Float32BufferAttribute, FogExp2, Vector3, type Camera }
 import { rangeProgress } from '@/story/chapters';
 import { storyState } from '@/story/storyState';
 import { cityScreen, MAX_CITY_MARKERS } from '@/store/cityMarkers';
+import { realMap } from '@/store/realMap';
 import { CITY } from './config';
 import { CITY_PLAN } from './frame';
 import { createGlowMaterial, updateGlow } from './glowMaterial';
@@ -127,7 +128,8 @@ export function BranchGlows() {
     const fog = scene.fog instanceof FogExp2 ? scene.fog.density * m.fog : 0;
     updateGlow(material, clock.elapsedTime, gl.getPixelRatio(), fog, glow);
     updateGlow(cluster.material, clock.elapsedTime, gl.getPixelRatio(), fog, glow);
-    writeScreen(camera, size.width, size.height, shown);
+    // Once the real map is over the canvas, it places the buttons (src/ui/RealMap.tsx).
+    if (realMap.opacity < 0.5) writeScreen(camera, size.width, size.height, shown);
   });
 
   return (

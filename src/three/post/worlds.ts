@@ -124,8 +124,9 @@ export function showAll(): void {
 export const renderStats = {
   /** Scene renders last frame (1 = direct; 3 = both worlds + composite). */
   passes: 0,
-  /** The single world shown, or the hand-over in progress. */
-  mode: 'forest' as WorldId | 'handover' | 'tableHandover' | 'cityHandover' | 'doorway',
+  /** The single world shown, the hand-over in progress, or "realMap" when the real map
+   *  (src/ui/RealMap.tsx) covers the canvas and nothing is drawn here. */
+  mode: 'forest' as WorldId | 'handover' | 'tableHandover' | 'cityHandover' | 'doorway' | 'realMap',
   /** Hand-over mask 0..1 (0 = all the earlier world, 1 = all the later one). */
   mask: 0,
   /** Depth-of-field weight 0..1 applied last frame. */

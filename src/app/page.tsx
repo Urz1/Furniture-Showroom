@@ -10,6 +10,7 @@ import type { Category, RoomTheme } from '@/content/schemas';
 import Link from 'next/link';
 import { directionsUrl } from '@/scenes/city/project';
 import { CityMarkers, type CityMarker } from '@/ui/CityMarkers';
+import { RealMap } from '@/ui/RealMap';
 import { Contact } from '@/ui/Contact';
 import { OrbitHint } from '@/ui/OrbitHint';
 import { Poster } from '@/ui/Poster';
@@ -72,6 +73,10 @@ export default function HomePage() {
     <>
       <Poster />
       <SceneMount />
+      <RealMap
+        branches={mappedBranches}
+        text={{ region: copy.city.mapRegion, hint: copy.city.mapHint }}
+      />
       <StoryMount />
       <header className="story-header">
         <MaikaLogo variant="mono" className="wordmark" />

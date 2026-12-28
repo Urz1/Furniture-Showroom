@@ -21,6 +21,11 @@ interface CityWindow {
   __render?: { mode: string; passes: number };
 }
 
+/** The real map streams tiles from the network. */
+const MAP_WAIT = { timeout: 60_000 };
+/** How far (px) every pin must follow a 180 px drag across the tilted map. */
+const DRAG_MIN = 60;
+
 const SHOTS: [number, string][] = [
   [0.9, '0_90'],
   [0.95, '0_95'],
@@ -106,11 +111,14 @@ test.describe('city finale', () => {
 
       for (const [p, name] of SHOTS) {
         await jump(page, p);
+        // From the end of the ceiling white-out the real map covers the canvas, which then
+        // draws nothing (the map's tiles stream from OpenFreeMap: allow time to arrive).
+        if (p >= 0.903) await expect(page.locator('.real-map')).toHaveCSS('opacity', '1', MAP_WAIT);
         const stats = await page.evaluate(() => {
           const w = window as CityWindow;
           return { mode: w.__render!.mode, ...w.__debugStats! };
         });
-        expect(stats.mode).toBe(p < 0.903 ? 'cityHandover' : 'city');
+        expect(stats.mode).toBe(p < 0.903 ? 'cityHandover' : 'realMap');
         expect(stats.calls).toBeLessThan(150);
         expect(stats.triangles).toBeLessThan(750_000);
         await page.screenshot({ path: `e2e/screenshots/city-${tier}-${name}.png` });
@@ -130,6 +138,26 @@ test.describe('city finale', () => {
         as.map((a) => (a as HTMLAnchorElement).href),
       );
       expect(hrefs).toEqual(branches.map((b) => directionsUrl(b.coordinates)));
+
+      // The map is the visitor's now: a drag pans it and the markers follow their pins, while a
+      // plain wheel still scrolls the page (cooperative gestures).
+      await expect(page.locator('.real-map__canvas')).toHaveAttribute('data-interactive', '');
+      const before = await markerRects(page);
+      await page.mouse.move(700, 500);
+      await page.mouse.down();
+      await page.mouse.move(520, 420, { steps: 10 });
+      await page.mouse.up();
+      // A pin near the far edge of the tilted map moves less than the pointer: wait until it
+      // has moved at least DRAG_MIN.
+      await expect
+        .poll(async () => (await markerRects(page))[0]!.x0, MAP_WAIT)
+        .toBeLessThan(before[0]!.x0 - DRAG_MIN);
+      const after = await markerRects(page);
+      // Every pin moves with the map (by different amounts: the map is tilted).
+      for (let i = 0; i < after.length; i++) {
+        expect(after[i]!.x0 - before[i]!.x0).toBeLessThan(-DRAG_MIN);
+        expect(after[i]!.y0 - before[i]!.y0).toBeLessThan(0);
+      }
       expect(problems).toEqual([]);
     });
   }
@@ -147,6 +175,9 @@ test.describe('city finale', () => {
     const problems = watchConsole(page);
     await ready(page, '/?tier=low');
     await jump(page, 1);
+    // The real map takes over the markers once it covers the canvas.
+    await expect(page.locator('.real-map')).toHaveCSS('opacity', '1', MAP_WAIT);
+    await waitFrames(page, 6);
 
     const rects = await markerRects(page);
     expect(rects).toHaveLength(branches.length);

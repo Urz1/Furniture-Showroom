@@ -220,6 +220,9 @@ export const copySchema = z.object({
     directions: z.string().min(1),
     call: z.string().min(1),
     close: z.string().min(1),
+    /** Accessible name of the real map, and the hint shown once the visitor can move it. */
+    mapRegion: z.string().min(1),
+    mapHint: z.string().min(1),
   }),
   /** The contact section after the story. */
   contact: z.object({

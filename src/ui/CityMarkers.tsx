@@ -35,14 +35,32 @@ const HOVER_CLOSE_MS = 220;
 const BUTTON_HALF = 22;
 /** Scratch rectangles for label placement (x0, y0, x1, y1 per placed marker). */
 const placed: number[] = [];
+/** Scratch: marker indices from east to west. */
+const order: number[] = [];
 
 /**
  * Each label sits to the right of its glow, or flips to the left when it would run into a label
- * already placed (or off the right edge). Writes `data-side` only when it changes.
+ * already placed (or off the right edge). When neither side has room (close showrooms on a short
+ * landscape phone), the marker shows its dot only, as maps hide colliding labels: still a 44 px
+ * button with its name for screen readers, and the name is on the card it opens. Writes
+ * `data-side` only when it changes.
  */
 function placeLabels(items: (HTMLDivElement | null)[], widths: number[]): void {
   placed.length = 0;
+  // From the east: a label prefers the right, so placing the eastern ones first lets a close
+  // western neighbour flip to its left (insertion sort, no allocation).
+  order.length = 0;
   for (let i = 0; i < items.length; i++) {
+    let k = order.length;
+    order.push(i);
+    while (k > 0 && cityScreen.x[order[k - 1]!]! < cityScreen.x[i]!) {
+      order[k] = order[k - 1]!;
+      k--;
+    }
+    order[k] = i;
+  }
+  for (let n = 0; n < order.length; n++) {
+    const i = order[n]!;
     const item = items[i];
     if (!item || i >= cityScreen.count || cityScreen.onScreen[i] !== 1) continue;
     const x = cityScreen.x[i]!;
@@ -58,11 +76,13 @@ function placeLabels(items: (HTMLDivElement | null)[], widths: number[]): void {
     };
     const rx0 = x - BUTTON_HALF;
     const lx1 = x + BUTTON_HALF;
-    const left = hits(rx0, rx0 + w) || rx0 + w > window.innerWidth ? !hits(lx1 - w, lx1) : false;
-    const side = left ? 'left' : 'right';
+    const rightFits = !hits(rx0, rx0 + w) && rx0 + w <= window.innerWidth;
+    const leftFits = !rightFits && !hits(lx1 - w, lx1) && lx1 - w >= 0;
+    const side = rightFits ? 'right' : leftFits ? 'left' : 'dot';
     if (item.dataset.side !== side) item.dataset.side = side;
-    if (left) placed.push(lx1 - w, y0, lx1, y1);
-    else placed.push(rx0, y0, rx0 + w, y1);
+    if (side === 'right') placed.push(rx0, y0, rx0 + w, y1);
+    else if (side === 'left') placed.push(lx1 - w, y0, lx1, y1);
+    else placed.push(x - BUTTON_HALF, y0, x + BUTTON_HALF, y1);
   }
 }
 
@@ -100,6 +120,8 @@ export function CityMarkers({
   useEffect(() => {
     let frame = 0;
     let seen = -1;
+    /** The card last placed (it is placed again when another opens, even on a still map). */
+    let seenOpen: number | null = null;
     let active = false;
     // Button widths (label included), measured when the markers show and on resize only.
     const widths: number[] = [];
@@ -123,8 +145,9 @@ export function CityMarkers({
     if (contact) observer?.observe(contact);
     const tick = () => {
       frame = requestAnimationFrame(tick);
-      if (cityScreen.version === seen) return;
+      if (cityScreen.version === seen && openRef.current === seenOpen) return;
       seen = cityScreen.version;
+      seenOpen = openRef.current;
       const el = root.current;
       if (!el) return;
       const now = cityScreen.opacity > ACTIVE_OPACITY && !covered;
@@ -225,7 +248,7 @@ export function CityMarkers({
             }}
           >
             <span className="city-marker__dot" aria-hidden="true" />
-            <span className="city-marker__label">{marker.area}</span>
+            <span className="city-marker__label">{marker.name}</span>
           </button>
         </div>
       ))}
@@ -243,11 +266,13 @@ export function CityMarkers({
         {m && (
           <>
             <h3 className="city-card__name">{m.name}</h3>
-            <p className="city-card__address">{m.address}</p>
-            <p className="city-card__hours">
-              <span className="sr-only">{text.hours}: </span>
-              {m.hours.join(' · ')}
-            </p>
+            {m.address && <p className="city-card__address">{m.address}</p>}
+            {m.hours.length > 0 && (
+              <p className="city-card__hours">
+                <span className="sr-only">{text.hours}: </span>
+                {m.hours.join(' · ')}
+              </p>
+            )}
             <div className="city-card__actions">
               <a href={m.directions} target="_blank" rel="noopener noreferrer">
                 {text.directions}

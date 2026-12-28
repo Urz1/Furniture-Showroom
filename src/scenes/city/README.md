@@ -28,6 +28,35 @@ opens the card with address, hours, "Get directions" and the phone, shown as dem
 action in `src/app/actions.ts`), and the portrait fit (`src/story/portraitFit.ts`,
 `PORTRAIT_FIT` in timeline.ts) that keeps every branch in frame on tall phones.
 
+## The real map (MapLibre + OpenFreeMap): the city's closing view
+
+After the climb the 3D city hands over to a real, navigable street map of Addis Ababa
+(`realMap/`, mounted by `src/ui/RealMap.tsx`). It is free and needs no key: MapLibre GL JS
+(BSD-3) draws OpenStreetMap vector tiles from OpenFreeMap (OpenMapTiles schema) in our own dusk
+style (`realMap/style.ts`), with 3D buildings on medium and high tiers.
+
+- **Hand-over.** The map is a fixed HTML layer over the canvas. It fades in under the ceiling
+  white-out (`REAL_MAP.timing.fade`, inside timeline.ts `CITY_HANDOVER`); once it covers the
+  screen, `StoryRenderer` skips the 3D frame and `BranchGlows` stops writing marker positions.
+- **Flight.** Scroll steers the map camera (`realMap/flight.ts`) from straight above the main
+  showroom to a tilted overview of every showroom. The overview is fitted to the screen through
+  the real tilted camera (`overviewFitSteps`), and turned so the showrooms spread along the
+  screen's long side (`overviewBearing`): north up on wide screens, the line from the main
+  showroom running bottom to top on phones (the two close Maika showrooms stay apart).
+- **Navigation.** From `REAL_MAP.timing.interactiveFrom` the visitor can drag, pinch, use
+  Ctrl/⌘ + scroll and the zoom/compass buttons. Cooperative gestures keep a plain wheel or
+  one-finger swipe scrolling the page. Limits: `REAL_MAP.bounds`, zoom 10.5 to 19.
+- **Markers.** The engine projects each showroom into `cityScreen`, so the same HTML buttons and
+  card (src/ui/CityMarkers.tsx) work on the map. Long names wrap before half the screen, so one
+  side of any pin always has room for the label.
+- **Pins.** `src/content/branches.ts`, from Maika's Google Maps links.
+- **Loading.** The engine and MapLibre are a lazy chunk, fetched from progress 0.8; if it fails,
+  the 3D city stays. Initial JS is unchanged (the overlay reads `src/store/storyProgress.ts`,
+  never storyState, which imports three.js).
+- **Reduced motion.** No flight: the overview fades in.
+- **Credit.** MapLibre's attribution control on the map (folded to its ⓘ on phones), plus
+  "© OpenStreetMap contributors · OpenMapTiles · OpenFreeMap" under the contact section.
+
 ## The map
 
 `npm run generate-map` (scripts/generate-map.ts, logic in scripts/lib/cityMap.ts) writes

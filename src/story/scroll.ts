@@ -4,6 +4,7 @@
  * (progress fill, story lines, active chapter) without React re-rendering.
  */
 import { gsap } from 'gsap';
+import { storyProgress } from '@/store/storyProgress';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useAppStore } from '@/store/useAppStore';
@@ -86,7 +87,7 @@ export function startScrollEngine(options: {
     animation: master,
     scrub: true,
     onUpdate: (self) => {
-      storyState.progress = self.progress;
+      storyState.progress = storyProgress.value = self.progress;
     },
   });
 
@@ -109,7 +110,7 @@ export function startScrollEngine(options: {
     lenis.scrollTo(y, { immediate: true, force: true });
     trigger.update();
     master.progress(trigger.progress);
-    storyState.progress = trigger.progress;
+    storyState.progress = storyProgress.value = trigger.progress;
   };
   ScrollTrigger.addEventListener('refreshInit', onRefreshInit);
   ScrollTrigger.addEventListener('refresh', onRefresh);
@@ -284,7 +285,7 @@ export function startScrollEngine(options: {
 
   // Initial state from the real scroll position (reload mid-page lands here), then snap the camera.
   ScrollTrigger.refresh();
-  storyState.progress = trigger.progress;
+  storyState.progress = storyProgress.value = trigger.progress;
   master.progress(trigger.progress);
   updateDerived();
   storyState.snapCamera = true;

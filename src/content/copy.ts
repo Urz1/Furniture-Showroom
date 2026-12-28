@@ -70,6 +70,8 @@ export const copy: Copy = copySchema.parse({
     directions: 'Get directions',
     call: 'Call',
     close: 'Close',
+    mapRegion: 'Map of Addis Ababa with the Maika Furniture showrooms',
+    mapHint: 'Drag to explore · pinch or Ctrl/⌘ + scroll to zoom',
   },
   contact: {
     heading: 'Come and sit at one.',

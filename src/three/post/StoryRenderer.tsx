@@ -1,6 +1,7 @@
 'use client';
 
 import { useFrame, useThree } from '@react-three/fiber';
+import { realMap } from '@/store/realMap';
 import { useEffect, useMemo } from 'react';
 import {
   BufferGeometry,
@@ -554,11 +555,16 @@ export function StoryRenderer() {
     };
   }, [gl, pipe]);
 
-  useFrame(
-    ({ scene, camera }, delta) =>
-      renderStoryFrame(pipe, gl, scene, camera as PerspectiveCamera, dofTier, delta),
-    RENDER_PRIORITY,
-  );
+  useFrame(({ scene, camera }, delta) => {
+    // The real map (src/ui/RealMap.tsx) fully covers the canvas: nothing here would show.
+    if (realMap.covering) {
+      renderStats.mode = 'realMap';
+      renderStats.passes = 0;
+      gl.info.reset();
+      return;
+    }
+    renderStoryFrame(pipe, gl, scene, camera as PerspectiveCamera, dofTier, delta);
+  }, RENDER_PRIORITY);
 
   return null;
 }
