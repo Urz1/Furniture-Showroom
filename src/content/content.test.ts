@@ -72,6 +72,8 @@ describe('client content (Maika Furniture)', () => {
 /** Frames that must never be a product photo: people in shot, a duplicate, a blurred one, the flyer. */
 const NEVER = ['23', '40', '41', '62', '63', '64', '06', '70', '77'];
 const frameOf = (src: string) => src.split('/').at(-1)!;
+/** The client's raw frames stay on the dev machine (git-ignored): these checks run only there. */
+const hasRawFrames = existsSync('assets-src/maika');
 
 describe('products (Maika frames)', () => {
   it('has unique slugs and a known category, cover first', () => {
@@ -83,16 +85,19 @@ describe('products (Maika frames)', () => {
     }
   });
 
-  it('uses each frame once, from assets-src/maika, never a frame with people or the flyer', () => {
-    const frames = products.flatMap((p) => p.images.map((i) => frameOf(i.src)));
-    expect(new Set(frames).size).toBe(frames.length);
-    for (const f of frames) {
-      expect(existsSync(`assets-src/maika/${f}`), f).toBe(true);
-      expect(NEVER).not.toContain(f.slice(0, 2));
-    }
-  });
+  it.runIf(hasRawFrames)(
+    'uses each frame once, from assets-src/maika, never a frame with people or the flyer',
+    () => {
+      const frames = products.flatMap((p) => p.images.map((i) => frameOf(i.src)));
+      expect(new Set(frames).size).toBe(frames.length);
+      for (const f of frames) {
+        expect(existsSync(`assets-src/maika/${f}`), f).toBe(true);
+        expect(NEVER).not.toContain(f.slice(0, 2));
+      }
+    },
+  );
 
-  it('records each photo at its real size with a focal point inside it', () => {
+  it.runIf(hasRawFrames)('records each photo at its real size with a focal point inside it', () => {
     for (const i of products.flatMap((p) => p.images)) {
       const png = readFileSync(`assets-src/maika/${frameOf(i.src)}`);
       expect([png.readUInt32BE(16), png.readUInt32BE(20)], i.src).toEqual([i.width, i.height]);
