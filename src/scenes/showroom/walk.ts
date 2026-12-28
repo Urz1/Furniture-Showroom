@@ -114,6 +114,31 @@ export function nearestStop(progress: number, count: number = ROOMS.length): num
   return best;
 }
 
+/**
+ * Where the walk's soft snap should glide to from `progress`, given the stop it last rested at
+ * (`from`, or null). Inside a room's commit band (ROOM_WALK.snap.commit of the gap) it settles back;
+ * past it, it pages on to the next stop in that direction, and beyond the first or last stop it
+ * lets go (returns null: no snap). Without a resting stop, the nearest one.
+ */
+export function walkSnapTarget(
+  progress: number,
+  from: number | null,
+  count: number = ROOMS.length,
+): number | null {
+  const stops = walkStops(count);
+  if (from === null) return nearestStop(progress, count);
+  const i = stops.indexOf(from);
+  if (i < 0) return nearestStop(progress, count);
+  const gap = stops.length > 1 ? stops[1]! - stops[0]! : 1;
+  const away = progress - from;
+  if (Math.abs(away) <= ROOM_WALK.snap.commit * gap) return from;
+  const dir = Math.sign(away);
+  // Moved past one or more stops: the next one beyond, in the direction of travel.
+  let j = i + dir;
+  while (j >= 0 && j < stops.length && (stops[j]! - progress) * dir < 0) j += dir;
+  return j >= 0 && j < stops.length ? stops[j]! : null;
+}
+
 export const WALK_STOPS: readonly number[] = walkStops(ROOMS.length);
 const WALK_HOLD = holdHalfWidth(ROOMS.length);
 

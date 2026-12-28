@@ -417,6 +417,13 @@ export const ROOM_WALK = {
     maxSeconds: 1.6,
     /** Closer than this (progress) counts as already there: no snap. */
     epsilon: 0.0004,
+    /**
+     * Share of the distance between stops past which a scroll away from the room it rested at
+     * carries on to the next room in that direction (or, past the first or last room, leaves the
+     * walk) instead of gliding back. A phone swipe moves about a third of a room: snapping to the
+     * nearest stop pulled every swipe back, and the walk felt stuck.
+     */
+    commit: 0.12,
   },
   /** When the room overlay (branch name, area, link) is on screen. */
   overlay: { start: 0.632, end: 0.878 },

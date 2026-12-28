@@ -37,6 +37,7 @@ import {
   nearestStop,
   roomCoordinate,
   roomWalkKeyframes,
+  walkSnapTarget,
   walkStops,
 } from './walk';
 
@@ -320,5 +321,31 @@ describe('table hand-over', () => {
     const clear = ATMOSPHERE.find((a) => a.at > BEATS.oilPass.end && a.fogDensity === 0)!;
     expect(clear.at).toBeGreaterThanOrEqual(TABLE_HANDOVER.high.start);
     expect(UI_TONE_LIGHT.start).toBeGreaterThan(TABLE_HANDOVER.high.start);
+  });
+});
+
+describe('walk snap paging (walkSnapTarget)', () => {
+  const stops = walkStops(4);
+  const gap = stops[1]! - stops[0]!;
+  const small = ROOM_WALK.snap.commit * gap * 0.5;
+  const swipe = gap / 3; // about one phone swipe
+
+  it('settles a small nudge back to the room it rested at', () => {
+    expect(walkSnapTarget(stops[1]! + small, stops[1]!, 4)).toBe(stops[1]);
+    expect(walkSnapTarget(stops[1]! - small, stops[1]!, 4)).toBe(stops[1]);
+  });
+  it('pages one swipe on to the next room, either way', () => {
+    expect(walkSnapTarget(stops[1]! + swipe, stops[1]!, 4)).toBe(stops[2]);
+    expect(walkSnapTarget(stops[1]! - swipe, stops[1]!, 4)).toBe(stops[0]);
+  });
+  it('goes to the next stop beyond a fling past several rooms', () => {
+    expect(walkSnapTarget(stops[2]! + 0.1 * gap, stops[0]!, 4)).toBe(stops[3]);
+  });
+  it('lets go past the first and last rooms instead of pulling back', () => {
+    expect(walkSnapTarget(stops[3]! + swipe, stops[3]!, 4)).toBeNull();
+    expect(walkSnapTarget(stops[0]! - swipe, stops[0]!, 4)).toBeNull();
+  });
+  it('without a resting room, snaps to the nearest', () => {
+    expect(walkSnapTarget(stops[2]! - 0.3 * gap, null, 4)).toBe(stops[2]);
   });
 });

@@ -15,7 +15,12 @@ import {
   storyLineOpacity,
   trapezoidWeight,
 } from './chapters';
-import { nearestStop, roomCoordinate, WALK_STOPS, holdHalfWidth } from '@/scenes/showroom/walk';
+import {
+  roomCoordinate,
+  WALK_STOPS,
+  holdHalfWidth,
+  walkSnapTarget,
+} from '@/scenes/showroom/walk';
 import { roomOfPiece } from '@/scenes/showroom/layout';
 import { inspectRequest, PIECE_PARAM } from '@/store/inspect';
 import { registerStoryControls } from './controls';
@@ -254,9 +259,14 @@ export function startScrollEngine(options: {
     if (performance.now() > snapUntil) lastInput = performance.now();
   };
   const offScroll = lenis.on('scroll', onNativeInput);
+  /** The room stop the walk last came to rest at (paging starts from it), null outside it. */
+  let restedAt: number | null = null;
+  const inWalk = (p: number) => p >= ROOM_WALK.overlay.start && p <= lastHold;
   /** Where the engine would come to rest from progress p (a stop inside the walk). */
-  const restingProgress = (p: number) =>
-    p >= ROOM_WALK.overlay.start && p <= lastHold ? nearestStop(p) : p;
+  const restingProgress = (p: number) => {
+    if (!inWalk(p)) return p;
+    return walkSnapTarget(p, restedAt) ?? p;
+  };
   const updateSnap = () => {
     if (paused && Math.abs(storyState.progress - pausedProgress) > 1e-5) {
       lenis.scrollTo(progressToY(pausedProgress), { immediate: true, force: true });
@@ -267,9 +277,14 @@ export function startScrollEngine(options: {
     if (now < snapUntil || now - lastInput < snap.idleMs || lenis.isTouching) return;
     if (lenis.isScrolling === 'smooth') return;
     const p = storyState.progress;
+    if (!inWalk(p)) restedAt = null;
     const target = restingProgress(p);
     const gap = Math.abs(target - p);
-    if (gap <= snap.epsilon) return;
+    if (gap <= snap.epsilon) {
+      // Resting on a stop starts paging from it; let go past the end, it stays (no pull back).
+      if (WALK_STOPS.includes(target)) restedAt = target;
+      return;
+    }
     const duration = Math.min(snap.maxSeconds, (gap / 0.01) * snap.secondsPerHundredth);
     snapUntil = now + duration * 1000 + 150;
     lenis.scrollTo(progressToY(target), {
@@ -278,6 +293,7 @@ export function startScrollEngine(options: {
       onComplete: () => {
         snapUntil = 0;
         lastInput = performance.now();
+        restedAt = target;
       },
     });
   };
