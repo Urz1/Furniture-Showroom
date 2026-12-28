@@ -51,6 +51,7 @@ const RANGES: Partial<Record<keyof WoodGrainParams, [number, number, number]>> =
   oilContrast: [0, 2, 0.01],
   roughnessDry: [0.04, 1, 0.01],
   roughnessOiled: [0.04, 1, 0.01],
+  oilSpecular: [0, 1, 0.01],
   clearcoatOiled: [0, 1, 0.01],
   clearcoatRoughness: [0, 1, 0.01],
   bumpDepth: [0, 0.0006, 0.000005],

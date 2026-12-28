@@ -1,7 +1,8 @@
 /**
  * Wood grain material: a MeshPhysicalMaterial extended with onBeforeCompile, so it keeps PBR
  * lighting, shadows, environment maps and fog. The grain replaces albedo, roughness and the
- * normal, and scales the clearcoat by the local oil amount.
+ * normal, and scales the clearcoat (the oil film) and the wood's own reflection under it by the
+ * local oil amount.
  */
 import {
   Color,
@@ -71,6 +72,7 @@ export interface WoodUniforms {
   uOilContrast: IUniform<number>;
   uRoughnessDry: IUniform<number>;
   uRoughnessOiled: IUniform<number>;
+  uOilSpecular: IUniform<number>;
   uBumpDepth: IUniform<number>;
   uSeed: IUniform<number>;
   uKnotCount: IUniform<number>;
@@ -124,6 +126,7 @@ export function createWoodUniforms(
     uOilContrast: { value: 0 },
     uRoughnessDry: { value: 0 },
     uRoughnessOiled: { value: 0 },
+    uOilSpecular: { value: 1 },
     uBumpDepth: { value: 0 },
     uSeed: { value: 0 },
     uKnotCount: { value: 0 },
@@ -171,6 +174,7 @@ export function applyWoodParams(u: WoodUniforms, p: WoodGrainParams): void {
   u.uOilContrast.value = p.oilContrast;
   u.uRoughnessDry.value = p.roughnessDry;
   u.uRoughnessOiled.value = p.roughnessOiled;
+  u.uOilSpecular.value = p.oilSpecular;
   u.uBumpDepth.value = p.bumpDepth;
   u.uSeed.value = p.seed;
   u.uKnotCount.value = Math.max(0, Math.min(4, Math.round(p.knotCount)));
@@ -252,7 +256,15 @@ export function createWoodGrainMaterial(options: {
       )
       .replace(
         '#include <lights_physical_fragment>',
-        '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= woodS.oil;\n#endif',
+        // Oil: the film on top reflects (clearcoat), the wood under it hardly does (oilSpecular).
+        `#include <lights_physical_fragment>
+float wg_spec = mix(1.0, uOilSpecular, woodS.oil);
+material.specularColor *= wg_spec;
+material.specularColorBlended *= wg_spec;
+material.specularF90 *= wg_spec;
+#ifdef USE_CLEARCOAT
+material.clearcoat *= woodS.oil;
+#endif`,
       );
   };
   material.customProgramCacheKey = () =>

@@ -63,6 +63,14 @@ export interface WoodGrainParams {
   oilContrast: number;
   roughnessDry: number;
   roughnessOiled: number;
+  /**
+   * Share of the wood's own surface reflection (the base specular) left at full oil. Oil soaks
+   * into the surface and nearly matches the wood's refractive index (about 1.48 against 1.53), so
+   * the wood-to-oil boundary reflects only 1-2% of what bare wood reflects in air: what
+   * remains is the oil film on top (the clearcoat). Without this, oiled wood in a bright room shows
+   * the bare wood's rough, fibre-streaked sheen over the grain (the frosty veil on the table macro).
+   */
+  oilSpecular: number;
   /** Clearcoat at full oil (scaled per pixel by the oil amount). */
   clearcoatOiled: number;
   clearcoatRoughness: number;
@@ -112,6 +120,7 @@ const base: WoodGrainParams = {
   oilContrast: 0.5,
   roughnessDry: 0.68,
   roughnessOiled: 0.36,
+  oilSpecular: 0.02,
   clearcoatOiled: 0.35,
   clearcoatRoughness: 0.32,
   bumpDepth: 0.00012,

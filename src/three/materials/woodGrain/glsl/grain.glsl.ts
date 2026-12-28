@@ -53,6 +53,7 @@ uniform float uOilSaturate;
 uniform float uOilContrast;
 uniform float uRoughnessDry;
 uniform float uRoughnessOiled;
+uniform float uOilSpecular;
 uniform float uBumpDepth;
 uniform float uSeed;
 uniform int uKnotCount;
