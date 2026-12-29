@@ -16,6 +16,7 @@ import { useAppStore } from '@/store/useAppStore';
 import {
   inspectLayout,
   inspectRequest,
+  requestInspect,
   PIECE_PARAM,
   registerInspectControls,
 } from '@/store/inspect';
@@ -315,7 +316,7 @@ export function Inspector() {
       open: (slug, returnFocus) => {
         const e = entryForSlug(slug, useAppStore.getState().room);
         if (e) open(e, returnFocus ?? null);
-        else inspectRequest.pending = slug;
+        else requestInspect(slug, returnFocus ?? null);
       },
       close,
       hover: (slug) => {
@@ -544,12 +545,14 @@ export function Inspector() {
     const dt = Math.min(rawDelta, 1 / 20);
     const s = storyState.inspect;
 
-    // A deep link (or a keyboard open before the room mounted) waits for its piece.
+    // A deep link (or a button pressed before the room mounted) waits for its piece, and keeps
+    // the button to give focus back to.
     if (inspectRequest.pending && storyState.ready) {
       const e = entryForSlug(inspectRequest.pending, useAppStore.getState().room);
       if (e) {
-        inspectRequest.pending = null;
-        open(e, null);
+        const back = inspectRequest.returnFocus;
+        inspectRequest.pending = inspectRequest.returnFocus = null;
+        open(e, back);
       }
     }
 

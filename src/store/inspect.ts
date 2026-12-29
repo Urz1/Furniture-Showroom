@@ -14,15 +14,26 @@ export interface InspectControls {
   hover: (slug: string | null) => void;
 }
 
-/** A piece asked for before the Inspector was ready (deep link); it opens it on mount. */
-export const inspectRequest = { pending: null as string | null };
+/** A piece asked for before the Inspector or the piece was ready (a deep link, or a button
+ *  pressed while its room still mounts); it opens once it can. `returnFocus` is the button that
+ *  asked, which gets focus back when the piece is put down. */
+export const inspectRequest = {
+  pending: null as string | null,
+  returnFocus: null as HTMLElement | null,
+};
+
+/** Parks a request until the piece can be opened. */
+export function requestInspect(slug: string, returnFocus: HTMLElement | null = null): void {
+  inspectRequest.pending = slug;
+  inspectRequest.returnFocus = returnFocus;
+}
 
 let impl: InspectControls | null = null;
 
 export const inspectControls: InspectControls = {
   open: (slug, returnFocus) => {
     if (impl) impl.open(slug, returnFocus);
-    else inspectRequest.pending = slug;
+    else requestInspect(slug, returnFocus);
   },
   close: () => impl?.close(),
   hover: (slug) => impl?.hover(slug),
