@@ -16,6 +16,7 @@ import {
   trapezoidWeight,
 } from './chapters';
 import {
+  nearestStop,
   roomCoordinate,
   WALK_STOPS,
   holdHalfWidth,
@@ -261,6 +262,9 @@ export function startScrollEngine(options: {
   const offScroll = lenis.on('scroll', onNativeInput);
   /** The room stop the walk last came to rest at (paging starts from it), null outside it. */
   let restedAt: number | null = null;
+  /** Progress on the last tick: a jump (a chapter click, a deep link) is not a swipe. */
+  let lastTickProgress = storyState.progress;
+  const roomGap = WALK_STOPS.length > 1 ? WALK_STOPS[1]! - WALK_STOPS[0]! : 1;
   const inWalk = (p: number) => p >= ROOM_WALK.overlay.start && p <= lastHold;
   /** Where the engine would come to rest from progress p (a stop inside the walk). */
   const restingProgress = (p: number) => {
@@ -272,12 +276,27 @@ export function startScrollEngine(options: {
       lenis.scrollTo(progressToY(pausedProgress), { immediate: true, force: true });
       return;
     }
-    if (!snapEnabled || paused || options.reducedMotion || !storyState.ready) return;
+    if (!snapEnabled || paused || options.reducedMotion || !storyState.ready) {
+      lastTickProgress = storyState.progress;
+      return;
+    }
     const now = performance.now();
-    if (now < snapUntil || now - lastInput < snap.idleMs || lenis.isTouching) return;
-    if (lenis.isScrolling === 'smooth') return;
+    const moving =
+      now < snapUntil ||
+      now - lastInput < snap.idleMs ||
+      lenis.isTouching ||
+      lenis.isScrolling === 'smooth';
+    if (moving) {
+      if (Math.abs(storyState.progress - lastTickProgress) > snap.jumpShare * roomGap)
+        restedAt = null;
+      lastTickProgress = storyState.progress;
+      return;
+    }
     const p = storyState.progress;
-    if (!inWalk(p)) restedAt = null;
+    // More than half a room in one frame is a jump, not a swipe: it settles on the nearest room.
+    if (!inWalk(p) || Math.abs(p - lastTickProgress) > ROOM_WALK.snap.jumpShare * roomGap)
+      restedAt = null;
+    lastTickProgress = p;
     const target = restingProgress(p);
     const gap = Math.abs(target - p);
     if (gap <= snap.epsilon) {
@@ -371,7 +390,8 @@ export function startScrollEngine(options: {
       state: storyState,
       lenis,
       trigger,
-      restingProgress,
+      /** Where a jump to p comes to rest (the nearest room stop inside the walk). */
+      restingProgress: (p: number) => (inWalk(p) ? nearestStop(p) : p),
       /** Progress of each showroom room's stop. */
       stops: WALK_STOPS,
       setSnap: (on: boolean) => {

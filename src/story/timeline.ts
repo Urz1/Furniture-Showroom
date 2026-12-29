@@ -424,6 +424,9 @@ export const ROOM_WALK = {
      * nearest stop pulled every swipe back, and the walk felt stuck.
      */
     commit: 0.12,
+    /** A move of more than this share of a room gap in one frame is a jump (a chapter click, a
+     *  deep link), not a swipe: it settles on the nearest room instead of paging. */
+    jumpShare: 0.5,
   },
   /** When the room overlay (branch name, area, link) is on screen. */
   overlay: { start: 0.632, end: 0.878 },
