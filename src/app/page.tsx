@@ -18,8 +18,10 @@ import { ProgressLine } from '@/ui/ProgressLine';
 import { RoomOverlay } from '@/ui/RoomOverlay';
 import { SceneMount } from '@/ui/SceneMount';
 import { SkipStory } from '@/ui/SkipStory';
+import { ContinueButton } from '@/ui/ContinueButton';
 import { SoundToggle } from '@/ui/SoundToggle';
 import { StoryLines } from '@/ui/StoryLines';
+import { StoryOpening } from '@/ui/StoryOpening';
 import { StoryMount } from '@/ui/StoryMount';
 import { StorySpacer } from '@/ui/StorySpacer';
 import { MaikaLogo } from '@/ui/MaikaLogo';
@@ -90,6 +92,7 @@ export default function HomePage() {
         <h1 className="sr-only">
           {brand.name}: {brand.tagline}
         </h1>
+        <StoryOpening />
         <StoryLines />
         <RoomOverlay />
         <StorySpacer />
@@ -110,6 +113,7 @@ export default function HomePage() {
       />
       <InspectCard pieces={INSPECT_PIECES} text={copy.inspect} email={known(brand.contact.email)} />
       <OrbitHint text={copy.orbitHint} />
+      <ContinueButton label={copy.continueStory} amharic={copy.amharic.continueStory} />
       <ProgressLine label={copy.progressLabel} amharic={copy.amharic.chapters} />
       <div className="veil" data-story-veil aria-hidden="true" />
       <DemoLabel />

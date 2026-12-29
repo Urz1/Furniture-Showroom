@@ -22,6 +22,8 @@
   --ui-line: rgba(236, 232, 225, 0.22);
   --ui-line-strong: rgba(236, 232, 225, 0.85);
   --ui-gap: clamp(1rem, 3vw, 2rem);
+  /* Room the touch screens' Continue button takes at the end of the progress line. */
+  --continue-w: 8.5rem;
   /* Maika brand accents, sampled from the client's flyer and signs (assets-src/maika, frame 77).
      For UI accents only (chips, dividers, links); the story's light palette is unchanged. */
   --brand-gold: #c4975a;
@@ -99,8 +101,26 @@ body {
   pointer-events: none;
 }
 
+/* The still of the first frame (src/ui/Poster.tsx), cropped like the canvas: full cover. */
+.poster__still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .poster[data-hidden='true'] {
   opacity: 0;
+}
+
+/* The story's scroll length (src/ui/StorySpacer.tsx): shorter on touch screens. vh, not dvh:
+   it must not change while the phone's address bar shows and hides. */
+.story-spacer {
+  height: var(--story-length);
+}
+@media (pointer: coarse) {
+  .story-spacer {
+    height: var(--story-length-touch);
+  }
 }
 
 .scene-canvas {
@@ -460,6 +480,49 @@ html[data-past-skip] .skip {
   pointer-events: none;
 }
 
+/* The opening (src/ui/StoryOpening.tsx): centred in the forest's open path, above the lines. */
+.story-opening {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  width: min(22rem, 86vw);
+  translate: -50% 0;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 0 18px rgba(14, 12, 10, 0.55);
+}
+.story-opening__tibeb {
+  width: 9rem;
+  opacity: 0.85;
+}
+.story-opening__welcome {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  color: var(--brand-gold);
+}
+.story-opening__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.story-opening__touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .story-opening__desktop {
+    display: none;
+  }
+  .story-opening__touch {
+    display: inline;
+  }
+}
+
 .story-line {
   position: absolute;
   left: 0;
@@ -545,6 +608,13 @@ html[data-tone='light'] .story-line {
   .progress__labels button:not([data-active]) {
     display: none;
   }
+  /* The one label shown slides back by its share of its own width (--at, the chapter start), so
+     it starts at its chapter early on and ends at the line's end late on: never past the line
+     (into the Continue button) or off screen. */
+  .progress__labels li {
+    translate: calc(var(--at, 0) * -100%) 0;
+    white-space: nowrap;
+  }
 }
 
 /* The active chapter's Amharic name, above the line over its English label. */
@@ -625,6 +695,75 @@ html[data-tone='light'] .story-line {
 }
 
 /* One-time hint over the exploded table. */
+/* "Continue" (src/ui/ContinueButton.tsx): touch screens only, at the end of the progress line
+   (which makes room for it), in thumb reach. One tap glides to the next beat. */
+.continue {
+  display: none;
+}
+@media (pointer: coarse) {
+  .progress {
+    right: calc(var(--ui-gap) + var(--continue-w));
+  }
+  .continue {
+    position: fixed;
+    right: var(--ui-gap);
+    bottom: max(calc(var(--ui-gap) + 0.2rem), env(safe-area-inset-bottom));
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 0.85rem 0 1rem;
+    border: 1px solid var(--ui-line-strong);
+    border-radius: 999px;
+    background: rgba(14, 22, 21, 0.35);
+    color: var(--ui-fg);
+    font: 500 0.8125rem var(--font-sans);
+    letter-spacing: 0.04em;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      opacity 300ms ease,
+      transform 200ms ease;
+  }
+  html[data-tone='light'] .continue {
+    background: rgba(243, 237, 230, 0.55);
+  }
+  .continue:active {
+    transform: scale(0.95);
+  }
+  .continue__label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+  .continue__am {
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+  /* Out of the way while a piece is inspected, and after the story's last stop. */
+  html[data-inspecting] .continue,
+  .continue[data-done] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  /* A slow nudge downward, so it reads as "this way". */
+  .continue svg {
+    animation: continue-nudge 2.4s ease-in-out infinite;
+  }
+}
+@keyframes continue-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(3px);
+  }
+}
+
 .orbit-hint {
   position: fixed;
   left: 50%;

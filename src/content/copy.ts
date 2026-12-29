@@ -13,7 +13,11 @@ export const copy: Copy = copySchema.parse({
     'Follow one piece of wood from a living tree to a finished table, then walk into the Maika Furniture showroom.',
   demoLabel: 'Demo brand, concept by Rhizan Tech',
   skipStory: 'Skip the story',
+  // The touch screens' "Continue" button (copy for Maika to approve).
+  continueStory: 'Continue',
   progressLabel: 'Story chapters',
+  // The opening hint at the very top of the story (copy for Maika to approve).
+  opening: { hint: 'Scroll to walk in', hintTouch: 'Swipe up, or tap Continue' },
   sound: { label: 'Sound', on: 'on', off: 'off' },
   storyLines: [
     { beat: 'forestIntro', text: 'Every table we make begins here, before morning.' },
@@ -185,6 +189,8 @@ export const copy: Copy = copySchema.parse({
   // credits where the border ornament comes from.
   amharic: {
     welcome: 'እንኳን ደህና መጡ',
+    // "Continue" (polite form), beside the English on the Continue button.
+    continueStory: 'ይቀጥሉ',
     city: 'አዲስ አበባ',
     chapters: {
       forest: 'ጫካ',

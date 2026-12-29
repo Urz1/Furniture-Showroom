@@ -35,6 +35,10 @@ export const STREAMING = {
   settleFrameSeconds: 1 / 30,
   /** ...or after this many seconds whatever happens, so a slow device never waits on the poster. */
   settleTimeoutSeconds: 6,
+  /** The same on touch screens. A phone holds 30 fps at best, so at the desktop gate (20 frames
+   *  under 1/30 s) it rarely passed and waited out the full timeout: five or six seconds on the
+   *  poster. Here a 30 fps phone passes in under half a second of calm frames. */
+  settleTouch: { frames: 12, frameSeconds: 1 / 20, timeoutSeconds: 3.5 },
   /** Frames between the last shader compile and the warm-up renders (StoryRenderer warmUp).
    *  Without KHR_parallel_shader_compile nothing can ask whether a shader is ready, so this gives
    *  the driver time to finish in the background (0.5 s was too short for a whole scene: the

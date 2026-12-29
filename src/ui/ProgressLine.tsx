@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { useEffect, useRef } from 'react';
 import { storyControls } from '@/story/controls';
 import { CHAPTERS, type ChapterId } from '@/story/timeline';
@@ -41,7 +42,7 @@ export function ProgressLine({
       </div>
       <ol className="progress__labels">
         {CHAPTERS.map((c, i) => (
-          <li key={c.id} style={{ left: `${c.start * 100}%` }}>
+          <li key={c.id} style={{ left: `${c.start * 100}%`, '--at': c.start } as CSSProperties}>
             <button
               type="button"
               data-chapter-label={c.id}

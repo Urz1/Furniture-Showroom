@@ -1,4 +1,4 @@
-import { DEFAULT_TIER, isTier, type Tier } from './tiers';
+import { DEFAULT_TIER, isTier, TIERS, type Tier } from './tiers';
 
 /** Query parameter that forces a tier, e.g. /?tier=low. */
 export const TIER_QUERY_PARAM = 'tier';
@@ -69,6 +69,21 @@ export function gpuTierToTier(gpuTier: number): Tier {
   return GPU_TIER_MAP[gpuTier] ?? DEFAULT_TIER;
 }
 
+/**
+ * Highest tier a phone or tablet gets, whatever its GPU benchmark says. A strong phone GPU scores
+ * tier 3 next to laptops, but on a phone it shares the power budget with a 2.5-3x screen, heats
+ * and throttles within minutes; on high (shadows, depth of field, light shafts, 2x pixels) the
+ * frames then drop and the story stutters under the finger. Medium holds 30+ fps and looks the
+ * same at phone size.
+ */
+export const MOBILE_MAX_TIER: Tier = 'medium';
+
+/** Caps a tier for phones and tablets (MOBILE_MAX_TIER). */
+export function capForMobile(tier: Tier, isMobile: boolean | undefined): Tier {
+  if (!isMobile) return tier;
+  return TIERS.indexOf(tier) > TIERS.indexOf(MOBILE_MAX_TIER) ? MOBILE_MAX_TIER : tier;
+}
+
 function readDeviceHints(): DeviceHints {
   const nav = navigator as Navigator & {
     deviceMemory?: number;
@@ -107,7 +122,8 @@ export async function detectTier(search: string): Promise<TierDecision> {
       result.type === 'BLOCKLISTED' ||
       result.type === 'WEBGL_UNSUPPORTED'
     ) {
-      return { tier: gpuTierToTier(result.tier), source: 'gpu' };
+      const isMobile = result.isMobile ?? readDeviceHints().isMobile;
+      return { tier: capForMobile(gpuTierToTier(result.tier), isMobile), source: 'gpu' };
     }
   } catch {
     // Network or WebGL failure: use the heuristic below.

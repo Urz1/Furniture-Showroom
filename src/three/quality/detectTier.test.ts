@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { gpuTierToTier, heuristicTier, hintTier, parseTierOverride } from './detectTier';
+import {
+  capForMobile,
+  gpuTierToTier,
+  heuristicTier,
+  hintTier,
+  parseTierOverride,
+} from './detectTier';
 import { TIERS, TIER_SETTINGS } from './tiers';
 
 describe('parseTierOverride', () => {
@@ -48,4 +54,13 @@ describe('TIER_SETTINGS', () => {
     expect(low!.particleScale).toBeLessThan(high!.particleScale);
     expect(low!.depthOfField).toBe(false);
   });
+});
+
+describe('capForMobile', () => {
+  it('keeps phones at medium at most', () => {
+    expect(capForMobile('high', true)).toBe('medium');
+    expect(capForMobile('medium', true)).toBe('medium');
+    expect(capForMobile('low', true)).toBe('low');
+  });
+  it('leaves desktops alone', () => expect(capForMobile('high', false)).toBe('high'));
 });

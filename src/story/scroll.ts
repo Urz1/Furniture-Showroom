@@ -31,6 +31,8 @@ import { storyState } from './storyState';
 import {
   CAMERA_OVERRIDES,
   CHAPTERS,
+  CONTINUE,
+  OPENING,
   ROOM_WALK,
   SCROLL,
   STORY_LINES,
@@ -53,6 +55,8 @@ const DOM = {
   roomsStrip: '[data-rooms-strip]',
   roomPanel: '[data-room-panel]',
   veil: '[data-story-veil]',
+  continueButton: '[data-continue]',
+  opening: '[data-story-opening]',
   root: 'html',
 } as const;
 
@@ -132,6 +136,7 @@ export function startScrollEngine(options: {
     last: -1,
   }));
   const veil = document.querySelector<HTMLElement>(DOM.veil);
+  const opening = { el: document.querySelector<HTMLElement>(DOM.opening), last: 1 };
   const hint = document.querySelector<HTMLElement>(DOM.orbitHint);
   const orbitDef = CAMERA_OVERRIDES.find((o) => o.kind === 'orbit');
   let hintVisible = false;
@@ -212,6 +217,14 @@ export function startScrollEngine(options: {
         line.el.style.opacity = String(o);
         line.el.style.visibility = o > 0 ? 'visible' : 'hidden';
         line.last = o;
+      }
+    }
+    if (opening.el) {
+      const o = storyLineOpacity(p, OPENING, OPENING.end);
+      if (Math.abs(o - opening.last) > 1e-3) {
+        opening.el.style.opacity = String(o);
+        opening.el.style.visibility = o > 0 ? 'visible' : 'hidden';
+        opening.last = o;
       }
     }
     if (hint && orbitDef) {
@@ -348,7 +361,54 @@ export function startScrollEngine(options: {
     }, SCROLL.veilFadeMs);
   };
 
+  // "Continue": the next rest point ahead (beats and room stops), hidden after the last one.
+  const continueStops = [...CONTINUE.stops, ...WALK_STOPS].sort((a, b) => a - b);
+  const lastContinue = continueStops.at(-1) ?? 1;
+  const continueButton = document.querySelector<HTMLElement>(DOM.continueButton);
+  let continueDone: boolean | null = null;
+  const updateContinue = () => {
+    const done = storyState.progress >= lastContinue - CONTINUE.epsilon;
+    if (done !== continueDone && continueButton) {
+      continueDone = done;
+      continueButton.toggleAttribute('data-done', done);
+    }
+  };
+  gsap.ticker.add(updateContinue);
+  /** Where a glide started by "Continue" is heading (null when none is in flight). */
+  let continueTarget: number | null = null;
+  const next = () => {
+    if (paused) return;
+    // From where a glide in flight is heading, so quick taps step on stop by stop.
+    const from = Math.max(storyState.progress, continueTarget ?? 0);
+    const target = continueStops.find((s) => s > from + CONTINUE.epsilon);
+    if (target === undefined) return;
+    const gap = target - storyState.progress;
+    const duration = Math.min(
+      CONTINUE.maxSeconds,
+      Math.max(CONTINUE.minSeconds, (gap / 0.1) * CONTINUE.secondsPerTenth),
+    );
+    continueTarget = target;
+    markInput();
+    snapUntil = performance.now() + duration * 1000 + 150;
+    lenis.scrollTo(progressToY(target), {
+      duration: options.reducedMotion ? 0 : duration,
+      immediate: options.reducedMotion,
+      easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+      onComplete: () => {
+        continueTarget = null;
+        snapUntil = 0;
+        lastInput = performance.now();
+        if (WALK_STOPS.includes(target)) restedAt = target;
+      },
+    });
+    if (options.reducedMotion) {
+      continueTarget = null;
+      storyState.snapCamera = true;
+    }
+  };
+
   registerStoryControls({
+    next,
     goToChapter: (id: ChapterId) => {
       const index = chapterIndexOf(id);
       const chapter = CHAPTERS[index];
@@ -406,6 +466,7 @@ export function startScrollEngine(options: {
       gsap.ticker.remove(onTick);
       gsap.ticker.remove(updateDerived);
       gsap.ticker.remove(updateSnap);
+      gsap.ticker.remove(updateContinue);
       offVirtual();
       offScroll();
       ScrollTrigger.removeEventListener('refreshInit', onRefreshInit);

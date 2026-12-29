@@ -30,7 +30,8 @@
     "assets:workshop": "UV_THREADPOOL_SIZE=8 tsx scripts/build-workshop-set.ts",
     "assets:showroom": "UV_THREADPOOL_SIZE=8 tsx scripts/build-showroom.ts",
     "assets:pieces": "UV_THREADPOOL_SIZE=8 tsx scripts/build-piece-images.ts",
-    "fonts:ethiopic": "tsx scripts/subset-ethiopic.ts"
+    "fonts:ethiopic": "tsx scripts/subset-ethiopic.ts",
+    "posters:forest": "tsx scripts/capture-posters.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "6.0.1",

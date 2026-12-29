@@ -10,6 +10,13 @@ export type Vec3 = [x: number, y: number, z: number];
 
 /** Total scroll length of the story, in viewport heights. Each chapter gets (end - start) of it. */
 export const SCROLL_LENGTH_VH = 2400;
+/**
+ * The same on touch screens (pointer: coarse), shorter: a thumb swipe moves the page far less
+ * than a wheel or trackpad flick, so at the desktop length a phone needed some 45 swipes for the
+ * story and every scene felt like work. At this length it is about 25, and each beat still gets a
+ * swipe or two of its own. Progress, not pixels, drives everything, so no timing changes.
+ */
+export const SCROLL_LENGTH_VH_TOUCH = 1400;
 
 export const CHAPTER_IDS = [
   'forest',
@@ -351,6 +358,39 @@ export const STORY_LINES = {
   cityClose: { start: 0.94, end: 1 },
 } as const satisfies Record<string, Range>;
 export type StoryLineId = keyof typeof STORY_LINES;
+
+/**
+ * The opening (src/ui/StoryOpening.tsx): the welcome and how to begin, on screen from the first
+ * paint (over the poster), fading out as the walk starts and before the first story line comes in.
+ */
+export const OPENING = { start: 0, end: 0.012 } as const satisfies Range;
+
+/**
+ * "Continue" (src/ui/ContinueButton.tsx, touch screens): one tap glides the story on to its next
+ * rest point, so a phone visitor can follow the story without swiping through every beat. Each
+ * stop is where its beat reads best (line fully in, the motion at its clearest); the showroom's
+ * room stops (WALK_STOPS) are added by the scroll engine.
+ */
+export const CONTINUE = {
+  stops: [
+    0.04, // forest: walking in, the first line in full
+    0.145, // slowing at the hero tree, "rings" line
+    0.225, // inside the grain, the slice turning
+    0.345, // the saw mid-cut
+    0.455, // the exploded table, hanging for orbiting
+    0.505, // the joints locked
+    0.535, // the cloth passing over the top
+    0.6, // the table in the showroom
+    0.925, // rising over the city
+    0.975, // the closing line over the map
+  ],
+  /** Glide time per 0.1 of progress (s), and its bounds: far stops take longer, never sluggish. */
+  secondsPerTenth: 2.2,
+  minSeconds: 1.1,
+  maxSeconds: 3.2,
+  /** A stop closer than this ahead counts as reached (so a tap never does nothing). */
+  epsilon: 0.004,
+} as const;
 
 /** Progress over which a story line fades in or out. */
 export const STORY_LINE_FADE = 0.012;
