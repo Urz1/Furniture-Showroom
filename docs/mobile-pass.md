@@ -17,10 +17,10 @@ its main-thread (JavaScript) cost can. Read fps and draw calls on a real phone a
 
 ## Results
 
-| Page      | First paint         | Largest paint | Layout shift | Blocking time                                                          | Scrolling                                 | Slowest tap                                             |
-| --------- | ------------------- | ------------- | ------------ | ---------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------- |
-| /pieces   | 0.88 s              | 0.88 s        | 0            | 23 ms                                                                  | 60 fps (p95 frame 17 ms, none over 33 ms) | 56 ms (INP "good" is under 200 ms)                      |
-| / (story) | 0.74 s (the poster) | 0.74 s        | 0            | 0.45 to 1.35 s at load (longest task 174 to 980 ms, varies run to run) | main thread 91% idle while scrolling      | handlers 3 ms (the rest is waiting on the software GPU) |
+| Page         | First paint         | Largest paint | Layout shift | Blocking time                                                          | Scrolling                                 | Slowest tap                                             |
+| ------------ | ------------------- | ------------- | ------------ | ---------------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------- |
+| /collections | 0.88 s              | 0.88 s        | 0            | 23 ms                                                                  | 60 fps (p95 frame 17 ms, none over 33 ms) | 56 ms (INP "good" is under 200 ms)                      |
+| / (story)    | 0.74 s (the poster) | 0.74 s        | 0            | 0.45 to 1.35 s at load (longest task 174 to 980 ms, varies run to run) | main thread 91% idle while scrolling      | handlers 3 ms (the rest is waiting on the software GPU) |
 
 - **Story ready:** the 3D story is ready 4.3 s after navigation on slow 4G.
 - **Story load profile:** the load work is spread over many short tasks: decoding the forest
@@ -44,7 +44,7 @@ its main-thread (JavaScript) cost can. Read fps and draw calls on a real phone a
 - **Map labels on a landscape phone.** Two close showrooms' labels overlapped. A label with room
   on neither side now shows its dot only, as maps do. It is still a 44 px button, with its name
   for screen readers and on its card. On short landscape screens the map credit is folded to ⓘ.
-- **Touch targets on /pieces.** Nav links (34 px), collection chips (38 px) and "Ask about…"
+- **Touch targets on /collections.** Nav links (34 px), collection chips (38 px) and "Ask about…"
   (23 px) now have at least 44 px of hit area on touch screens, with no visual change.
 
 ## Checked and fine
@@ -61,14 +61,14 @@ swipe of about one screen at a time, on the production build. Scripts: one swipe
 progress and the inspect state logged after each.
 
 - **The showroom walk held the visitor in the first room.** Its soft snap glided to the
-  *nearest* room stop whenever scrolling paused. One phone swipe moves the story about 0.025,
+  _nearest_ room stop whenever scrolling paused. One phone swipe moves the story about 0.025,
   a third of the distance between rooms, so every swipe was pulled back: 55 swipes in a row
   stayed at 0.64. The snap now pages like a carousel. Past ROOM_WALK.snap.commit (12 %) of a
   room gap, it carries on to the next room in that direction, and past the first or last room it
   lets go. Measured after: one swipe went from room 1 (0.640) to room 2 (0.715).
 - **Inspect mode swallowed every swipe.** After a tap lifted a piece, the canvas took all touch
   (`touch-action: none`) and a vertical drag only turned the piece; the bottom sheet closed only
-  on a swipe *down*. 43 swipes in a row did nothing. Now a mostly vertical drag on the scene
+  on a swipe _down_. 43 swipes in a row did nothing. Now a mostly vertical drag on the scene
   closes it (INSPECT.swipeClose), and so does a swipe up on the sheet once it has nothing left to
   scroll. Measured after: closed by the swipe from either place; the next swipe scrolled
   1,150-1,450 px.

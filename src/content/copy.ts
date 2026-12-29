@@ -91,10 +91,36 @@ export const copy: Copy = copySchema.parse({
     showrooms: 'Visit us',
     about: 'About: {name}',
     askMessage: 'I would like to know more about {name}.',
+    // What the visitor wants: a question, a showroom visit or a project (copy for Maika to approve).
+    intents: {
+      label: 'How can we help?',
+      ask: 'Ask a question',
+      visit: 'Book a visit',
+      project: 'Plan a project',
+    },
+    visit: {
+      day: 'Preferred day',
+      time: 'Time of day',
+      times: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' },
+      note: 'We will write back to confirm a time.',
+    },
+    project: {
+      room: 'Which room?',
+      when: 'When do you need it?',
+      whens: {
+        soon: 'As soon as we can',
+        months: 'In one to three months',
+        planning: 'Just planning',
+      },
+    },
+    optionalMessage: 'Anything we should know? (optional)',
+    shortlistAbout: 'Your shortlist: {n} photos',
+    shortlistAboutOne: 'Your shortlist: 1 photo',
+    shortlistMessage: 'I saved these and would like to see the real pieces closest to them.',
   },
-  nav: { label: 'Main', story: 'The story', pieces: 'Pieces', contact: 'Contact' },
+  nav: { label: 'Main', story: 'The story', pieces: 'Collections', contact: 'Contact' },
   pieces: {
-    title: 'Pieces',
+    title: 'Collections',
     description:
       'Sofas, dining, kitchens, office fit-outs, wardrobes and details by Maika Furniture, Addis Ababa.',
     // From Maika's own logo and flyer (assets-src/maika, frames 22, 48 and 77).
@@ -131,6 +157,34 @@ export const copy: Copy = copySchema.parse({
       licence: 'Used under the Unsplash License.',
     },
     seeRoom: 'See the collection',
+    // The photo viewer and the shortlist (copy for Maika to approve).
+    gallery: {
+      open: 'View {name} larger',
+      close: 'Close',
+      previous: 'Previous photo',
+      next: 'Next photo',
+      counter: '{n} of {total}',
+      ask: 'Ask about this',
+      hint: 'Swipe for more',
+    },
+    shortlist: {
+      save: 'Save',
+      saved: 'Saved',
+      saveLabel: 'Save {name} to your shortlist',
+      unsaveLabel: 'Remove {name} from your shortlist',
+      open: 'Saved',
+      title: 'Your shortlist',
+      empty: 'Tap the heart on any photo to keep it here.',
+      note: 'Kept on this device. Send it to us, and we will show you the real pieces closest to it in the showroom.',
+      send: 'Send to Maika',
+      share: 'Share',
+      copied: 'Link copied',
+      shareTitle: 'My Maika shortlist',
+      clear: 'Clear',
+      close: 'Close',
+      shared: 'A shortlist shared with you',
+      keep: 'Keep these',
+    },
   },
   // Amharic accents, for Maika to check before sign-off (words only, no claims). The tibeb line
   // credits where the border ornament comes from.

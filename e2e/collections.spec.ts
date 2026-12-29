@@ -3,8 +3,9 @@ import { collections } from '../src/content/collections';
 import { copy } from '../src/content/copy';
 
 /**
- * The /pieces portfolio: the collections index and chips, each chapter's grid and "Ask about…",
- * the illustrative-photo note and credits, and client-mode hygiene (no raw [[FILL]] on screen,
+ * The /collections portfolio: the collections index and chips, each chapter's grid and "Ask about…",
+ * the illustrative-photo note and credits, the photo viewer, the shortlist (save, send, share),
+ * the form's visit and project tabs, and client-mode hygiene (no raw [[FILL]] on screen,
  * noindex, clean console). Screenshots at phone (390) and desktop (1440) width go to
  * e2e/screenshots/pieces-<width>-<part>.png.
  */
@@ -48,10 +49,10 @@ async function chip(page: Page, id: string) {
   await page.waitForTimeout(SETTLE_MS);
 }
 
-test.describe('/pieces', () => {
+test.describe('/collections', () => {
   test('chapters, photos, credits and client-mode hygiene', async ({ page }) => {
     const problems = watchConsole(page);
-    await page.goto('/pieces');
+    await page.goto('/collections');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     const body = await page.locator('body').innerText();
     expect(body).not.toContain('[[FILL');
@@ -79,13 +80,13 @@ test.describe('/pieces', () => {
       collections.flatMap((c) => c.photos).length,
     );
     // No piece pages any more: no link points to one.
-    expect(await page.locator('a[href^="/pieces/"]').count()).toBe(0);
+    expect(await page.locator('a[href^="/collections/"]').count()).toBe(0);
     expect(problems).toEqual([]);
   });
 
   test('chips: jump to chapters, mark the current one, keep history clean', async ({ page }) => {
     const problems = watchConsole(page);
-    await page.goto('/pieces');
+    await page.goto('/collections');
     await expect(page.locator('.room-chips a[aria-current="true"]')).toHaveText(copy.pieces.all);
 
     const historyBefore = await page.evaluate(() => history.length);
@@ -109,7 +110,7 @@ test.describe('/pieces', () => {
 
   test('chips scroll sideways on a phone, keeping the current one in view', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/pieces');
+    await page.goto('/collections');
     const strip = page.locator('.room-chips ul');
     expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     await chip(page, 'room-details');
@@ -118,7 +119,7 @@ test.describe('/pieces', () => {
 
   test('"Ask about…" prefills the form with the collection', async ({ page }) => {
     const problems = watchConsole(page);
-    await page.goto('/pieces');
+    await page.goto('/collections');
     const name = label('kitchens');
     await page
       .locator('#room-kitchens')
@@ -135,9 +136,106 @@ test.describe('/pieces', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the story header links to /pieces', async ({ page }) => {
+  test('the story header links to /collections', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator(`header a[href="/pieces"]`)).toHaveText(copy.nav.pieces);
+    const link = page.locator(`header a[href="/collections"]`);
+    await expect(link).toContainText(copy.nav.pieces);
+    // It invites a click: photos of the work turn inside it.
+    await expect(link.locator('.collections-link__thumbs img')).toHaveCount(3);
+  });
+
+  test('photos open in a viewer that turns, saves and closes', async ({ page }) => {
+    const problems = watchConsole(page);
+    const g = copy.pieces.gallery;
+    const total = collections.flatMap((c) => c.photos).length;
+    await page.goto('/collections');
+    await page.locator('#room-living .plate__open').first().click();
+    const viewer = page.locator('dialog.viewer');
+    await expect(viewer).toBeVisible();
+    await expect(viewer.locator('.viewer__count')).toHaveText(
+      g.counter.replace('{n}', '1').replace('{total}', String(total)),
+    );
+    await page.keyboard.press('ArrowRight');
+    await expect(viewer.locator('.viewer__count')).toHaveText(
+      g.counter.replace('{n}', '2').replace('{total}', String(total)),
+    );
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(viewer.locator('.viewer__count')).toHaveText(
+      g.counter.replace('{n}', String(total)).replace('{total}', String(total)),
+    );
+    // Save from the viewer; the plate's heart follows.
+    await viewer.locator('.viewer__save').click();
+    await expect(viewer.locator('.viewer__save')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(viewer).toBeHidden();
+    await expect(page).toHaveURL(/\/collections$/);
+    await expect(page.locator('.plate__save[aria-pressed="true"]')).toHaveCount(1);
+    // "Ask about this" goes to the form about the photo's collection.
+    await page.locator('#room-kitchens .plate__open').first().click();
+    await viewer.getByRole('link', { name: g.ask }).click();
+    await expect(viewer).toBeHidden();
+    await expect(page).toHaveURL(/\?ask=kitchens#contact$/);
+    await expect(page.locator('input[name="piece"]')).toHaveValue('kitchens');
+    expect(problems).toEqual([]);
+  });
+
+  test('a shortlist is kept, sent with the form and shared as a link', async ({ page }) => {
+    const problems = watchConsole(page);
+    const s = copy.pieces.shortlist;
+    await page.goto('/collections');
+    const hearts = page.locator('.plate__save');
+    await hearts.nth(0).click();
+    await hearts.nth(3).click();
+    await expect(page.locator('.saved-pill__count')).toHaveText('2');
+    // Kept on the device across a reload.
+    await page.reload();
+    await expect(page.locator('.saved-pill__count')).toHaveText('2');
+    const ids = await page.evaluate(() => JSON.parse(localStorage.getItem('maika.shortlist.v1')!));
+    expect(ids).toHaveLength(2);
+
+    // The tray lists them; Send fills the form on the visit tab with the shortlist attached.
+    await page.locator('.saved-pill').click();
+    const tray = page.locator('dialog.tray');
+    await expect(tray.locator('.tray__photo')).toHaveCount(2);
+    await tray.getByRole('link', { name: s.send }).click();
+    await expect(tray).toBeHidden();
+    await expect(page).toHaveURL(/\?send=1#contact$/);
+    await expect(page.locator('input[name="intent"][value="visit"]')).toBeChecked();
+    await expect(page.locator('input[name="saved"]')).toHaveValue(ids.join(','));
+    await expect(page.locator('input[name="date"]')).toBeVisible();
+    await expect(page.locator('textarea[name="message"]')).toHaveValue(
+      copy.contact.shortlistMessage,
+    );
+    await page.fill('input[name="name"]', 'Test visitor');
+    await page.fill('input[name="email"]', 'visitor@example.com');
+    await page.locator('label', { hasText: copy.contact.visit.times.morning }).click();
+    await page.locator('.contact__submit button').click();
+    await expect(page.locator('.contact__sent')).toHaveText(copy.contact.sent);
+
+    // A shared link opens the tray on those photos for someone else, with "Keep these".
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`/collections?saved=${ids.join(',')},not-a-photo`);
+    await expect(tray).toBeVisible();
+    await expect(tray.locator('h2')).toHaveText(s.shared);
+    await expect(tray.locator('.tray__photo')).toHaveCount(2);
+    await tray.getByRole('button', { name: s.keep }).click();
+    await expect(tray.locator('h2')).toHaveText(s.title);
+    expect(await page.evaluate(() => localStorage.getItem('maika.shortlist.v1'))).toBe(
+      JSON.stringify(ids),
+    );
+    expect(problems).toEqual([]);
+  });
+
+  test('the form books a visit or plans a project without a message', async ({ page }) => {
+    await page.goto('/collections#contact');
+    await page.locator('label', { hasText: copy.contact.intents.project }).click();
+    await page.selectOption('select[name="room"]', 'dining');
+    await page.locator('label', { hasText: copy.contact.project.whens.months }).click();
+    await page.fill('input[name="name"]', 'Test visitor');
+    await page.fill('input[name="email"]', 'visitor@example.com');
+    await page.locator('.contact__submit button').click();
+    await expect(page.locator('.contact__sent')).toHaveText(copy.contact.sent);
   });
 
   for (const vp of VIEWPORTS) {
@@ -151,7 +249,7 @@ test.describe('/pieces', () => {
       const shot = (part: string) =>
         page.screenshot({ path: `e2e/screenshots/pieces-${vp.name}-${part}.png` });
 
-      await page.goto('/pieces');
+      await page.goto('/collections');
       await settle(page);
       await shot('hero');
       await page.locator('#collections').scrollIntoViewIfNeeded();
@@ -167,7 +265,21 @@ test.describe('/pieces', () => {
         await settle(page);
         await shot(part.replace('pieces-', '').replace('-strip', ''));
       }
-      await page.goto('/pieces?ask=living#contact');
+      await page.locator('#room-living .plate__open').first().click();
+      await settle(page);
+      await shot('viewer');
+      await page.keyboard.press('Escape');
+      await page.locator('.plate__save').nth(0).click();
+      await page.locator('.plate__save').nth(2).click();
+      await page.locator('.saved-pill').click();
+      await settle(page);
+      await shot('shortlist');
+      await page.keyboard.press('Escape');
+      await page.goto('/collections?send=1#contact');
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await settle(page);
+      await shot('contact-visit');
+      await page.goto('/collections?ask=living#contact');
       await page.locator('#contact').scrollIntoViewIfNeeded();
       await settle(page);
       await shot('contact');

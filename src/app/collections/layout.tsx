@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { brand } from '@/content/brand';
 import { copy } from '@/content/copy';
 import { tibebUrl } from '@/ui/tibebPattern';
-import './pieces.css';
+import './collections.css';
 
 export const metadata: Metadata = {
   title: `${copy.pieces.title} · ${brand.name}`,

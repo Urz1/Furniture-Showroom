@@ -24,7 +24,7 @@ export interface InspectPiece {
   price: string | null;
   availability: string | null;
   branch: { slug: string; name: string } | null;
-  /** Link to the matching room of Maika's real pieces on /pieces (the 3D pieces are staging). */
+  /** Link to the matching room of Maika's real pieces on /collections (the 3D pieces are staging). */
   room: { href: string; label: string } | null;
 }
 

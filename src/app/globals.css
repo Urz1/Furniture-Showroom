@@ -315,6 +315,82 @@ html.lenis body {
 .header-link {
   text-decoration: none;
 }
+/*
+ * The way to the collections (src/ui/CollectionsLink.tsx): filled in Maika's gold so it reads as
+ * the one thing to press, with a small round photo turning through three collection covers.
+ */
+.collections-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.95rem 0.3rem 0.3rem;
+  background: var(--brand-gold);
+  border-color: transparent;
+  color: var(--brand-charcoal);
+  font-weight: 500;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+.collections-link:hover,
+.collections-link:focus-visible {
+  background: #d4a96c;
+  border-color: transparent;
+}
+.collections-link__thumbs {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--brand-cream);
+  box-shadow: 0 0 0 1px rgba(34, 32, 29, 0.25);
+}
+.collections-link__thumbs img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: collections-thumb 9s infinite;
+}
+.collections-link__thumbs img:nth-child(1) {
+  opacity: 1;
+}
+.collections-link__thumbs img:nth-child(2) {
+  animation-delay: 3s;
+}
+.collections-link__thumbs img:nth-child(3) {
+  animation-delay: 6s;
+}
+/* Each photo holds for its third of the 9 s turn, fading over the next. */
+@keyframes collections-thumb {
+  0%,
+  33% {
+    opacity: 1;
+  }
+  40%,
+  93% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.collections-link__arrow {
+  transition: transform 200ms ease;
+}
+.collections-link:hover .collections-link__arrow,
+.collections-link:focus-visible .collections-link__arrow {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .collections-link__thumbs img {
+    animation: none;
+  }
+}
 html[data-past-skip] .skip {
   opacity: 0;
   pointer-events: none;
@@ -353,6 +429,17 @@ html[data-past-skip] .skip {
   }
   .sound-toggle__icon {
     display: block;
+  }
+  .collections-link {
+    padding: 0.25rem 0.7rem 0.25rem 0.25rem;
+    gap: 0.4rem;
+  }
+  .collections-link__thumbs {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .collections-link__arrow {
+    display: none;
   }
   .sound-toggle__text {
     position: absolute;
@@ -1180,6 +1267,99 @@ html[data-inspecting] .story-lines {
 }
 .contact__submit button:disabled {
   opacity: 0.6;
+}
+/* The form's tabs (ask / visit / project) and its small choices (time of day, timing): radio
+   buttons drawn as pills. */
+.contact__intents,
+.contact__choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.contact__intents legend,
+.contact__choice legend {
+  width: 100%;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: rgba(236, 232, 225, 0.7);
+}
+.contact__form .contact__intents label,
+.contact__form .contact__choice label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  color: var(--color-text-on-dark);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.contact__form .contact__intents input,
+.contact__form .contact__choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  min-height: 0;
+  pointer-events: none;
+}
+.contact__form .contact__intents label:has(:checked),
+.contact__form .contact__choice label:has(:checked) {
+  border-color: var(--brand-gold);
+  background: var(--brand-gold);
+  color: var(--brand-charcoal);
+}
+.contact__form .contact__intents label:has(:focus-visible),
+.contact__form .contact__choice label:has(:focus-visible) {
+  outline: 2px solid var(--ui-line-strong);
+  outline-offset: 2px;
+}
+.contact__form input[type='date'] {
+  color-scheme: dark;
+}
+.contact__hint {
+  margin: -0.4rem 0 0;
+  font-size: 0.8rem;
+  color: rgba(236, 232, 225, 0.6);
+}
+/* The visitor's shortlist, attached to the form (collections page). */
+.contact__shortlist {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--ui-line);
+}
+.contact__shortlist p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.contact__shortlist ul {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact__shortlist img,
+.contact__more {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  font-size: 0.75rem;
+}
+.contact__more {
+  border: 1px solid var(--ui-line);
 }
 .contact__status,
 .contact__sent {

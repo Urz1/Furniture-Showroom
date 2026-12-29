@@ -1,5 +1,5 @@
 /*
- * The pieces page (/pieces): an editorial portfolio. Phone first.
+ * The pieces page (/collections): an editorial portfolio. Phone first.
  * Light warm paper for most chapters (near-black text), Maika charcoal for the hero, the office
  * chapter, the process strip, the contact and the footer (off-white text). Never pure white or
  * black. Serif (Fraunces) for titles and statements, sans (Manrope) for everything else.
@@ -20,7 +20,7 @@
   --plate-gap: clamp(0.5rem, 1.6vw, 1.5rem);
   /* Sticky collection bar height: chapters stop below it when jumped to. */
   --chips-h: 3.5rem;
-  /* --tibeb (the tibeb tile, src/ui/tibebPattern.ts) is set by src/app/pieces/layout.tsx. */
+  /* --tibeb (the tibeb tile, src/ui/tibebPattern.ts) is set by src/app/collections/layout.tsx. */
   --ui-fg: var(--color-text-on-light);
   --ui-line: var(--paper-line);
   --ui-line-strong: rgba(28, 26, 23, 0.7);
@@ -736,4 +736,407 @@ html:has(.pieces-site) body {
     position: absolute;
     inset: -0.75rem -0.5rem;
   }
+}
+
+/* ---- Photo viewer, save hearts and the shortlist (src/ui/pieces/Gallery.tsx) ------------- */
+.pieces-site {
+  /* The viewer's backdrop: Maika charcoal, nearly opaque. */
+  --viewer-bg: rgba(24, 22, 20, 0.97);
+  /* Hearts and the Saved pill. */
+  --save-bg: rgba(243, 237, 230, 0.92);
+  --save-fg: var(--brand-charcoal);
+  --save-on: #b5523b;
+}
+html.gallery-open {
+  overflow: hidden;
+}
+
+/* Each plate is a button that opens the viewer, with a heart in its corner. */
+.plate {
+  position: relative;
+}
+.plate__open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.plate__open:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: -2px;
+}
+.plate__save,
+.tray__remove {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--save-bg);
+  color: var(--save-fg);
+  cursor: pointer;
+  transition:
+    transform 200ms ease,
+    color 200ms ease;
+}
+.plate__save[data-saved],
+.tray__remove[data-saved],
+.viewer__save[data-saved] {
+  color: var(--save-on);
+}
+.plate__save:active,
+.viewer__save:active {
+  transform: scale(0.9);
+}
+@media (hover: hover) {
+  /* On a mouse the heart waits until the photo is pointed at (or saved, or focused). */
+  .plate__save:not([data-saved]) {
+    opacity: 0;
+    transition:
+      opacity 200ms ease,
+      transform 200ms ease;
+  }
+  .plate:hover .plate__save,
+  .plate__save:focus-visible {
+    opacity: 1;
+  }
+  .plate__save:hover {
+    transform: scale(1.08);
+  }
+}
+
+/* The viewer: full screen, photo centred, bar above and actions below. */
+.viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--viewer-bg);
+  color: var(--color-text-on-dark);
+  overscroll-behavior: contain;
+}
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.viewer::backdrop {
+  background: var(--viewer-bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] {
+    animation: viewer-in 260ms ease-out;
+  }
+  .viewer__stage img {
+    animation: viewer-photo 320ms ease-out;
+  }
+}
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes viewer-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+.viewer__bar,
+.viewer__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem var(--ui-gap);
+}
+.viewer__bar {
+  justify-content: space-between;
+}
+.viewer__where {
+  display: flex;
+  gap: 0.9rem;
+  align-items: baseline;
+  margin: 0;
+  font: 400 1.05rem var(--font-serif);
+}
+.viewer__count {
+  font: 0.75rem var(--font-sans);
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+.viewer__close,
+.viewer__turn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ui-line);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 1.25rem var(--font-sans);
+  cursor: pointer;
+}
+.viewer__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+/* The photo fits the stage whole (its own shape, never cropped): sized from the stage itself. */
+.viewer__stage picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--ui-gap);
+  container-type: size;
+}
+.viewer__stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100cqw;
+  max-height: 100cqh;
+  background-size: cover;
+}
+.viewer__turn {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  background: rgba(24, 22, 20, 0.5);
+}
+.viewer__turn--prev {
+  left: var(--ui-gap);
+}
+.viewer__turn--next {
+  right: var(--ui-gap);
+}
+.viewer__actions {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.viewer__save,
+.viewer__ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: 500 0.875rem var(--font-sans);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.viewer .viewer__ask {
+  border-color: var(--brand-gold);
+  background: var(--brand-gold);
+  color: var(--brand-charcoal);
+}
+.viewer__hint {
+  display: none;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.55;
+}
+.viewer .viewer__bar,
+.viewer .viewer__actions {
+  --ui-line: rgba(236, 232, 225, 0.22);
+  --ui-line-strong: rgba(236, 232, 225, 0.7);
+}
+.viewer__stage {
+  --ui-line: rgba(236, 232, 225, 0.3);
+}
+@media (hover: none) {
+  /* Phones turn by swiping: the arrows go, a hint says so. */
+  .viewer__turn {
+    display: none;
+  }
+  .viewer__hint {
+    display: block;
+  }
+  .viewer__stage picture {
+    padding: 0;
+  }
+}
+
+/* The Saved pill, bottom right, once anything is saved. */
+.saved-pill {
+  position: fixed;
+  right: var(--ui-gap);
+  bottom: max(var(--ui-gap), env(safe-area-inset-bottom));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.6rem 0 1.1rem;
+  /* A light edge keeps it clear over the charcoal sections too. */
+  border: 1px solid rgba(236, 232, 225, 0.28);
+  border-radius: 999px;
+  background: var(--brand-charcoal);
+  color: var(--color-text-on-dark);
+  font: 500 0.875rem var(--font-sans);
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 30px rgba(28, 26, 23, 0.25);
+  cursor: pointer;
+}
+.saved-pill svg {
+  color: var(--save-on);
+}
+.saved-pill__count {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--brand-gold);
+  color: var(--brand-charcoal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saved-pill {
+    animation: pill-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+}
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.9);
+  }
+}
+
+/* The tray: a sheet from the bottom on phones, a side panel on wide screens. */
+.tray {
+  width: 100%;
+  max-width: none;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--paper);
+  color: var(--color-text-on-light);
+  overscroll-behavior: contain;
+}
+.tray::backdrop {
+  background: rgba(24, 22, 20, 0.45);
+}
+@media (min-width: 900px) {
+  .tray {
+    width: min(26rem, 92vw);
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+    border-radius: 0;
+  }
+}
+.tray__inner {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem var(--ui-gap) max(1.5rem, env(safe-area-inset-bottom));
+}
+.tray__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tray__head h2 {
+  margin: 0;
+  font: 400 1.5rem var(--font-serif);
+}
+.tray__close,
+.tray__clear {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper-muted);
+  font: 0.875rem var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.tray__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tray__grid li {
+  position: relative;
+}
+.tray__photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.tray__photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.tray__remove {
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 36px;
+  height: 36px;
+}
+.tray__empty,
+.tray__note {
+  margin: 0;
+  color: var(--paper-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.tray__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.tray__send,
+.tray__share {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 1px solid var(--brand-charcoal);
+  border-radius: 999px;
+  background: none;
+  color: var(--brand-charcoal);
+  font: 500 0.9rem var(--font-sans);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tray .tray__send {
+  background: var(--brand-charcoal);
+  color: var(--color-text-on-dark);
 }

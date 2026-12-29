@@ -80,25 +80,25 @@ timing, scale and interaction are solid, and that is the foundation Realism.md k
 
 ## 1. Build-guide stages
 
-| #   | Stage                            | State                   | Notes                                                                                                  |
-| --- | -------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| 0   | Project setup                    | Done                    | Next 16, R3F 9, pinned versions, lint, Vitest, Playwright                                              |
-| 1   | Content and demo brand (Tidwood) | Done                    | src/content, zod, demo label, noindex                                                                  |
-| 2   | Wood grain shader                | Done                    | One 3D function, rings → plank by slice                                                                |
-| 3   | Forest at dawn (0.00–0.18)       | Done                    | Fully procedural                                                                                       |
-| 4   | Dive into the rings (0.16–0.30)  | Done                    | Grain wipe hand-over                                                                                   |
-| 5   | Workshop, part 1 (0.26–0.42)     | Done                    | Saw, sawdust, kerf                                                                                     |
-| 6   | Workshop, part 2 (0.42–0.56)     | Done                    | Exploded view, joints, oil pass                                                                        |
-| 7   | Grain to table (0.55–0.63)       | Done                    | Match cut onto the tabletop                                                                            |
-| 8   | Showroom (0.62–0.88)             | Done                    | Four rooms, doorway walk                                                                               |
-| 9   | Piece inspection                 | Done                    | Lift, turn, card                                                                                       |
-| 10  | City (0.88–1.00)                 | Done, on a stand-in map | Overpass download still waits for your OK, so the map is not real streets yet                          |
-| 11  | Content editable (CMS) and pages | Partial                 | A plain `/showrooms/[slug]` page exists; `/pieces/[slug]` and the CMS do not (CMS waits for your pick) |
-| 12  | Polish                           | Partial                 | Poster frame and forest/workshop sound exist; no SplitText reveals, LUT grade or custom cursor yet     |
-| 13  | Performance pass                 | Not started             | Budgets are checked per stage, but the subagent audit hasn't run                                       |
-| 14  | Accessibility and fallbacks      | Partial                 | Semantic HTML and reduced-motion hooks exist; the full pass hasn't run                                 |
-| 15  | Final QA and deploy              | Not started             |                                                                                                        |
-| —   | Realism.md upgrade               | Not started             | Nothing captured, path-traced or scanned yet                                                           |
+| #   | Stage                            | State                   | Notes                                                                                                       |
+| --- | -------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 0   | Project setup                    | Done                    | Next 16, R3F 9, pinned versions, lint, Vitest, Playwright                                                   |
+| 1   | Content and demo brand (Tidwood) | Done                    | src/content, zod, demo label, noindex                                                                       |
+| 2   | Wood grain shader                | Done                    | One 3D function, rings → plank by slice                                                                     |
+| 3   | Forest at dawn (0.00–0.18)       | Done                    | Fully procedural                                                                                            |
+| 4   | Dive into the rings (0.16–0.30)  | Done                    | Grain wipe hand-over                                                                                        |
+| 5   | Workshop, part 1 (0.26–0.42)     | Done                    | Saw, sawdust, kerf                                                                                          |
+| 6   | Workshop, part 2 (0.42–0.56)     | Done                    | Exploded view, joints, oil pass                                                                             |
+| 7   | Grain to table (0.55–0.63)       | Done                    | Match cut onto the tabletop                                                                                 |
+| 8   | Showroom (0.62–0.88)             | Done                    | Four rooms, doorway walk                                                                                    |
+| 9   | Piece inspection                 | Done                    | Lift, turn, card                                                                                            |
+| 10  | City (0.88–1.00)                 | Done, on a stand-in map | Overpass download still waits for your OK, so the map is not real streets yet                               |
+| 11  | Content editable (CMS) and pages | Partial                 | A plain `/showrooms/[slug]` page exists; `/collections/[slug]` and the CMS do not (CMS waits for your pick) |
+| 12  | Polish                           | Partial                 | Poster frame and forest/workshop sound exist; no SplitText reveals, LUT grade or custom cursor yet          |
+| 13  | Performance pass                 | Not started             | Budgets are checked per stage, but the subagent audit hasn't run                                            |
+| 14  | Accessibility and fallbacks      | Partial                 | Semantic HTML and reduced-motion hooks exist; the full pass hasn't run                                      |
+| 15  | Final QA and deploy              | Not started             |                                                                                                             |
+| —   | Realism.md upgrade               | Not started             | Nothing captured, path-traced or scanned yet                                                                |
 
 ## 2. Scene by scene
 

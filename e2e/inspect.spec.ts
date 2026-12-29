@@ -142,10 +142,10 @@ test.describe('inspect mode', () => {
     await expect(card).not.toContainText('cm');
     await expect(card).not.toContainText('[[FILL');
     await expect(card.getByRole('link', { name: /See it in/ })).toHaveCount(0);
-    // The 3D pieces are staging; the card points to Maika's real pieces of that room on /pieces.
+    // The 3D pieces are staging; the card points to Maika's real pieces of that room on /collections.
     await expect(card.getByRole('link', { name: copy.pieces.seeRoom })).toHaveAttribute(
       'href',
-      /^\/pieces#room-[a-z]+$/,
+      /^\/collections#room-[a-z]+$/,
     );
     expect((await overlap(page)).overlaps).toBe(false);
     await page.screenshot({ path: 'e2e/screenshots/inspect-desktop.png' });

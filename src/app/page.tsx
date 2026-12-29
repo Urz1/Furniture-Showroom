@@ -7,10 +7,10 @@ import { known } from '@/content/fill';
 import { formatHours } from '@/content/format';
 import { pieceKind, stagingPieces, stagingRooms } from '@/content/staging';
 import type { Category, RoomTheme } from '@/content/schemas';
-import Link from 'next/link';
 import { directionsUrl } from '@/scenes/city/project';
 import { CityMarkers, type CityMarker } from '@/ui/CityMarkers';
 import { RealMap } from '@/ui/RealMap';
+import { CollectionsLink } from '@/ui/CollectionsLink';
 import { Contact } from '@/ui/Contact';
 import { OrbitHint } from '@/ui/OrbitHint';
 import { Poster } from '@/ui/Poster';
@@ -28,7 +28,7 @@ import { MaikaLogo } from '@/ui/MaikaLogo';
  * The 3D pieces as the inspect card shows them. They are staging (set dressing for the story),
  * so the card names their kind only: no wood, size, price or showroom is claimed for them.
  */
-/** Which room of Maika's real pieces (/pieces) each staged room points to. */
+/** Which room of Maika's real pieces (/collections) each staged room points to. */
 const ROOM_FOR_THEME: Record<RoomTheme, Category> = {
   dining: 'dining',
   living: 'living',
@@ -50,7 +50,7 @@ const INSPECT_PIECES: InspectPiece[] = stagingPieces.map((p) => {
     availability: null,
     branch: null,
     room: theme
-      ? { href: `/pieces#room-${ROOM_FOR_THEME[theme]}`, label: copy.pieces.seeRoom }
+      ? { href: `/collections#room-${ROOM_FOR_THEME[theme]}`, label: copy.pieces.seeRoom }
       : null,
   };
 });
@@ -81,9 +81,7 @@ export default function HomePage() {
       <header className="story-header">
         <MaikaLogo variant="mono" className="wordmark" />
         <div className="header-actions">
-          <Link className="header-link" href="/pieces" prefetch={false}>
-            {copy.nav.pieces}
-          </Link>
+          <CollectionsLink label={copy.nav.pieces} />
           <SoundToggle {...copy.sound} />
           <SkipStory label={copy.skipStory} />
         </div>

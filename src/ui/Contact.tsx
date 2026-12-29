@@ -10,7 +10,7 @@ import { directionsUrl } from '@/scenes/city/project';
 import { Suspense } from 'react';
 import { AskableContactForm, ContactForm } from './ContactForm';
 import { Tibeb } from './Tibeb';
-import { ASK_TOPICS } from './pieces/data';
+import { ASK_TOPICS, GALLERY_THUMBS } from './pieces/data';
 
 /**
  * After the story: how to reach the brand. The form (a stubbed server action until there is an
@@ -19,8 +19,9 @@ import { ASK_TOPICS } from './pieces/data';
  * (a FILL marker) is left out; demo phone and socials are text, never links.
  * It opens on a tibeb band and the Amharic welcome, and closes with the city and the year in
  * the Ethiopian calendar, in Ethiopic numerals (the page's build date).
- * `askable` (the pieces page): the form names the collection from "Ask about…", and the
- * city-map credit is left out (there is no map on that page).
+ * `askable` (the collections page): the form names the collection from "Ask about…" and
+ * carries the visitor's shortlist, and the city-map credit is left out (there is no map on
+ * that page).
  */
 
 export function Contact({ askable = false }: { askable?: boolean }) {
@@ -44,11 +45,19 @@ export function Contact({ askable = false }: { askable?: boolean }) {
         <p className="contact__intro">{c.intro}</p>
         <div className="contact__grid">
           {askable ? (
-            <Suspense fallback={<ContactForm text={c} branches={formBranches} />}>
-              <AskableContactForm text={c} branches={formBranches} topics={ASK_TOPICS} />
+            <Suspense
+              fallback={<ContactForm text={c} branches={formBranches} rooms={ASK_TOPICS} />}
+            >
+              <AskableContactForm
+                text={c}
+                branches={formBranches}
+                rooms={ASK_TOPICS}
+                topics={ASK_TOPICS}
+                thumbs={GALLERY_THUMBS}
+              />
             </Suspense>
           ) : (
-            <ContactForm text={c} branches={formBranches} />
+            <ContactForm text={c} branches={formBranches} rooms={ASK_TOPICS} />
           )}
           <dl className="contact__details">
             {email && (

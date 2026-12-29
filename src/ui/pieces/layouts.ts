@@ -1,7 +1,7 @@
 import type { Collection } from '@/content/collections';
 
 /**
- * The editorial grid of each collection chapter on /pieces: one bespoke composition per
+ * The editorial grid of each collection chapter on /collections: one bespoke composition per
  * collection, like the spreads of a printed portfolio. Photos are placed in collections.ts order
  * (lead first); each slot's shape suits the photo it holds (portrait, square, landscape), and the
  * photo is cropped around its focal point.

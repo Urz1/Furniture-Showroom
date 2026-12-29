@@ -251,6 +251,41 @@ export const copySchema = z.object({
     about: z.string().min(1),
     /** Prefilled message for a piece: {name} is filled in. */
     askMessage: z.string().min(1),
+    /** The form's three tabs: a question, a showroom visit, a project. */
+    intents: z.object({
+      label: z.string().min(1),
+      ask: z.string().min(1),
+      visit: z.string().min(1),
+      project: z.string().min(1),
+    }),
+    /** Book a visit: a day and a part of the day (the showroom confirms the time; its hours are
+     *  not known yet, so no time slots are offered). */
+    visit: z.object({
+      day: z.string().min(1),
+      time: z.string().min(1),
+      times: z.object({
+        morning: z.string().min(1),
+        afternoon: z.string().min(1),
+        evening: z.string().min(1),
+      }),
+      note: z.string().min(1),
+    }),
+    /** Plan a project: the room and the timing. */
+    project: z.object({
+      room: z.string().min(1),
+      when: z.string().min(1),
+      whens: z.object({
+        soon: z.string().min(1),
+        months: z.string().min(1),
+        planning: z.string().min(1),
+      }),
+    }),
+    /** Message label when a message is not required (visit, project). */
+    optionalMessage: z.string().min(1),
+    /** Above the form when it carries the visitor's shortlist ({n} photos), and its message. */
+    shortlistAbout: z.string().min(1),
+    shortlistAboutOne: z.string().min(1),
+    shortlistMessage: z.string().min(1),
   }),
   /** The main navigation (story and pieces pages). */
   nav: z.object({
@@ -259,7 +294,7 @@ export const copySchema = z.object({
     pieces: z.string().min(1),
     contact: z.string().min(1),
   }),
-  /** The pieces page (/pieces): hero, collections index and chapters, closing, process strip,
+  /** The pieces page (/collections): hero, collections index and chapters, closing, process strip,
    *  photo credits. */
   pieces: z.object({
     title: z.string().min(1),
@@ -293,8 +328,37 @@ export const copySchema = z.object({
       line: z.string().min(1),
       licence: z.string().min(1),
     }),
-    /** Link from the 3D inspect card to the matching collection on /pieces. */
+    /** Link from the 3D inspect card to the matching collection on /collections. */
     seeRoom: z.string().min(1),
+    /** The full-screen photo viewer ({name}, {n}, {total} are filled in). */
+    gallery: z.object({
+      open: z.string().min(1),
+      close: z.string().min(1),
+      previous: z.string().min(1),
+      next: z.string().min(1),
+      counter: z.string().min(1),
+      ask: z.string().min(1),
+      hint: z.string().min(1),
+    }),
+    /** The shortlist: saving photos, the tray, sending it and sharing it. */
+    shortlist: z.object({
+      save: z.string().min(1),
+      saved: z.string().min(1),
+      saveLabel: z.string().min(1),
+      unsaveLabel: z.string().min(1),
+      open: z.string().min(1),
+      title: z.string().min(1),
+      empty: z.string().min(1),
+      note: z.string().min(1),
+      send: z.string().min(1),
+      share: z.string().min(1),
+      copied: z.string().min(1),
+      shareTitle: z.string().min(1),
+      clear: z.string().min(1),
+      close: z.string().min(1),
+      shared: z.string().min(1),
+      keep: z.string().min(1),
+    }),
   }),
   /** Amharic accents beside the English (always marked lang="am"): a greeting, the chapter and
    *  collection names, the city. Words only, never claims. `pattern` credits the tibeb border

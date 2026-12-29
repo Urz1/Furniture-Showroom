@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { copy } from '@/content/copy';
 import { MaikaLogo } from '@/ui/MaikaLogo';
+import { COLLECTIONS_HREF } from './data';
 
 /** Header of the pieces pages: the wordmark (home) and the main navigation. */
 export function SiteHeader({ current }: { current: 'story' | 'pieces' }) {
@@ -18,12 +19,12 @@ export function SiteHeader({ current }: { current: 'story' | 'pieces' }) {
             </Link>
           </li>
           <li>
-            <Link href="/pieces" aria-current={current === 'pieces' ? 'page' : undefined}>
+            <Link href={COLLECTIONS_HREF} aria-current={current === 'pieces' ? 'page' : undefined}>
               {n.pieces}
             </Link>
           </li>
           <li>
-            <Link href="/pieces#contact">{n.contact}</Link>
+            <Link href={`${COLLECTIONS_HREF}#contact`}>{n.contact}</Link>
           </li>
         </ul>
       </nav>

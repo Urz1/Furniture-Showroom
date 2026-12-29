@@ -1,22 +1,27 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
+import { Suspense, type CSSProperties } from 'react';
 import { copy } from '@/content/copy';
 import { Contact } from '@/ui/Contact';
 import { DemoLabel } from '@/ui/DemoLabel';
 import { Tibeb } from '@/ui/Tibeb';
 import { MaikaLogo } from '@/ui/MaikaLogo';
 import { PieceImage } from '@/ui/PieceImage';
+import { Gallery } from '@/ui/pieces/Gallery';
 import { RoomChips } from '@/ui/pieces/RoomChips';
+import { SaveButton } from '@/ui/pieces/SaveButton';
 import { SiteHeader } from '@/ui/pieces/SiteHeader';
 import {
   askHref,
   CLOSING_IMAGE,
   COLLECTIONS,
+  COLLECTIONS_HREF,
   CREDITS,
+  GALLERY,
   HERO_IMAGE,
   PROCESS_IMAGES,
   type CollectionView,
 } from '@/ui/pieces/data';
+import { stemOf } from '@/content/images';
 import { slotSizes, type Slot } from '@/ui/pieces/layouts';
 
 /** Chapters drawn on charcoal instead of paper (a change of light mid-portfolio). */
@@ -81,11 +86,25 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
           const slot = c.layout.slots[k]!;
           return (
             <figure key={p.src} className="plate" style={slotStyle(slot)}>
-              <PieceImage
-                image={p}
-                sizes={slotSizes(slot)}
-                aspect="fill"
-                priority={index === 0 && k === 0}
+              {/* Opens the photo viewer (src/ui/pieces/Gallery.tsx listens for data-open). */}
+              <button
+                type="button"
+                className="plate__open"
+                data-open={stemOf(p.src)}
+                aria-label={t.gallery.open.replace('{name}', p.alt)}
+              >
+                <PieceImage
+                  image={p}
+                  sizes={slotSizes(slot)}
+                  aspect="fill"
+                  priority={index === 0 && k === 0}
+                />
+              </button>
+              <SaveButton
+                id={stemOf(p.src)}
+                name={p.alt}
+                text={t.shortlist}
+                className="plate__save"
               />
             </figure>
           );
@@ -96,7 +115,7 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
 }
 
 /**
- * /pieces: Maika's work as a portfolio that stands on its own. A split hero (the client's own
+ * /collections: Maika's work as a portfolio that stands on its own. A split hero (the client's own
  * tagline), a statement and numbered index of the six collections, then one chapter per
  * collection: number, title, line, what Maika makes, an "Ask about" link to the form, and a
  * bespoke editorial grid of photos (src/ui/pieces/layouts.ts). Then a closing invitation, the
@@ -104,7 +123,8 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
  *
  * The photos are illustrative stock (src/content/collections.ts), never shown as a named Maika
  * piece; the page says so in the hero, the closing band and the footer. Server-rendered; the only
- * client code is the collection chips and the form.
+ * client code is the collection chips, the form, the save hearts and the photo viewer with
+ * the shortlist tray (src/ui/pieces/Gallery.tsx).
  */
 export default function PiecesPage() {
   const t = copy.pieces;
@@ -220,6 +240,9 @@ export default function PiecesPage() {
 
         <Contact askable />
       </main>
+      <Suspense>
+        <Gallery photos={GALLERY} text={t} baseHref={COLLECTIONS_HREF} />
+      </Suspense>
       <footer className="pieces-footer">
         <MaikaLogo variant="mono" className="pieces-footer__logo" />
         <div className="pieces-footer__credits">
