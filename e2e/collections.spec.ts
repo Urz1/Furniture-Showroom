@@ -4,7 +4,7 @@ import { copy } from '../src/content/copy';
 
 /**
  * The /collections portfolio: the collections index and chips, each chapter's grid and "Ask about…",
- * the illustrative-photo note and credits, the photo viewer, the shortlist (save, send, share),
+ * the illustrative-photo note, the photo viewer, the shortlist (save, send, share),
  * the form's visit and project tabs, and client-mode hygiene (no raw [[FILL]] on screen,
  * noindex, clean console). Screenshots at phone (390) and desktop (1440) width go to
  * e2e/screenshots/pieces-<width>-<part>.png.
@@ -73,12 +73,10 @@ test.describe('/collections', () => {
     // Only the first photos load eagerly; the chapters wait for the reader.
     expect(await page.locator('.plate img[loading="lazy"]').count()).toBeGreaterThan(20);
 
-    // Honest about the photos: the note shows, and every photographer is credited.
+    // Honest about the photos: the note shows. The footer names no photographers (the client
+    // will replace the photos).
     expect(body).toContain(copy.pieces.illustrative);
-    const credits = page.locator('.pieces-footer__credits a[href^="https://unsplash.com/photos/"]');
-    expect(await credits.count()).toBeGreaterThanOrEqual(
-      collections.flatMap((c) => c.photos).length,
-    );
+    await expect(page.locator('.pieces-footer a[href*="unsplash.com"]')).toHaveCount(0);
     // No piece pages any more: no link points to one.
     expect(await page.locator('a[href^="/collections/"]').count()).toBe(0);
     expect(problems).toEqual([]);

@@ -15,7 +15,6 @@ import {
   CLOSING_IMAGE,
   COLLECTIONS,
   COLLECTIONS_HREF,
-  CREDITS,
   GALLERY,
   HERO_IMAGE,
   PROCESS_IMAGES,
@@ -119,7 +118,7 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
  * tagline), a statement and numbered index of the six collections, then one chapter per
  * collection: number, title, line, what Maika makes, an "Ask about" link to the form, and a
  * bespoke editorial grid of photos (src/ui/pieces/layouts.ts). Then a closing invitation, the
- * "How we make it" strip back to the story, the contact form and the photo credits.
+ * "How we make it" strip back to the story, the contact form and the footer.
  *
  * The photos are illustrative stock (src/content/collections.ts), never shown as a named Maika
  * piece; the page says so in the hero, the closing band and the footer. Server-rendered; the only
@@ -245,34 +244,8 @@ export default function PiecesPage() {
       </Suspense>
       <footer className="pieces-footer">
         <MaikaLogo variant="mono" className="pieces-footer__logo" />
-        <div className="pieces-footer__credits">
-          <h2>{t.credits.heading}</h2>
+        <div className="pieces-footer__notes">
           <p>{t.illustrative}</p>
-          <ul>
-            {CREDITS.map((c) => (
-              <li key={c.author}>
-                <a href={c.pages[0]} rel="noopener noreferrer" target="_blank">
-                  {t.credits.line.replace('{author}', c.author)}
-                </a>
-                {c.pages.length > 1 && (
-                  <span>
-                    {c.pages.slice(1).map((page, k) => (
-                      <a
-                        key={page}
-                        href={page}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                        aria-label={`${c.author}, ${k + 2}`}
-                      >
-                        {k + 2}
-                      </a>
-                    ))}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p>{t.credits.licence}</p>
           <p>{copy.amharic.pattern}</p>
         </div>
       </footer>

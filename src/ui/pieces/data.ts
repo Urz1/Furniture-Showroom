@@ -1,7 +1,7 @@
 /**
  * The pieces page's view of the content (server only): the collections in order, each with its
- * label, number and grid composition, the story stills for the process strip, and the photo
- * credits.
+ * label, number and grid composition, the story stills for the process strip, and the photos as
+ * the viewer and the shortlist use them.
  */
 import { collections, pagePhotos, type Collection } from '@/content/collections';
 import { copy } from '@/content/copy';
@@ -73,23 +73,6 @@ export const PROCESS_IMAGES: PagePhoto[] = [
     focal: { x: 0.5, y: 0.5 },
   },
 ];
-
-/** One line per photographer, with links to each of their photos used, in page order. */
-export interface Credit {
-  author: string;
-  pages: string[];
-}
-
-export const CREDITS: Credit[] = (() => {
-  const photos = [HERO_IMAGE, ...collections.flatMap((c) => c.photos), CLOSING_IMAGE];
-  const by = new Map<string, string[]>();
-  for (const p of photos) {
-    const c = imageEntry(p.src).credit;
-    if (!c) throw new Error(`No credit for ${p.src}`);
-    by.set(c.author, [...(by.get(c.author) ?? []), c.page]);
-  }
-  return [...by].map(([author, pages]) => ({ author, pages }));
-})();
 
 /** Every collection photo in page order, as the viewer and the shortlist need it. */
 export const GALLERY: GalleryPhoto[] = COLLECTIONS.flatMap((c) =>

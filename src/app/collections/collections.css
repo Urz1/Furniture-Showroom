@@ -651,7 +651,7 @@ html:has(.pieces-site) body {
   color: var(--brand-gold);
 }
 
-/* ---- Footer: logo and photo credits ----------------------------------------------------- */
+/* ---- Footer: logo and notes ----------------------------------------------------- */
 .pieces-footer {
   display: grid;
   gap: 2.5rem;
@@ -663,37 +663,14 @@ html:has(.pieces-site) body {
   height: auto;
   opacity: 0.9;
 }
-.pieces-footer__credits {
+.pieces-footer__notes {
   max-width: 60rem;
   font-size: 0.75rem;
   line-height: 1.6;
   color: var(--paper-muted);
 }
-.pieces-footer__credits h2 {
+.pieces-footer__notes p {
   margin: 0 0 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-text-on-dark);
-}
-.pieces-footer__credits p {
-  margin: 0 0 1rem;
-}
-.pieces-footer__credits ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-.pieces-footer__credits li a {
-  text-decoration-color: rgba(236, 232, 225, 0.3);
-  text-underline-offset: 0.2em;
-}
-.pieces-footer__credits li span a {
-  margin-left: 0.35rem;
 }
 @media (min-width: 900px) {
   .pieces-footer {

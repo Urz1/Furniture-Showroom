@@ -151,11 +151,6 @@ export const copy: Copy = copySchema.parse({
       ],
       link: 'Follow one piece from tree to table',
     },
-    credits: {
-      heading: 'Photo credits',
-      line: '{author} on Unsplash',
-      licence: 'Used under the Unsplash License.',
-    },
     seeRoom: 'See the collection',
     // The photo viewer and the shortlist (copy for Maika to approve).
     gallery: {

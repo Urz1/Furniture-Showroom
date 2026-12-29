@@ -295,7 +295,7 @@ export const copySchema = z.object({
     contact: z.string().min(1),
   }),
   /** The pieces page (/collections): hero, collections index and chapters, closing, process strip,
-   *  photo credits. */
+   *  photo viewer and shortlist. */
   pieces: z.object({
     title: z.string().min(1),
     description: z.string().min(1),
@@ -313,7 +313,7 @@ export const copySchema = z.object({
     makesLabel: z.string().min(1),
     /** "Ask about {name}": prefills the contact form with the collection. */
     askAbout: z.string().min(1),
-    /** Says the photos are illustrative (shown in the hero, the closing band and the credits). */
+    /** Says the photos are illustrative (shown in the hero, the closing band and the footer). */
     illustrative: z.string().min(1),
     closing: z.object({ line: z.string().min(1), text: z.string().min(1), cta: z.string().min(1) }),
     /** The "How we make it" strip: heading, the three steps and the link to the story. */
@@ -321,12 +321,6 @@ export const copySchema = z.object({
       heading: z.string().min(1),
       steps: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })).length(3),
       link: z.string().min(1),
-    }),
-    /** Credits for the stock photos: "{author} on Unsplash", and the licence line. */
-    credits: z.object({
-      heading: z.string().min(1),
-      line: z.string().min(1),
-      licence: z.string().min(1),
     }),
     /** Link from the 3D inspect card to the matching collection on /collections. */
     seeRoom: z.string().min(1),
