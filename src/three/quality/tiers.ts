@@ -84,4 +84,11 @@ export const DEFAULT_TIER: Tier = 'medium';
  */
 export const TOUCH_SETTINGS = {
   workshopShadows: false,
+  /**
+   * Off-screen world passes (hand-overs, doorways, the dive) at most at this share of the
+   * screen. The grain-to-table hand-over draws the workshop, the showroom and the blend: at 0.75
+   * it held the phone at 13-16 fps, which is where a swipe felt stuck. Those frames are soft or
+   * moving, so the lower resolution does not show.
+   */
+  offscreenScale: 0.5,
 } as const;

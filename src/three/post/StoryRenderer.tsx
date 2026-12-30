@@ -33,7 +33,8 @@ import {
   type Range,
 } from '@/story/timeline';
 import { useAppStore } from '@/store/useAppStore';
-import { TIER_SETTINGS, type Tier } from '@/three/quality/tiers';
+import { TIER_SETTINGS, TOUCH_SETTINGS, type Tier } from '@/three/quality/tiers';
+import { isTouchScreen } from '@/three/quality/touch';
 import { STREAMING } from '@/three/config';
 import {
   drainGpuWork,
@@ -443,7 +444,11 @@ function createPipe(tier: Tier, dof: boolean) {
     scene,
     camera: new OrthographicCamera(-1, 1, 1, -1, 0, 1),
     transitions: transitionsFor(tier),
-    scale: TIER_SETTINGS[tier].offscreenScale,
+    // Touch screens draw off-screen passes smaller still (TOUCH_SETTINGS).
+    scale: Math.min(
+      TIER_SETTINGS[tier].offscreenScale,
+      isTouchScreen() ? TOUCH_SETTINGS.offscreenScale : 1,
+    ),
   };
 }
 

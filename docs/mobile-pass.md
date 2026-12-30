@@ -202,5 +202,21 @@ The ask: the story must run smoothly on any phone, not only a strong one.
   warm-up, an upload or a hand-over don't count, and neither does a tier set by hand (?tier=, the
   debug panel). Automated tests pin their tier, so the governor stays off under webdriver.
 
-Not yet measured on the phone: it was not connected for this pass. To check it, run the
-pass 4 probe again (24 swipes, frame log) and look for the workshop at 30+ fps.
+- **Smaller off-screen passes on touch screens** (TOUCH_SETTINGS.offscreenScale, 0.5 instead of
+  the medium tier's 0.75). The measuring showed the grain-to-table hand-over as the slowest place
+  in the story: it draws the workshop, the showroom and the blend, and held 13-16 fps. Adaptive
+  resolution skips hand-over frames by design, so it could not help there.
+
+Measured on the Galaxy A17 (Mali-G68, Chrome, tier medium), production build:
+
+| 24 swipes through the story | pass 4 | pass 5 |
+| --------------------------- | ------ | ------ |
+| frames over 100 ms          | 37     | 17     |
+| frames over 250 ms          | 6      | 2      |
+| p99 frame                   | 111 ms | 89 ms  |
+| worst frame                 | 567 ms | 533 ms |
+
+At rest: forest 80 fps, workshop 33-73 fps (the saw at 0.5 was 22-30 before, now 42), the
+table hand-over 22-25 fps with no frame over 100 ms (was 13-16), showroom 41-87 fps, map 90 fps.
+No context loss and no console errors. The worst frames left are the first visits to a new
+world, while its shaders compile: this phone has no parallel shader compile.
