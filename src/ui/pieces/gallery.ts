@@ -16,6 +16,9 @@ export interface GalleryPhoto {
   /** The collection's category, for "Ask about this" (?ask=<category>). */
   category: string;
   alt: string;
+  /** The photo's caption: a short name and one line (collections.ts). */
+  title: string;
+  note: string;
   width: number;
   height: number;
   /** srcset per format, the fallback URL, the blur placeholder and the average colour. */
@@ -31,6 +34,8 @@ export interface GalleryPhoto {
 export const SHARE_PARAM = 'saved';
 /** Query parameter set by the tray's "Send to Maika": the form includes the shortlist. */
 export const SEND_PARAM = 'send';
+/** Query parameter that opens the form on a tab (?intent=visit), from the "ways to begin". */
+export const INTENT_PARAM = 'intent';
 
 /** Ids in a share link, kept only if they are real photos, at most `max`, without repeats. */
 export function parseShared(

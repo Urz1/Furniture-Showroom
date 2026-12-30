@@ -42,3 +42,13 @@ export type ContactIntent = (typeof CONTACT_INTENTS)[number];
 export const VISIT_TIMES = ['morning', 'afternoon', 'evening'] as const;
 /** When a project is needed. */
 export const PROJECT_WHENS = ['soon', 'months', 'planning'] as const;
+
+/** The landing sections of /collections (src/ui/pieces/Landing.tsx, Reel.tsx). */
+export const LANDING = {
+  /** Seconds each photo of the hero reel stays before the next fades in. */
+  reelSeconds: 6,
+  /** Width (px) a materials swatch is drawn at before its zoom: sizes asks for this times zoom. */
+  swatchPx: 260,
+  /** `sizes` of a services card's photo. */
+  serviceSizes: '(min-width: 900px) 30vw, 90vw',
+} as const;

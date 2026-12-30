@@ -14,7 +14,7 @@ import {
   VISIT_TIMES,
   type ContactIntent,
 } from './pieces/config';
-import { SEND_PARAM } from './pieces/gallery';
+import { INTENT_PARAM, SEND_PARAM } from './pieces/gallery';
 import { useShortlist } from './pieces/shortlist';
 
 type Text = (typeof copy)['contact'];
@@ -252,7 +252,8 @@ export function ContactForm({
 /**
  * The form on the collections page: reads ?ask=<collection> (a chapter's or the viewer's
  * "Ask about…") and names it, and ?send=1 (the shortlist tray's "Send to Maika"), which opens
- * the visit tab with the shortlist attached. Needs a Suspense boundary (search params are read
+ * the visit tab with the shortlist attached, and ?intent=<tab> (the page's "ways to begin"),
+ * which opens that tab. Needs a Suspense boundary (search params are read
  * on the client).
  */
 export function AskableContactForm({
@@ -264,15 +265,17 @@ export function AskableContactForm({
   const params = useSearchParams();
   const ask = params.get('ask');
   const sending = params.get(SEND_PARAM) === '1';
+  const asked = params.get(INTENT_PARAM) ?? '';
   const about = topics.find((p) => p.slug === ask) ?? null;
+  const initialIntent = sending ? 'visit' : isIntent(asked) ? asked : 'ask';
   return (
     <ContactForm
       {...props}
       about={about}
       sending={sending}
-      initialIntent={sending ? 'visit' : 'ask'}
-      // A new ?ask or ?send starts the form again on the right tab.
-      key={`${ask}:${sending}`}
+      initialIntent={initialIntent}
+      // A new ?ask, ?send or ?intent starts the form again on the right tab.
+      key={`${ask}:${sending}:${asked}`}
     />
   );
 }

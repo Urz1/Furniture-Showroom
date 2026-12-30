@@ -6,7 +6,7 @@
 import { collections, pagePhotos, type Collection } from '@/content/collections';
 import { copy } from '@/content/copy';
 import { ethiopicNumeral } from '@/content/format';
-import type { Category } from '@/content/schemas';
+import type { Category, RoomTheme } from '@/content/schemas';
 import { IMAGE_URL, outputName, srcSet, stemOf } from '@/content/images';
 import { imageEntry, type PagePhoto } from '@/ui/PieceImage';
 import type { GalleryPhoto } from './gallery';
@@ -49,6 +49,17 @@ export const ASK_TOPICS = COLLECTIONS.map((c) => ({ slug: c.category, name: c.la
 /** The collections page (it was /pieces: next.config.ts redirects the old address). */
 export const COLLECTIONS_HREF = '/collections';
 
+/** The collection each staged room of the story's showroom walk points to. */
+const COLLECTION_FOR_THEME: Record<RoomTheme, Category> = {
+  dining: 'dining',
+  living: 'living',
+  bedroom: 'closets',
+  office: 'office',
+};
+/** A staged room's link to its collection on /collections. */
+export const themeHref = (theme: RoomTheme) =>
+  `${COLLECTIONS_HREF}#${roomId(COLLECTION_FOR_THEME[theme])}`;
+
 /** Link that opens the contact form about a collection. */
 export const askHref = (c: Category) => `${COLLECTIONS_HREF}?ask=${c}#contact`;
 
@@ -87,6 +98,8 @@ export const GALLERY: GalleryPhoto[] = COLLECTIONS.flatMap((c) =>
       amharic: c.amharic,
       category: c.category,
       alt: p.alt,
+      title: p.title,
+      note: p.note,
       width: e.width,
       height: e.height,
       avif: srcSet(stem, e.widths, 'avif'),

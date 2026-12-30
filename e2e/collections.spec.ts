@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { collections } from '../src/content/collections';
+import { collections, materials } from '../src/content/collections';
+import { branches } from '../src/content/branches';
 import { copy } from '../src/content/copy';
 
 /**
@@ -67,8 +68,14 @@ test.describe('/collections', () => {
       await expect(ch.locator('.chapter__makes li')).toHaveCount(c.makes.length);
       await expect(ch.locator('.plate img')).toHaveCount(c.photos.length);
     }
-    // The index lists every chapter; every photo has alt text.
-    await expect(page.locator('.pieces-index a')).toHaveCount(ORDER.length);
+    // Every photo has its caption: the name and the line under it.
+    for (const c of collections) {
+      const captions = page.locator(`#room-${c.category} .plate__title`);
+      await expect(captions).toHaveText(c.photos.map((p) => p.title));
+    }
+    // The index lists every chapter with its cover; every photo has alt text.
+    await expect(page.locator('.cindex__list a')).toHaveCount(ORDER.length);
+    await expect(page.locator('.cindex__list img')).toHaveCount(ORDER.length);
     expect(await page.locator('main img:not([alt]), main img[alt=""]').count()).toBe(0);
     // Only the first photos load eagerly; the chapters wait for the reader.
     expect(await page.locator('.plate img[loading="lazy"]').count()).toBeGreaterThan(20);
@@ -132,6 +139,51 @@ test.describe('/collections', () => {
       copy.contact.askMessage.replace('{name}', name),
     );
     expect(problems).toEqual([]);
+  });
+
+  test('the landing sections: reel, spots, materials, ways to begin, showrooms', async ({
+    page,
+  }) => {
+    const problems = watchConsole(page);
+    await page.goto('/collections');
+    // The hero reel holds every collection's lead photo, one caption button each.
+    await expect(page.locator('.reel__slide')).toHaveCount(ORDER.length);
+    await expect(page.locator('.reel__dots button')).toHaveCount(ORDER.length);
+    await page.locator('.reel__dots button').nth(2).click();
+    await expect(page.locator('.reel__now')).toContainText(label('kitchens'));
+
+    // A spot opens a card about the piece under it; Escape closes it.
+    const spots = collections.flatMap((c) => c.photos.flatMap((p) => p.spots ?? []));
+    await expect(page.locator('.spot')).toHaveCount(spots.length);
+    const first = spots[0]!;
+    const dot = page.getByRole('button', {
+      name: copy.pieces.landing.spots.open.replace('{name}', first.title.toLowerCase()),
+    });
+    await dot.scrollIntoViewIfNeeded();
+    await dot.click();
+    const card = page.locator('.spot[data-open] .spot__card');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(first.note);
+    await page.keyboard.press('Escape');
+    await expect(card).toHaveCount(0);
+
+    await expect(page.locator('.material')).toHaveCount(materials.length);
+    await expect(page.locator('.showroom')).toHaveCount(branches.length);
+    // "Book a visit" opens the form on its visit tab.
+    await page.getByRole('link', { name: copy.contact.intents.visit }).first().click();
+    await expect(page).toHaveURL(/\?intent=visit#contact$/);
+    await expect(page.locator('input[name="intent"][value="visit"]')).toBeChecked();
+    expect(problems).toEqual([]);
+  });
+
+  test('the story leads to /collections from its opening, its rooms and its end', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('.story-opening__browse')).toHaveAttribute('href', '/collections');
+    await expect(page.locator('.room-panel__link--collection')).not.toHaveCount(0);
+    await expect(page.locator('.teaser__rail a')).toHaveCount(ORDER.length);
+    await expect(page.locator('.teaser__cta')).toHaveAttribute('href', '/collections');
   });
 
   test('the story header links to /collections', async ({ page }) => {
@@ -258,7 +310,14 @@ test.describe('/collections', () => {
         await settle(page);
         await shot(`room-${c}`);
       }
-      for (const part of ['pieces-closing', 'process-strip'] as const) {
+      for (const part of [
+        'materials',
+        'services',
+        'pieces-closing',
+        'process-strip',
+        'showrooms',
+        'pieces-footer',
+      ] as const) {
         await page.locator(`.${part}`).scrollIntoViewIfNeeded();
         await settle(page);
         await shot(part.replace('pieces-', '').replace('-strip', ''));

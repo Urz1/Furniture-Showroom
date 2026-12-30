@@ -5,23 +5,35 @@ import { Contact } from '@/ui/Contact';
 import { DemoLabel } from '@/ui/DemoLabel';
 import { Tibeb } from '@/ui/Tibeb';
 import { MaikaLogo } from '@/ui/MaikaLogo';
-import { PieceImage } from '@/ui/PieceImage';
+import { imageEntry, PieceImage } from '@/ui/PieceImage';
 import { Gallery } from '@/ui/pieces/Gallery';
+import {
+  CollectionIndex,
+  Facts,
+  Hero,
+  Marquee,
+  Materials,
+  Services,
+  Showrooms,
+  SiteFooter,
+  SiteHeader,
+} from '@/ui/pieces/Landing';
 import { RoomChips } from '@/ui/pieces/RoomChips';
 import { SaveButton } from '@/ui/pieces/SaveButton';
-import { SiteHeader } from '@/ui/pieces/SiteHeader';
+import { Spots, type PlateSpot } from '@/ui/pieces/Spots';
 import {
   askHref,
   CLOSING_IMAGE,
   COLLECTIONS,
   COLLECTIONS_HREF,
   GALLERY,
-  HERO_IMAGE,
   PROCESS_IMAGES,
   type CollectionView,
 } from '@/ui/pieces/data';
 import { stemOf } from '@/content/images';
+import type { CollectionPhoto } from '@/content/collections';
 import { slotSizes, type Slot } from '@/ui/pieces/layouts';
+import { coverPoint, parseAspect } from '@/ui/pieces/spots';
 
 /** Chapters drawn on charcoal instead of paper (a change of light mid-portfolio). */
 const DARK_CHAPTERS = new Set(['office']);
@@ -39,6 +51,19 @@ function slotStyle(s: Slot): CSSProperties {
     '--m-aspect': s.mAspect,
     '--align': s.end ? 'end' : 'start',
   } as CSSProperties;
+}
+
+/** A photo's spots placed in its slot's crop, on desktop and on phones. */
+function plateSpots(p: CollectionPhoto, slot: Slot): PlateSpot[] {
+  if (!p.spots) return [];
+  const e = imageEntry(p.src);
+  const photo = e.width / e.height;
+  return p.spots.map((s) => ({
+    title: s.title,
+    note: s.note,
+    desktop: coverPoint(s, photo, parseAspect(slot.aspect), p.focal),
+    phone: coverPoint(s, photo, parseAspect(slot.mAspect), p.focal),
+  }));
 }
 
 function Chapter({ c, index }: { c: CollectionView; index: number }) {
@@ -83,28 +108,43 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
         </div>
         {c.photos.map((p, k) => {
           const slot = c.layout.slots[k]!;
+          const spots = plateSpots(p, slot);
           return (
-            <figure key={p.src} className="plate" style={slotStyle(slot)}>
-              {/* Opens the photo viewer (src/ui/pieces/Gallery.tsx listens for data-open). */}
-              <button
-                type="button"
-                className="plate__open"
-                data-open={stemOf(p.src)}
-                aria-label={t.gallery.open.replace('{name}', p.alt)}
-              >
-                <PieceImage
-                  image={p}
-                  sizes={slotSizes(slot)}
-                  aspect="fill"
-                  priority={index === 0 && k === 0}
+            <figure
+              key={p.src}
+              className="plate"
+              style={slotStyle(slot)}
+              data-pair={slot.m === 1 || undefined}
+            >
+              <div className="plate__frame">
+                {/* Opens the photo viewer (src/ui/pieces/Gallery.tsx listens for data-open). */}
+                <button
+                  type="button"
+                  className="plate__open"
+                  data-open={stemOf(p.src)}
+                  aria-label={t.gallery.open.replace('{name}', p.alt)}
+                >
+                  <PieceImage
+                    image={p}
+                    sizes={slotSizes(slot)}
+                    aspect="fill"
+                    priority={index === 0 && k === 0}
+                  />
+                </button>
+                {spots.length > 0 && (
+                  <Spots spots={spots} askHref={askHref(c.category)} text={t.landing.spots} />
+                )}
+                <SaveButton
+                  id={stemOf(p.src)}
+                  name={p.alt}
+                  text={t.shortlist}
+                  className="plate__save"
                 />
-              </button>
-              <SaveButton
-                id={stemOf(p.src)}
-                name={p.alt}
-                text={t.shortlist}
-                className="plate__save"
-              />
+              </div>
+              <figcaption className="plate__caption">
+                <span className="plate__title">{p.title}</span>
+                <span className="plate__note">{p.note}</span>
+              </figcaption>
             </figure>
           );
         })}
@@ -114,71 +154,29 @@ function Chapter({ c, index }: { c: CollectionView; index: number }) {
 }
 
 /**
- * /collections: Maika's work as a portfolio that stands on its own. A split hero (the client's own
- * tagline), a statement and numbered index of the six collections, then one chapter per
- * collection: number, title, line, what Maika makes, an "Ask about" link to the form, and a
- * bespoke editorial grid of photos (src/ui/pieces/layouts.ts). Then a closing invitation, the
- * "How we make it" strip back to the story, the contact form and the footer.
+ * /collections: Maika's work as a landing page that stands on its own, shaped after the sites of
+ * the large furniture houses (a campaign hero, collections, materials, services, showrooms):
+ * the hero reel of the six collections under the client's own tagline, three facts and the
+ * drifting collection names, a visual index, then one chapter per collection (number, title,
+ * line, what Maika makes, "Ask about", and an editorial grid of captioned photos, the lead one
+ * with dots on its pieces). Then materials, services and the three ways to begin, a closing
+ * invitation, the story strip, the showrooms, the contact form and the footer.
  *
  * The photos are illustrative stock (src/content/collections.ts), never shown as a named Maika
- * piece; the page says so in the hero, the closing band and the footer. Server-rendered; the only
- * client code is the collection chips, the form, the save hearts and the photo viewer with
- * the shortlist tray (src/ui/pieces/Gallery.tsx).
+ * piece; the page says so in the hero, the closing band and the footer. Server-rendered; the
+ * client code is the hero reel, the spots, the chips, the form, the save hearts and the photo
+ * viewer with the shortlist tray (src/ui/pieces/Gallery.tsx).
  */
 export default function PiecesPage() {
   const t = copy.pieces;
   return (
     <>
-      <SiteHeader current="pieces" />
-      <main>
-        <section className="pieces-hero" aria-labelledby="pieces-title">
-          <div className="pieces-hero__text">
-            <p className="pieces-hero__eyebrow">{t.eyebrow}</p>
-            <h1 id="pieces-title" className="pieces-hero__line">
-              {t.heroLine}
-            </h1>
-            <p className="pieces-hero__sub">{t.heroSub}</p>
-            <a className="pieces-hero__cue" href="#collections">
-              {t.scrollCue}
-            </a>
-          </div>
-          <figure className="pieces-hero__photo">
-            <PieceImage
-              image={HERO_IMAGE}
-              sizes="(min-width: 900px) 50vw, 100vw"
-              aspect="fill"
-              priority
-            />
-            <figcaption className="pieces-hero__note">{t.illustrative}</figcaption>
-          </figure>
-        </section>
-
-        <Tibeb size="band" woven className="pieces-tibeb" />
-
-        <section id="collections" className="pieces-intro" aria-labelledby="index-title">
-          <p className="pieces-intro__statement">{t.intro}</p>
-          <div className="pieces-index">
-            <h2 id="index-title" className="pieces-index__label">
-              {t.indexLabel}
-            </h2>
-            <ol>
-              {COLLECTIONS.map((c) => (
-                <li key={c.id}>
-                  <a href={`#${c.id}`}>
-                    <span className="pieces-index__number">{c.number}</span>
-                    <span className="pieces-index__name">
-                      {c.label}{' '}
-                      <span className="pieces-index__am" lang="am">
-                        {c.amharic}
-                      </span>
-                    </span>
-                    <span className="pieces-index__line">{c.line}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+      <SiteHeader />
+      <main id="top">
+        <Hero />
+        <Facts />
+        <Marquee />
+        <CollectionIndex />
 
         {/* The chips stick only while the chapters are on screen (they live inside them). */}
         <div className="chapters">
@@ -192,6 +190,9 @@ export default function PiecesPage() {
             <Chapter key={c.id} c={c} index={i} />
           ))}
         </div>
+
+        <Materials />
+        <Services />
 
         <section className="pieces-closing" aria-labelledby="closing-title">
           <PieceImage
@@ -237,18 +238,13 @@ export default function PiecesPage() {
           </Link>
         </section>
 
+        <Showrooms />
         <Contact askable />
       </main>
       <Suspense>
         <Gallery photos={GALLERY} text={t} baseHref={COLLECTIONS_HREF} />
       </Suspense>
-      <footer className="pieces-footer">
-        <MaikaLogo variant="mono" className="pieces-footer__logo" />
-        <div className="pieces-footer__notes">
-          <p>{t.illustrative}</p>
-          <p>{copy.amharic.pattern}</p>
-        </div>
-      </footer>
+      <SiteFooter />
       <DemoLabel />
     </>
   );

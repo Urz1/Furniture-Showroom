@@ -17,6 +17,8 @@ export const brand: Brand = brandSchema.parse({
   // to be checked against Maika's own logo file when it arrives.
   logo: '[[FILL: Maika logo file]]',
   tagline: 'Designed for comfort, built for life.',
+  // "since 1987" on the showroom sign (frames 22, 48).
+  founded: 1987,
   voice:
     'Warm, assured and plain: style, quality and comfort for everyday life, in the words of their own flyer.',
   // The map is Addis Ababa; the flyer only shows Ethiopia (+251) and an Amharic showroom name.

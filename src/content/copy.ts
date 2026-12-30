@@ -15,7 +15,11 @@ export const copy: Copy = copySchema.parse({
   skipStory: 'Skip the story',
   progressLabel: 'Story chapters',
   // The opening hint at the very top of the story (copy for Maika to approve).
-  opening: { hint: 'Scroll to walk in', hintTouch: 'Swipe up to walk in' },
+  opening: {
+    hint: 'Scroll to walk in',
+    hintTouch: 'Swipe up to walk in',
+    browse: 'Or browse the collections',
+  },
   sound: { label: 'Sound', on: 'on', off: 'off' },
   storyLines: [
     { beat: 'forestIntro', text: 'Every table we make begins here, before morning.' },
@@ -42,6 +46,14 @@ export const copy: Copy = copySchema.parse({
     visit: 'Visit the showroom',
     themes: { dining: 'Dining room', living: 'Living room', bedroom: 'Bedroom', office: 'Study' },
     count: 'Room {n} of {total}',
+    collection: 'See this collection',
+  },
+  // The band after the story (copy for Maika to approve).
+  teaser: {
+    eyebrow: 'Collections',
+    heading: 'Now see the pieces, room by room.',
+    text: 'Sofas, dining, kitchens, offices, wardrobes and the details, in six collections.',
+    cta: 'Explore the collections',
   },
   inspect: {
     pieces: 'Pieces in this room',
@@ -163,6 +175,84 @@ export const copy: Copy = copySchema.parse({
       counter: '{n} of {total}',
       ask: 'Ask about this',
       hint: 'Swipe for more',
+    },
+    // The landing sections (copy for Maika to approve). Facts only from brand.ts and branches.ts.
+    landing: {
+      nav: {
+        collections: 'Collections',
+        materials: 'Materials',
+        services: 'How we work',
+        showrooms: 'Showrooms',
+        contact: 'Contact',
+        menu: 'Menu',
+      },
+      heroCta: 'Explore the collections',
+      heroVisit: 'Book a showroom visit',
+      reelLabel: 'The collections in pictures',
+      facts: {
+        label: 'Maika in numbers',
+        since: 'Since',
+        sinceText: 'Furniture & interior design',
+        years: '{n} years',
+        yearsText: 'of furniture and interiors',
+        collections: '{n} collections',
+        collectionsText: 'From one armchair to a whole office',
+        showrooms: '{n} showrooms',
+        showroomsText: 'To sit in, touch and try',
+      },
+      spots: {
+        label: 'Pieces in this photo',
+        open: 'About the {name}',
+        ask: 'Ask about this',
+        close: 'Close',
+      },
+      materials: {
+        eyebrow: 'Materials',
+        heading: 'What it is made of.',
+        text: 'The woods, stones, fabrics and metals you will find across the collections.',
+      },
+      services: {
+        eyebrow: 'Furniture & interior design',
+        heading: 'From one chair to a whole office.',
+        items: [
+          {
+            title: 'Furniture',
+            text: 'Sofas, armchairs, dining and the details, for every room of the house.',
+            link: 'See the living room',
+          },
+          {
+            title: 'Made to the room',
+            text: 'Kitchens and wardrobes built to the room, every drawer in its place.',
+            link: 'See the kitchens',
+          },
+          {
+            title: 'Fit-outs',
+            text: 'Offices fitted out from the floor to the ceiling: desks, cabinetry, ceilings.',
+            link: 'See the offices',
+          },
+        ],
+      },
+      start: {
+        heading: 'Three ways to begin',
+        texts: {
+          ask: 'Write to us about a piece, a fabric or a size.',
+          visit: 'Choose a day and come and sit in the pieces.',
+          project: 'Tell us about the room: a kitchen, a wardrobe or an office.',
+        },
+      },
+      showrooms: {
+        eyebrow: 'Showrooms',
+        heading: 'Visit a showroom.',
+        text: 'The photos set the mood. The real pieces are on the showroom floor.',
+        directions: 'Get directions',
+        visit: 'Book a visit',
+      },
+      footer: {
+        explore: 'Explore',
+        visit: 'Visit',
+        story: 'Follow one piece from tree to table',
+        top: 'Back to top',
+      },
     },
     shortlist: {
       save: 'Save',

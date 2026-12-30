@@ -30,6 +30,8 @@ export const brandSchema = z.object({
    *  src/ui/MaikaLogo.tsx stands in. */
   logo: fillable(z.string().startsWith('/')),
   tagline: z.string().min(1),
+  /** The year the house was founded, where the client shows it (optional). */
+  founded: z.number().int().min(1800).max(2100).optional(),
   /** One line describing how the brand speaks; guides all copy. */
   voice: z.string().min(1),
   city: z.object({
@@ -179,7 +181,12 @@ export const copySchema = z.object({
   skipStory: z.string().min(1),
   progressLabel: z.string().min(1),
   /** How to begin, under the Amharic welcome at the top of the story (src/ui/StoryOpening.tsx). */
-  opening: z.object({ hint: z.string().min(1), hintTouch: z.string().min(1) }),
+  opening: z.object({
+    hint: z.string().min(1),
+    hintTouch: z.string().min(1),
+    /** The second way in, under the hint: straight to /collections. */
+    browse: z.string().min(1),
+  }),
   /** Sound toggle: button label and its two states. */
   sound: z.object({ label: z.string().min(1), on: z.string().min(1), off: z.string().min(1) }),
   storyLines: z.array(storyLineSchema).min(1),
@@ -193,6 +200,15 @@ export const copySchema = z.object({
     themes: z.record(roomThemeSchema, z.string().min(1)),
     /** "Room 2 of 4": {n} and {total} are filled in. */
     count: z.string().min(1),
+    /** Each room panel's link to the matching collection on /collections. */
+    collection: z.string().min(1),
+  }),
+  /** The band after the story that opens the collections (src/ui/CollectionsTeaser.tsx). */
+  teaser: z.object({
+    eyebrow: z.string().min(1),
+    heading: z.string().min(1),
+    text: z.string().min(1),
+    cta: z.string().min(1),
   }),
   /** Inspect mode: the piece buttons in each room panel and the inspect card. {name} and
    *  {branch} are filled in. */
@@ -335,6 +351,80 @@ export const copySchema = z.object({
       counter: z.string().min(1),
       ask: z.string().min(1),
       hint: z.string().min(1),
+    }),
+    /** The landing sections around the chapters: menu, hero reel, facts, spots on the lead
+     *  photos, materials, services, the ways to begin, showrooms and the footer. {n} and {name}
+     *  are filled in. */
+    landing: z.object({
+      nav: z.object({
+        collections: z.string().min(1),
+        materials: z.string().min(1),
+        services: z.string().min(1),
+        showrooms: z.string().min(1),
+        contact: z.string().min(1),
+        menu: z.string().min(1),
+      }),
+      heroCta: z.string().min(1),
+      heroVisit: z.string().min(1),
+      /** Accessible name of the hero's turning photos. */
+      reelLabel: z.string().min(1),
+      facts: z.object({
+        label: z.string().min(1),
+        since: z.string().min(1),
+        sinceText: z.string().min(1),
+        years: z.string().min(1),
+        yearsText: z.string().min(1),
+        collections: z.string().min(1),
+        collectionsText: z.string().min(1),
+        showrooms: z.string().min(1),
+        showroomsText: z.string().min(1),
+      }),
+      spots: z.object({
+        label: z.string().min(1),
+        open: z.string().min(1),
+        ask: z.string().min(1),
+        close: z.string().min(1),
+      }),
+      materials: z.object({
+        eyebrow: z.string().min(1),
+        heading: z.string().min(1),
+        text: z.string().min(1),
+      }),
+      services: z.object({
+        eyebrow: z.string().min(1),
+        heading: z.string().min(1),
+        items: z
+          .array(
+            z.object({
+              title: z.string().min(1),
+              text: z.string().min(1),
+              link: z.string().min(1),
+            }),
+          )
+          .length(3),
+      }),
+      /** The three ways to begin, one per tab of the contact form (ask, visit, project). */
+      start: z.object({
+        heading: z.string().min(1),
+        texts: z.object({
+          ask: z.string().min(1),
+          visit: z.string().min(1),
+          project: z.string().min(1),
+        }),
+      }),
+      showrooms: z.object({
+        eyebrow: z.string().min(1),
+        heading: z.string().min(1),
+        text: z.string().min(1),
+        directions: z.string().min(1),
+        visit: z.string().min(1),
+      }),
+      footer: z.object({
+        explore: z.string().min(1),
+        visit: z.string().min(1),
+        story: z.string().min(1),
+        top: z.string().min(1),
+      }),
     }),
     /** The shortlist: saving photos, the tray, sending it and sharing it. */
     shortlist: z.object({

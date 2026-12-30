@@ -250,6 +250,10 @@ export function Gallery({
                 <span aria-hidden="true">→</span>
               </button>
             </div>
+            <p className="viewer__caption">
+              <span className="viewer__title">{photo.title}</span>
+              <span className="viewer__note">{photo.note}</span>
+            </p>
             <div className="viewer__actions">
               <SaveButton
                 id={photo.id}
