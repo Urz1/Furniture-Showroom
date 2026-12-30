@@ -109,13 +109,11 @@ Fixed:
     an emulated Pixel 7: LCP at 280 ms.
   - Touch screens pass a gentler gate (STREAMING.settleTouch: 12 frames under 1/20 s, at most
     3.5 s), and the canvas fades in over the same picture.
-- **The length.** The story is 1400vh on touch screens (SCROLL_LENGTH_VH_TOUCH), against 2400vh
-  on desktop. A 350 px swipe now moves 3.1 % of the story (1.8 % before), about 30 slow swipes
-  end to end, fewer with real flicks. Progress drives every timing, so nothing else changed.
-- **Continue.** On touch screens a "Continue · ይቀጥሉ" pill at the end of the progress line
-  glides to the next beat (CONTINUE in timeline.ts, plus the four room stops). Measured: 14 taps
-  from the forest to the closing line, each landing on its beat. A finger during a glide wins
-  at once.
+- **The length.** The story was 1400vh on touch screens (SCROLL_LENGTH_VH_TOUCH; 2000vh since
+  pass 4), against 2400vh on desktop. A 350 px swipe moved 3.1 % of the story (1.8 % before),
+  about 30 slow swipes end to end, fewer with real flicks. Progress drives every timing, so nothing else changed.
+- **Continue.** On touch screens a "Continue · ይቀጥሉ" pill glided to the next beat. Removed in
+  pass 4: it read as the story jumping.
 - **The stutter.** detect-gpu rates a strong phone GPU "high", next to laptops. On a phone that
   means shadows, depth of field, light shafts and 2x pixels on a hot, throttling chip. Phones now
   get "medium" at most (MOBILE_MAX_TIER). Adaptive resolution still steps down from there.
@@ -129,3 +127,62 @@ Sources:
 - [Lenis README: syncTouch and touch options](https://github.com/darkroomengineering/lenis/blob/main/README.md)
 - [Lenis smooth scroll with GSAP ScrollTrigger in Next.js](https://www.madeforaward.com/blog/lenis-smooth-scroll-gsap-scrolltrigger-nextjs)
 - [Three.js scroll animation with GSAP ScrollTrigger](https://www.akshaypachouri.com/blog/threejs-scroll-animations-gsap/)
+
+## Phone pass 4 (2026-12-30): measured on a real phone
+
+The complaint after pass 3: the scroll still did not follow the finger, it stuck, scenes
+sometimes vanished, and the shorter story plus Continue made scenes jump past.
+
+The phone: Samsung Galaxy A17 (Mali-G68, Chrome 158), driven over USB (adb + Chrome DevTools
+Protocol). Real thumb swipes (`adb shell input swipe`), a frame log, long tasks, a CPU profile and
+a WebGL call log at once. What it showed:
+
+- The phone has no `KHR_parallel_shader_compile`, so every shader first drawn mid-story froze
+  the page until it linked: 0.2-0.9 s waits at the workshop entry, the exploded table and the
+  showroom. The warm-up was meant to prevent that, but any change in any world (a showroom
+  piece loading during the workshop) restarted it for every world, so on the phone its renders
+  never ran.
+- Every room light made and threw away its own PMREMGenerator, so its shaders compiled again on
+  each arrival (0.2-0.6 s).
+- Writing one frame into an element clip's texture array, while the last frame drew from it,
+  stalled for 0.1-1 s: the driver copies the whole array first.
+- At rest in the workshop the phone ran at 5-8 fps. Hiding the wood alone gave 90; turning off
+  its clearcoat alone gave 30.
+
+Fixed:
+
+- **Warm-up per world.** Only the world that changed is warmed again. A scan every 30 frames
+  catches meshes, materials, textures bound late and lights switched on, in a world or outside
+  every root. The warm-up render no longer waits for an empty upload queue for ever
+  (STREAMING.warmRenderMaxWaitSeconds).
+- **PMREM** generators are kept, one per size, and their shaders built behind the poster
+  (src/three/pmrem.ts).
+- **The composite** hand-over shader starts compiling when the renderer mounts.
+- **Element clips** upload once, after the last frame decodes, a few layers per frame through
+  the upload queue (STREAMING.arrayStepBytes). Nothing samples a clip before that.
+- **The wood on touch screens** has no clearcoat (WOOD_TOUCH). The oiled look comes from the base
+  layer. The workshop at rest went from 5-8 fps to 22-30.
+- **Scanned pieces** use their 1024 px set on touch screens.
+- **Natural scrolling.** Continue is gone. The story is 2000vh on touch screens: a natural swipe
+  moves it 0.04, steady from the first swipe to the last (measured), so a fling never skips a
+  beat. The camera's damping is 0.55x on touch, so it follows the thumb instead of trailing it.
+- **A lost WebGL context** (the phone reclaiming GPU memory) brings the poster back and builds a
+  fresh canvas after 1 s (CONTEXT_LOSS). Before, the canvas stayed blank: "the scene
+  disappeared".
+
+Measured over the whole story (24 swipes), before and after:
+
+|                              | before            | after             |
+| ---------------------------- | ----------------- | ----------------- |
+| frames over 100 ms           | 61                | 37                |
+| frames over 250 ms           | 20                | 6                 |
+| p99 frame                    | 356 ms            | 111 ms            |
+| worst frame                  | 834 ms            | 567 ms            |
+| shader link waits over 40 ms | 26, 2.5 s total   | 2-4, under 0.3 s  |
+| story moved per swipe        | 0.058 (17 swipes) | 0.040 (24 swipes) |
+
+First paint stays at 0.3-0.4 s (the poster). The live canvas takes over at about 5 s.
+
+Still open: the workshop holds 22-30 fps on this phone, not a steady 30+. The next lever is the
+workshop's three shadow-casting lights on touch screens (shadows off gave another 1.5x in the
+same test).
