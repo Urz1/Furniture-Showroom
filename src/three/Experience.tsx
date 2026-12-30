@@ -11,7 +11,7 @@ import { SceneSwitch } from '@/story/SceneSwitch';
 import { CAMERA_KEYFRAMES } from '@/story/timeline';
 import { Atmosphere } from './Atmosphere';
 import { StoryRenderer } from './post/StoryRenderer';
-import { CANVAS_CONFIG, DEBUG_QUERY_PARAM } from './config';
+import { CANVAS_CONFIG, CONTEXT_LOSS, DEBUG_QUERY_PARAM } from './config';
 import { SettleGate } from './loaders/SettleGate';
 import { AdaptiveResolution } from './quality/AdaptiveResolution';
 import { detectTier, detectTierSync } from './quality/detectTier';
@@ -28,6 +28,9 @@ export default function Experience() {
   const tier = useAppStore((s) => s.tier);
   const setTier = useAppStore((s) => s.setTier);
   const setCanvasReady = useAppStore((s) => s.setCanvasReady);
+  const setSceneSettled = useAppStore((s) => s.setSceneSettled);
+  // Bumped after a lost context: a new key builds a fresh canvas and renderer.
+  const [generation, setGeneration] = useState(0);
   const freeCamera = useAppStore((s) => s.freeCamera);
   const shown = useAppStore((s) => s.canvasReady && s.storyReady && s.sceneSettled);
   const [debug] = useState(() =>
@@ -57,6 +60,7 @@ export default function Experience() {
   return (
     <>
       <Canvas
+        key={generation}
         className="scene-canvas"
         data-shown={shown}
         dpr={settings.dpr}
@@ -69,6 +73,24 @@ export default function Experience() {
           // Checking shader logs blocks until each program links (a stall on every first use);
           // keep it for development only.
           gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
+          const canvas = gl.domElement;
+          let timer = 0;
+          const remount = () => {
+            window.clearTimeout(timer);
+            canvas.removeEventListener('webglcontextrestored', remount);
+            setGeneration((g) => g + 1);
+          };
+          canvas.addEventListener(
+            'webglcontextlost',
+            () => {
+              // The poster covers the blank canvas until the new one has settled.
+              setCanvasReady(false);
+              setSceneSettled(false);
+              canvas.addEventListener('webglcontextrestored', remount);
+              timer = window.setTimeout(remount, CONTEXT_LOSS.remountSeconds * 1000);
+            },
+            { once: true },
+          );
           setCanvasReady(true);
         }}
       >
