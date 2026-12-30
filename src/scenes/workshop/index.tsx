@@ -5,7 +5,8 @@ import { grainDriverActive, writeGrainSlice } from '@/scenes/grain/GrainDriver';
 import { useAppStore } from '@/store/useAppStore';
 import { GRAIN_SURFACE } from '@/story/timeline';
 import { WorldRoot } from '@/three/post/WorldRoot';
-import { TIER_SETTINGS, type Tier } from '@/three/quality/tiers';
+import { isTouchScreen } from '@/three/quality/touch';
+import { TIER_SETTINGS, TOUCH_SETTINGS, type Tier } from '@/three/quality/tiers';
 import { Bench } from './Bench';
 import { Clamps } from './Clamps';
 import { Diagram } from './Diagram';
@@ -40,7 +41,9 @@ function HeroGrain() {
 export default function WorkshopScene() {
   const tier = useAppStore((s) => s.tier);
   const t = WORKSHOP_TIERS[tier];
-  const shadows = TIER_SETTINGS[tier].shadows && t.shadows;
+  // Touch screens draw the workshop without live shadows (TOUCH_SETTINGS).
+  const shadows =
+    TIER_SETTINGS[tier].shadows && t.shadows && (TOUCH_SETTINGS.workshopShadows || !isTouchScreen());
   return (
     <>
       {/* The hero table: drawn with the workshop and, after the table hand-over, the showroom. */}

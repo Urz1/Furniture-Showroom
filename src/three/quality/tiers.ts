@@ -76,3 +76,12 @@ export const TIER_SETTINGS: Record<Tier, TierSettings> = {
 
 /** Tier used before detection finishes: conservative so the first frame is never slow. */
 export const DEFAULT_TIER: Tier = 'medium';
+
+/**
+ * What touch screens leave out on top of their tier. The workshop's three shadow-casting lights
+ * held a mid-range phone at 22-30 fps at rest; without their shadows it ran about 1.5x faster
+ * (measured on a Mali-G68, phone pass 4). The soft contact shadows (WorkshopSet) stay.
+ */
+export const TOUCH_SETTINGS = {
+  workshopShadows: false,
+} as const;
