@@ -11,6 +11,8 @@ export interface GalleryPhoto {
   /** Element id of its collection's chapter ("room-living") and the collection's name. */
   chapter: string;
   collection: string;
+  /** The collection's Amharic name (shown beside it in the viewer, lang="am"). */
+  amharic: string;
   /** The collection's category, for "Ask about this" (?ask=<category>). */
   category: string;
   alt: string;

@@ -845,6 +845,10 @@ html.gallery-open {
   margin: 0;
   font: 400 1.05rem var(--font-serif);
 }
+.viewer__am {
+  font-size: 0.9rem;
+  color: var(--brand-gold);
+}
 .viewer__count {
   font: 0.75rem var(--font-sans);
   letter-spacing: 0.08em;
@@ -1031,6 +1035,10 @@ html.gallery-open {
   display: grid;
   gap: 1.25rem;
   padding: 1.5rem var(--ui-gap) max(1.5rem, env(safe-area-inset-bottom));
+}
+.tray__tibeb {
+  width: 7rem;
+  margin-bottom: -0.5rem;
 }
 .tray__head {
   display: flex;

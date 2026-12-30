@@ -84,6 +84,7 @@ export const GALLERY: GalleryPhoto[] = COLLECTIONS.flatMap((c) =>
       id: stem,
       chapter: c.id,
       collection: c.label,
+      amharic: c.amharic,
       category: c.category,
       alt: p.alt,
       width: e.width,

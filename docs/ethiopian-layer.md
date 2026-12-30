@@ -29,6 +29,11 @@ patterns and dates only.
 | Pieces                     | A woven tibeb band between the hero and the collections; tibeb threads edge the collection bar and the closing card                                                |
 | Contact (story and pieces) | A tibeb thread, "እንኳን ደህና መጡ" (welcome) over the heading, and a closing line: Maika Furniture · አዲስ አበባ · the year in the Ethiopian calendar, in Ethiopic numerals |
 | Pieces footer              | A one-line credit for the pattern: drawn after ጥበብ, the woven edge of Ethiopian cloth                                                                              |
+| Story opening              | "እንኳን ደህና መጡ" (welcome) on a tibeb thread over the first frame, before the walk begins                                                                             |
+| Continue button (phones)   | "Continue · ይቀጥሉ" (polite form)                                                                                                                                    |
+| Inspect card               | A tibeb thread along its top edge                                                                                                                                  |
+| Collections viewer         | Each collection's Amharic name beside the English one                                                                                                              |
+| Shortlist tray             | A tibeb thread over the title                                                                                                                                      |
 | Map                        | Already bilingual: neighbourhood names in English and Amharic, from OpenStreetMap                                                                                  |
 
 ## How it is built
@@ -36,7 +41,7 @@ patterns and dates only.
 - **Copy.** It all lives in `src/content/copy.ts` (`amharic`). The schema checks that every entry
   holds Ethiopic script, and every element showing it carries `lang="am"`.
   **For Maika to check before sign-off:** the Amharic words, especially ዎርክሾፕ (workshop, a
-  loanword) and ማስጌጫ (details and accessories).
+  loanword), ማስጌጫ (details and accessories) and ይቀጥሉ (continue).
 - **Fonts.** Noto Serif Ethiopic and Noto Sans Ethiopic (OFL), subset to the 78 characters the
   site uses by `npm run fonts:ethiopic`.
   - Size: 32 KB and 25 KB, against about 180 KB each for the full Ethiopic sets.

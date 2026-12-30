@@ -82,3 +82,50 @@ progress and the inspect state logged after each.
 
 Not measurable here: frame rate. Read fps at `/?debug` on a real phone; if it holds under 30,
 the quality tier is the next lever.
+
+## Phone pass 3 (2026-12-30): too many swipes, a slow start, stutter
+
+Three complaints from a phone: a single scene needed a lot of swiping (finger fatigue), the
+forest took about five seconds to appear, and the scene stuck while scrolling.
+
+What the research says (sources below), and what the site already did:
+
+- Keep touch scrolling native. Lenis's `syncTouch` and ScrollTrigger's `normalizeScroll` both
+  take over the finger and cost momentum. Already so: Lenis smooths the wheel only.
+- Don't let the address bar resize the scroll. Already so: `ignoreMobileResize`, and the
+  spacer is in `vh` (the large viewport on phones, steady while the bar moves), never `dvh`.
+- Render less on phones: cap the pixel ratio and the effects. This was the gap: see the tier
+  cap below.
+- Show something real at once, and let the 3D arrive behind it.
+
+Fixed:
+
+- **The start.** The poster was a plain gradient. The canvas waited behind it for 20 frames in
+  a row under 1/30 s, which a 30 fps phone almost never passes, so it ran out the full 6 s
+  timeout. Now:
+  - The poster is a still of the real first frame, landscape and portrait (26-60 KB AVIF,
+    `npm run posters:forest`).
+  - The opening ("እንኳን ደህና መጡ" and how to begin) is server-rendered over it. Measured on
+    an emulated Pixel 7: LCP at 280 ms.
+  - Touch screens pass a gentler gate (STREAMING.settleTouch: 12 frames under 1/20 s, at most
+    3.5 s), and the canvas fades in over the same picture.
+- **The length.** The story is 1400vh on touch screens (SCROLL_LENGTH_VH_TOUCH), against 2400vh
+  on desktop. A 350 px swipe now moves 3.1 % of the story (1.8 % before), about 30 slow swipes
+  end to end, fewer with real flicks. Progress drives every timing, so nothing else changed.
+- **Continue.** On touch screens a "Continue · ይቀጥሉ" pill at the end of the progress line
+  glides to the next beat (CONTINUE in timeline.ts, plus the four room stops). Measured: 14 taps
+  from the forest to the closing line, each landing on its beat. A finger during a glide wins
+  at once.
+- **The stutter.** detect-gpu rates a strong phone GPU "high", next to laptops. On a phone that
+  means shadows, depth of field, light shafts and 2x pixels on a hot, throttling chip. Phones now
+  get "medium" at most (MOBILE_MAX_TIER). Adaptive resolution still steps down from there.
+
+Not measurable here (software GL): real phone frame rates. Check `/?debug` on a phone.
+
+Sources:
+
+- [GSAP 3.10: ignoreMobileResize and normalizeScroll](https://gsap.com/blog/3-10/)
+- [ScrollTrigger ignoreMobileResize and mobile jank, explained](https://yasirafridi.dev/blog/scrolltrigger-mobile-ignoremobileresize)
+- [Lenis README: syncTouch and touch options](https://github.com/darkroomengineering/lenis/blob/main/README.md)
+- [Lenis smooth scroll with GSAP ScrollTrigger in Next.js](https://www.madeforaward.com/blog/lenis-smooth-scroll-gsap-scrolltrigger-nextjs)
+- [Three.js scroll animation with GSAP ScrollTrigger](https://www.akshaypachouri.com/blog/threejs-scroll-animations-gsap/)

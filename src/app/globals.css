@@ -904,6 +904,13 @@ html[data-inspecting] .story-lines {
   box-shadow: 0 1.5rem 3rem -1.5rem rgba(28, 26, 23, 0.35);
   animation: inspect-card-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+.inspect-card__tibeb {
+  position: absolute;
+  top: 0.55rem;
+  left: 1.6rem;
+  width: 6rem;
+  opacity: 0.8;
+}
 @keyframes inspect-card-in {
   from {
     opacity: 0;
@@ -1026,6 +1033,10 @@ html[data-inspecting] .story-lines {
     padding: 1.1rem 1.25rem 1.25rem;
     border-width: 1px 0 0;
     animation-name: inspect-sheet-in;
+  }
+  .inspect-card__tibeb {
+    top: 0.3rem;
+    left: 1.25rem;
   }
   @keyframes inspect-sheet-in {
     from {

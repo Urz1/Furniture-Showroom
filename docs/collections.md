@@ -23,6 +23,12 @@ photo turns through the collection covers (`src/ui/CollectionsLink.tsx`), so the
   timing). Only a question needs a message. The server checks every field
   (`src/app/contactSchema.ts`) and, while the endpoint is a stub, sends nothing.
 
+## Photos
+
+The photos are illustrative stock, and the page says so in the hero, the closing band and the
+footer. The footer names no photographers, because Maika's own photos will replace them. Each
+photo's source and licence stay recorded in the image manifest.
+
 ## For Maika to approve
 
 All new wording is in `src/content/copy.ts` (`pieces.gallery`, `pieces.shortlist`,

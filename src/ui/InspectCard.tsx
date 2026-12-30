@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Copy } from '@/content/schemas';
 import { inspectControls, inspectLayout } from '@/store/inspect';
+import { Tibeb } from './Tibeb';
 import { useAppStore } from '@/store/useAppStore';
 
 /** Swipe distance (px) on the bottom sheet that closes it (matches INSPECT.sheetCloseSwipe,
@@ -134,6 +135,8 @@ export function InspectCard({
         }
       }}
     >
+      {/* A tibeb thread along the top edge (decoration; it takes no space). */}
+      <Tibeb className="inspect-card__tibeb" />
       <div className="inspect-card__head">
         <p className="inspect-card__category">{product.category}</p>
         <button

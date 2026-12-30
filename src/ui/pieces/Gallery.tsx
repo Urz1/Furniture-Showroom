@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
 import { SHORTLIST_UI, VIEWER } from './config';
 import { parseShared, SEND_PARAM, SHARE_PARAM, type GalleryPhoto } from './gallery';
 import { Heart } from './Heart';
+import { Tibeb } from '../Tibeb';
 import { SaveButton } from './SaveButton';
 import { shortlist, useShortlist } from './shortlist';
 
@@ -197,6 +198,9 @@ export function Gallery({
             <div className="viewer__bar">
               <p className="viewer__where">
                 <span>{photo.collection}</span>
+                <span className="viewer__am" lang="am">
+                  {photo.amharic}
+                </span>
                 <span className="viewer__count">
                   {g.counter
                     .replace('{n}', String(index! + 1))
@@ -294,6 +298,7 @@ export function Gallery({
       >
         {tray && (
           <div className="tray__inner">
+            <Tibeb className="tray__tibeb" />
             <header className="tray__head">
               <h2 id="tray-title">{tray === 'shared' ? s.shared : s.title}</h2>
               <button type="button" className="tray__close" onClick={() => setTray(null)}>
