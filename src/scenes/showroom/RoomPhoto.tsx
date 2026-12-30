@@ -15,7 +15,6 @@ import {
   EquirectangularReflectionMapping,
   LinearFilter,
   Object3D,
-  PMREMGenerator,
   SRGBColorSpace,
   ShadowMaterial,
   Vector3,
@@ -30,6 +29,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { SHOWROOM } from './config';
 import { FLOOR_Y, type RoomPlan } from './layout';
 import manifest from './rooms-manifest.json';
+import { equirectPmremSize, pmremFor } from '@/three/pmrem';
 
 const ph = SHOWROOM.photo;
 const sun = SHOWROOM.light.sun;
@@ -71,11 +71,9 @@ export function useRoomPhoto(room: RoomPlan): { map: Texture; env: Texture } | n
         // The room light (PMREM) is GPU work: one room per frame, never all four in one frame.
         cancelJob = queueGpuWork(() => {
           cancelJob = null;
-          const pmrem = new PMREMGenerator(gl);
           // Keep the render target: its texture's own dispose() frees nothing (three only frees
           // render-target textures through the target), so a remount leaked a light map each time.
-          env = pmrem.fromEquirectangular(hdr);
-          pmrem.dispose();
+          env = pmremFor(gl, equirectPmremSize(hdr.image.width)).fromEquirectangular(hdr);
           hdr.dispose();
           map = m;
           const light = env.texture;

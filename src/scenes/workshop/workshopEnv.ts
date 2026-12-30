@@ -9,12 +9,13 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-  PMREMGenerator,
+  type PMREMGenerator,
   Scene,
   type Texture,
   type WebGLRenderTarget,
 } from 'three';
 import { WORKSHOP } from './config';
+import { pmremFor } from '@/three/pmrem';
 
 const e = WORKSHOP.env;
 /** Environment room size (m) and where its bright panels sit (left window, lamp overhead). */
@@ -58,10 +59,7 @@ function buildEnv(pmrem: PMREMGenerator): WebGLRenderTarget {
 export function useWorkshopEnv(): Texture {
   const gl = useThree((s) => s.gl);
   const target = useMemo(() => {
-    const pmrem = new PMREMGenerator(gl);
-    const built = buildEnv(pmrem);
-    pmrem.dispose();
-    return built;
+    return buildEnv(pmremFor(gl));
   }, [gl]);
   // Dispose the target, not its texture: a render target's texture frees nothing on its own.
   useEffect(() => () => target.dispose(), [target]);

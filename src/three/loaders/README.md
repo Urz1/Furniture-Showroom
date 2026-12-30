@@ -33,7 +33,7 @@ Everything here keeps loading work off the frames the visitor sees. All values a
 2. **The shader warm-up** (`warmUp`).
    - Each world compiles on a frame of its own, then renders once into a 1×1 target, which also
      compiles the shadow programs. The render waits until uploads are idle and
-     `warmRenderDelayFrames` have passed.
+     `warmRenderDelaySeconds` have passed.
    - On multi-pass frames without `KHR_parallel_shader_compile`, only worlds being drawn are
      warmed. A world mounted ahead waits for a calm frame.
 

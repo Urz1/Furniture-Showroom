@@ -9,11 +9,12 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
-  PMREMGenerator,
+  type PMREMGenerator,
   Scene,
   type Texture,
 } from 'three';
 import { SHOWROOM } from './config';
+import { pmremFor } from '@/three/pmrem';
 
 const e = SHOWROOM.light.env;
 const w = SHOWROOM.windows;
@@ -56,10 +57,7 @@ function buildEnv(pmrem: PMREMGenerator): Texture {
 export function useShowroomEnv(): Texture {
   const gl = useThree((s) => s.gl);
   const env = useMemo(() => {
-    const pmrem = new PMREMGenerator(gl);
-    const texture = buildEnv(pmrem);
-    pmrem.dispose();
-    return texture;
+    return buildEnv(pmremFor(gl));
   }, [gl]);
   useEffect(() => () => env.dispose(), [env]);
   return env;

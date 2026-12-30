@@ -134,6 +134,12 @@ export const renderStats = {
   /** Shader warm-ups started (compile) and warm-up renders done since load. */
   warmups: 0,
   warmRenders: 0,
+  /** Worlds queued again by the change scan (StoryRenderer scanWorlds), and the last one. */
+  warmRescans: 0,
+  lastRescan: '' as WorldId | 'loose' | '',
+  /** Warm-up tasks waiting: compiles and renders. */
+  warmCompiles: 0,
+  warmRendersQueued: 0,
   /** A warm-up is under way (adaptive resolution ignores those frames). */
   warming: false,
   /** Upload steps and GPU jobs still queued (uploadQueue), for the debug panel and tests. */

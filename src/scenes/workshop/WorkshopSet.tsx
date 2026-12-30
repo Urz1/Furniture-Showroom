@@ -14,7 +14,6 @@ import {
   LinearFilter,
   Mesh,
   PlaneGeometry,
-  PMREMGenerator,
   SRGBColorSpace,
   ShaderMaterial,
   ShadowMaterial,
@@ -34,6 +33,7 @@ import { BENCH_LEGS, BENCH_TOP_Y, CUT_Z, FLOOR_Y, PLANK_Z0, PLANK_Z1 } from './l
 import { plankDropOffset } from './motion';
 import { TABLE_PARTS } from './table';
 import { benchDim } from './WorkshopLight';
+import { equirectPmremSize, pmremFor } from '@/three/pmrem';
 
 const s = WORKSHOP.set;
 const c = WORKSHOP.contacts;
@@ -150,11 +150,9 @@ function useSetTextures(): { map: Texture; floor: Texture } | null {
       // The room light (PMREM) is GPU work: queued, so it never lands on a busy frame.
       cancelJob = queueGpuWork(() => {
         cancelJob = null;
-        const pmrem = new PMREMGenerator(gl);
         // Keep the render target: its texture's own dispose() frees nothing (three only frees
         // render-target textures through the target), so a remount leaked a light map each time.
-        env = pmrem.fromEquirectangular(hdr);
-        pmrem.dispose();
+        env = pmremFor(gl, equirectPmremSize(hdr.image.width)).fromEquirectangular(hdr);
         hdr.dispose();
         unregister = setWorldEnvironment('workshop', env.texture, 0);
       });

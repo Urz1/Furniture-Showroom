@@ -41,6 +41,7 @@ import {
   uploadsPending,
   uploadsQueued,
 } from '@/three/loaders/uploadQueue';
+import { equirectPmremSize, PMREM_DEFAULT_SIZE, warmPmrem } from '@/three/pmrem';
 import { createDisplayTarget } from './displayTarget';
 import { createCompositeMaterial } from './grainWipe';
 import {
@@ -75,8 +76,6 @@ const grainObjInv = new Matrix4().makeTranslation(
   -GRAIN_SURFACE[2],
 );
 const scratch = { size: new Vector2(), dir: new Vector3(), hidden: [] as Object3D[] };
-/** Every root slot (a fixed list, so the per-frame check allocates nothing). */
-const SLOTS = Object.values(worlds);
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 interface Transition {
@@ -168,22 +167,28 @@ function focusDistance(camera: PerspectiveCamera): number {
 
 /**
  * Warm-up, so no shader compiles (or waits on a compile) mid-story. Whenever a root, a room or a
- * world's reflections are newly registered, every world (each showroom room on its own) is queued
- * and handled one per frame, so a scene arriving costs several short frames, not one long one:
+ * world's reflections are newly registered, or a world's meshes or materials change (checked every
+ * STREAMING.warmScanFrames), that world (each showroom room on its own) is queued and handled one
+ * per frame, so a scene arriving costs several short frames, not one long one:
  * 1. compile: the world's materials are compiled lit as in its own pass, including parts that
  *    start hidden (exploded table parts, the cloth). Other worlds and rooms are detached for that
  *    moment, so only this world's materials compile (compile() visits every material in the
  *    scene, hidden or not, and would otherwise build each world under every other world's
  *    lights). With KHR_parallel_shader_compile this does not wait at all.
- * 2. render: once every compile is done, STREAMING.warmRenderDelayFrames have passed and no
- *    texture is waiting to upload, each world is drawn once into a 1x1 display target with culling
- *    off, again one per frame. That compiles what compile() cannot reach (the shadow pass's depth
- *    shaders) while the world is still a chapter away, instead of on the frame it first shows.
+ * 2. render: STREAMING.warmRenderDelaySeconds after its compile, once no texture is waiting to
+ *    upload (or STREAMING.warmRenderMaxWaitSeconds after it, whatever is uploading), the world is drawn once into a 1x1 display target with culling off. That compiles
+ *    what compile() cannot reach (the shadow pass's depth shaders) and takes the wait for the
+ *    driver's link while the world is still a chapter away, instead of on the frame it first shows.
+ * Only the world that changed is warmed again: re-queueing every world on any change (a showroom
+ * piece loading during the workshop) kept restarting the queue on a phone, so its renders never
+ * ran and each world compiled on first sight instead (0.2-0.9 s stalls, measured on a Mali-G68).
  * Lights keep their own visibility throughout: un-hiding one would compile the wrong light count.
  */
 interface WarmTask {
   id: WorldId;
   room: number;
+  /** When the render step may run (ms, performance.now). */
+  at: number;
 }
 /** Over-budget frames in a row that skipped their upload step (STREAMING.busyFrameMaxSkips). */
 const uploadSkips = { count: 0 };
@@ -193,8 +198,12 @@ const warm = {
   render: [] as WarmTask[],
   /** Async compiles in flight. */
   pending: 0,
-  /** Frames since the last compile step (the render step waits STREAMING.warmRenderDelayFrames). */
-  idleFrames: 0,
+  /** Frames since the last scan for changed worlds. */
+  scanFrames: 0,
+  /** Each world's last scanned signature (meshes, materials, their versions). */
+  signature: { forest: 0, workshop: 0, showroom: 0, city: 0 } as Record<WorldId, number>,
+  /** The same for everything outside the world roots. */
+  looseSignature: 0,
   target: null as WebGLRenderTarget | null,
   culled: [] as Object3D[],
   detached: [] as Object3D[],
@@ -250,20 +259,99 @@ function restoreExposed(): void {
   warm.parents.length = 0;
 }
 
-function queueWorlds(list: WarmTask[]): void {
-  list.length = 0;
+function dropTasks(list: WarmTask[], id: WorldId): void {
+  for (let i = list.length - 1; i >= 0; i--) if (list[i]!.id === id) list.splice(i, 1);
+}
+
+/** Queues world `id` (every room, for the showroom) to compile, and drops its pending renders. */
+function queueWorld(id: WorldId): void {
+  if (!worlds[id].root) return;
+  warm.signature[id] = signWorld(id);
+  dropTasks(warm.compile, id);
+  dropTasks(warm.render, id);
+  if (id !== 'showroom') warm.compile.push({ id, room: -1, at: 0 });
+  else
+    for (let i = 0; i < MAX_ROOMS; i++)
+      if (roomLayers[i]) warm.compile.push({ id, room: i, at: 0 });
+}
+
+/**
+ * A world's signature: every mesh and material in it with their versions, and every light with
+ * its visibility and shadow (a light switched on changes every lit shader). Allocation-free.
+ * Hashed FNV-style (16777619 is the 32-bit FNV prime); the small multipliers only keep the
+ * fields of one object from cancelling out.
+ */
+const sig = { h: 0 };
+type Signed = Object3D & {
+  isMesh?: boolean;
+  isLight?: boolean;
+  material?: { id: number; version: number; map?: unknown } | { id: number; version: number }[];
+};
+function signObject(o: Object3D): void {
+  if ((o as Signed).isLight) {
+    sig.h = Math.imul(sig.h ^ (o.id * 4 + (o.visible ? 2 : 0) + (o.castShadow ? 1 : 0)), 16777619);
+    return;
+  }
+  const m = (o as Signed).material;
+  if (!(o as Signed).isMesh || !m) return;
+  let h = Math.imul(sig.h ^ o.id, 16777619);
+  if (Array.isArray(m)) for (const x of m) h = Math.imul(h ^ (x.id * 31 + x.version), 16777619);
+  else h = Math.imul(h ^ (m.id * 31 + m.version + ('map' in m && m.map ? 7 : 0)), 16777619);
+  sig.h = h;
+}
+function signWorld(id: WorldId): number {
+  sig.h = 0;
+  worlds[id].root?.traverse(signObject);
+  if (id === 'workshop' || id === 'showroom') worlds.hero.root?.traverse(signObject);
+  if (id === 'showroom') for (const l of roomLayers) l?.root.traverse(signObject);
+  return sig.h;
+}
+
+/** Whether `o` is a world root or a showroom room (signed with its own world, not as loose). */
+function isRoot(o: Object3D): boolean {
+  for (const id of ORDER) if (worlds[id].root === o) return true;
+  if (worlds.hero.root === o) return true;
+  for (const l of roomLayers) if (l?.root === o) return true;
+  return false;
+}
+function signLoose(o: Object3D): void {
+  if (isRoot(o)) return;
+  signObject(o);
+  const c = o.children;
+  for (let i = 0; i < c.length; i++) signLoose(c[i]!);
+}
+
+/**
+ * Queues every world whose meshes, materials or lights changed since the last scan. What sits
+ * outside every root (the grain chapter's wood, the macro light) draws in every world's pass, so
+ * a change there queues them all.
+ */
+function scanWorlds(scene: Scene): void {
+  sig.h = 0;
+  signLoose(scene);
+  if (sig.h !== warm.looseSignature) {
+    warm.looseSignature = sig.h;
+    renderStats.warmRescans++;
+    renderStats.lastRescan = 'loose';
+    for (const id of ORDER) queueWorld(id);
+    return;
+  }
   for (const id of ORDER) {
     if (!worlds[id].root) continue;
-    if (id !== 'showroom') list.push({ id, room: -1 });
-    else for (let i = 0; i < MAX_ROOMS; i++) if (roomLayers[i]) list.push({ id, room: i });
+    if (signWorld(id) === warm.signature[id]) continue;
+    renderStats.warmRescans++;
+    renderStats.lastRescan = id;
+    queueWorld(id);
   }
 }
 
 /** Next warm-up task; when `busy`, the next one for a world drawn last frame, if any. */
-function takeTask(list: WarmTask[], busy: boolean): WarmTask | undefined {
-  if (!busy) return list.shift();
-  const i = list.findIndex((t) => drawnWorlds.has(t.id));
-  return i < 0 ? undefined : list.splice(i, 1)[0];
+function takeTask(list: WarmTask[], busy: boolean, now: number): WarmTask | undefined {
+  for (let i = 0; i < list.length; i++) {
+    const t = list[i]!;
+    if (t.at <= now && (!busy || drawnWorlds.has(t.id))) return list.splice(i, 1)[0];
+  }
+  return undefined;
 }
 
 function parallelCompile(gl: WebGLRenderer): boolean {
@@ -272,21 +360,34 @@ function parallelCompile(gl: WebGLRenderer): boolean {
 
 function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera): void {
   let requested = false;
-  for (const slot of SLOTS) requested ||= slot.needsWarmup && slot.root !== null;
-  if (requested) {
-    for (const slot of SLOTS) slot.needsWarmup = false;
-    queueWorlds(warm.compile);
-    warm.render.length = 0;
-    renderStats.warmups++;
+  for (const id of ORDER) {
+    if (!worlds[id].needsWarmup) continue;
+    worlds[id].needsWarmup = false;
+    queueWorld(id);
+    requested = true;
+  }
+  if (worlds.hero.needsWarmup) {
+    worlds.hero.needsWarmup = false;
+    // The hero table joins the workshop's and the showroom's passes.
+    queueWorld('workshop');
+    queueWorld('showroom');
+    requested = true;
+  }
+  if (requested) renderStats.warmups++;
+  if (++warm.scanFrames >= STREAMING.warmScanFrames) {
+    warm.scanFrames = 0;
+    scanWorlds(scene);
   }
   renderStats.warming = warm.compile.length > 0 || warm.render.length > 0 || warm.pending > 0;
+  renderStats.warmCompiles = warm.compile.length;
+  renderStats.warmRendersQueued = warm.render.length;
   // A blocking compile or render on a multi-pass frame (the dive, a hand-over) stalls the most
   // expensive frames of the story: there, only warm the worlds being drawn, and leave worlds
   // further ahead (mounted early by lookahead) for the next single-pass frames.
   const busy = renderStats.passes > 1 && !parallelCompile(gl);
-  const task = takeTask(warm.compile, busy);
+  const now = performance.now();
+  const task = takeTask(warm.compile, busy, now);
   if (task) {
-    warm.idleFrames = 0;
     if (exposeWorld(scene, task.id, task.room, false)) {
       if (parallelCompile(gl)) {
         warm.pending++;
@@ -296,18 +397,20 @@ function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera): void {
           .finally(() => warm.pending--);
       } else gl.compile(scene, camera);
       restoreExposed();
+      task.at = now + STREAMING.warmRenderDelaySeconds * 1000;
+      warm.render.push(task);
     }
-    if (warm.compile.length === 0) queueWorlds(warm.render);
   } else {
-    warm.idleFrames++;
-    if (
-      warm.render.length === 0 ||
-      warm.pending > 0 ||
-      warm.idleFrames < STREAMING.warmRenderDelayFrames ||
-      uploadsPending()
-    )
-      return;
-    const r = takeTask(warm.render, busy);
+    if (warm.render.length === 0 || warm.pending > 0) return;
+    // Wait for the upload queue to empty (a render uploads whatever it draws whole), but not for
+    // ever: while the next scenes stream in, the queue is rarely empty for long, and a world left
+    // unwarmed compiles on the frame it first shows instead.
+    const uploading = uploadsPending();
+    const r = takeTask(
+      warm.render,
+      busy,
+      uploading ? now - STREAMING.warmRenderMaxWaitSeconds * 1000 : now,
+    );
     if (!r) return;
     warm.target ??= createDisplayTarget();
     const previous = gl.getRenderTarget();
@@ -555,7 +658,15 @@ export function StoryRenderer() {
   useEffect(() => {
     // Count every pass of a frame (both worlds, shadow maps, composite) in gl.info; reset per frame.
     setInfoAutoReset(gl, false);
+    // Start the composite's and PMREM's shader builds now, seconds before the first hand-over or
+    // room light needs them (compile() only issues the link; nothing waits on it here).
+    gl.compile(pipe.scene, pipe.camera);
+    const cancelPmrem = warmPmrem(gl, [
+      PMREM_DEFAULT_SIZE,
+      equirectPmremSize(SHOWROOM.photo.lightWidth),
+    ]);
     return () => {
+      cancelPmrem();
       setInfoAutoReset(gl, true);
       disposePipe(pipe);
       warm.target?.dispose();

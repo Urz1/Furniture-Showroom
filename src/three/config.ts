@@ -16,6 +16,10 @@ export const STREAMING = {
   /** Pixels per strip when a big image texture is streamed to the GPU (uploadQueue.ts): 2048 x
    *  256 copied in 3-6 ms on an integrated GPU, where the whole 2048² image took 20-175 ms. */
   stripPixels: 2048 * 256,
+  /** Bytes per step when a texture array (an element clip) is streamed: nine 640 x 360 layers,
+   *  about 10 ms on a phone, where a whole clip took 80-150 ms (measured on a Mali-G68). Much
+   *  smaller steps kept the queue busy with clips for some 12 s, holding back what came after. */
+  arrayStepBytes: 2 * 1024 * 1024,
   /** uploadAsync waits for the queue only if a renderer drained it this recently (s); otherwise
    *  (a page without StoryRenderer) it resolves at once and three uploads on first use. */
   drainerIdleSeconds: 0.5,
@@ -39,15 +43,29 @@ export const STREAMING = {
    *  under 1/30 s) it rarely passed and waited out the full timeout: five or six seconds on the
    *  poster. Here a 30 fps phone passes in under half a second of calm frames. */
   settleTouch: { frames: 12, frameSeconds: 1 / 20, timeoutSeconds: 3.5 },
-  /** Frames between the last shader compile and the warm-up renders (StoryRenderer warmUp).
+  /** Seconds between a world's shader compile and its warm-up render (StoryRenderer warmUp).
    *  Without KHR_parallel_shader_compile nothing can ask whether a shader is ready, so this gives
    *  the driver time to finish in the background (0.5 s was too short for a whole scene: the
-   *  render then waited 0.4-1 s, measured). With the extension the renders wait for readiness. */
-  warmRenderDelayFrames: 120,
+   *  render then waited 0.4-1 s; 2 s often came after the scene was already on screen, measured). With the extension the renders wait for readiness. */
+  warmRenderDelaySeconds: 1.2,
+  /** ...waiting for the upload queue to empty for at most this much longer (s). */
+  warmRenderMaxWaitSeconds: 1.5,
+  /** Frames between scans for worlds whose meshes or materials changed (a texture bound late, a
+   *  piece arriving), which are then warmed again before they show. A scan walks every mounted
+   *  world once: well under a millisecond. */
+  warmScanFrames: 30,
   /** Seconds to wait for a parsing worker to report it loaded before parsing on the main thread
    *  instead (a worker that fails to load under Next never fires onerror). */
   workerReadySeconds: 5,
 } as const;
+
+/**
+ * A lost WebGL context (a phone reclaiming GPU memory, the GPU process restarting) leaves a blank
+ * canvas that never comes back by itself: the scene "disappears". Experience.tsx brings the poster
+ * back at once and builds a fresh canvas after this many seconds (sooner if the browser restores
+ * the context first). The story keeps its place: progress lives outside React.
+ */
+export const CONTEXT_LOSS = { remountSeconds: 1 } as const;
 
 /**
  * Adaptive resolution (src/three/quality/AdaptiveResolution.tsx): every device keeps its frame

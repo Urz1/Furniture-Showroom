@@ -31,6 +31,7 @@ interface StoryWindow {
     geometries: number;
     textures: number;
   };
+  __render?: { warming: boolean; uploadsQueued: number };
 }
 
 function watchConsole(page: Page): string[] {
@@ -48,6 +49,18 @@ async function waitFrames(page: Page, n: number) {
   await page.waitForFunction(
     ([start, n]) => ((window as StoryWindow).__debugStats?.frames ?? 0) >= start! + n!,
     [start, n],
+    { timeout: 180_000, polling: 200 },
+  );
+}
+
+/** Waits until no shader warm-up or upload is queued: the memory counts are at rest. */
+async function waitIdle(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const r = (window as StoryWindow).__render;
+      return !!r && !r.warming && r.uploadsQueued === 0;
+    },
+    undefined,
     { timeout: 180_000, polling: 200 },
   );
 }
@@ -189,6 +202,9 @@ test.describe('showroom walk', () => {
       // finishes loading what every room keeps cached) two more laps end on the same numbers.
       const lap = async () => {
         for (const p of [...at, ...[...at].reverse()]) await goTo(page, p, 3);
+        // Count once the warm-up has drawn every mounted room and uploads have drained: a warm
+        // render brings a room's geometry into the count, so counting mid-queue wobbles.
+        await waitIdle(page);
         await waitFrames(page, 6);
         const s = await stats(page);
         return { geometries: s.geometries, textures: s.textures };
