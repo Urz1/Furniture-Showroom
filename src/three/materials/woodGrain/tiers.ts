@@ -16,6 +16,14 @@ export const WOOD_TIER_FEATURES: Record<Tier, WoodShaderFeatures> = {
   high: { octaves: 5, macroOctaves: 3, rays: true, pores: true, knots: true, fibre: true },
 };
 
+/**
+ * Touch screens draw the wood without its clearcoat (the oil film as a second specular layer):
+ * on a phone GPU (Mali-G68) the clearcoat alone held the workshop at 7 fps, against 30 without
+ * it (measured, same frame). The oiled look there comes from the base layer instead: lower
+ * roughness and its full specular (see material.ts, WOOD_NO_CLEARCOAT).
+ */
+export const WOOD_TOUCH = { clearcoat: false } as const;
+
 export function woodDefines(f: WoodShaderFeatures): string {
   return [
     `#define WOOD_OCTAVES ${f.octaves}`,

@@ -19,7 +19,8 @@ import { KNOT_LAYOUT, type WoodGrainParams } from './config';
 import { grainFunctionsGlsl, grainUniformsGlsl } from './glsl/grain.glsl';
 import { noiseGlsl } from './glsl/noise.glsl';
 import { hasScans } from './scans';
-import { WOOD_TIER_FEATURES, woodDefines } from './tiers';
+import { isTouchScreen } from '@/three/quality/touch';
+import { WOOD_TIER_FEATURES, WOOD_TOUCH, woodDefines } from './tiers';
 
 /** Lowest clearcoat ever set, so USE_CLEARCOAT stays compiled in and oil never forces a recompile. */
 const MIN_CLEARCOAT = 0.001;
@@ -198,8 +199,12 @@ export function createKerfUniforms(z: number, half: number): KerfUniforms {
 }
 
 export interface WoodGrainMaterial extends MeshPhysicalMaterial {
-  userData: { woodUniforms: WoodUniforms; tier: Tier };
+  userData: { woodUniforms: WoodUniforms; tier: Tier; coat: boolean };
 }
+
+/** The clearcoat a material gets for `p` (none at all where the device draws no clearcoat). */
+const clearcoatFor = (p: WoodGrainParams, coat: boolean) =>
+  coat ? Math.max(MIN_CLEARCOAT, p.clearcoatOiled) : 0;
 
 export function createWoodGrainMaterial(options: {
   params: WoodGrainParams;
@@ -213,16 +218,17 @@ export function createWoodGrainMaterial(options: {
   const uniforms = options.uniforms ?? createWoodUniforms(params);
   // Real scans compile in only for logs that carry scan uniforms (createScanUniforms).
   const scans = hasScans(uniforms);
-  const defines = `${woodDefines(WOOD_TIER_FEATURES[tier])}${scans ? '\n#define WOOD_SCANS' : ''}`;
+  const coat = WOOD_TOUCH.clearcoat || !isTouchScreen();
+  const defines = `${woodDefines(WOOD_TIER_FEATURES[tier])}${scans ? '\n#define WOOD_SCANS' : ''}${coat ? '' : '\n#define WOOD_NO_CLEARCOAT'}`;
 
   const material = new MeshPhysicalMaterial({
     color: 0xffffff,
     roughness: params.roughnessDry,
     metalness: 0,
-    clearcoat: Math.max(MIN_CLEARCOAT, params.clearcoatOiled),
+    clearcoat: clearcoatFor(params, coat),
     clearcoatRoughness: params.clearcoatRoughness,
   }) as WoodGrainMaterial;
-  material.userData = { woodUniforms: uniforms, tier };
+  material.userData = { woodUniforms: uniforms, tier, coat };
 
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -257,8 +263,13 @@ export function createWoodGrainMaterial(options: {
       .replace(
         '#include <lights_physical_fragment>',
         // Oil: the film on top reflects (clearcoat), the wood under it hardly does (oilSpecular).
+        // Without the clearcoat the base layer carries the film's reflection at full strength.
         `#include <lights_physical_fragment>
+#ifdef WOOD_NO_CLEARCOAT
+float wg_spec = 1.0;
+#else
 float wg_spec = mix(1.0, uOilSpecular, woodS.oil);
+#endif
 material.specularColor *= wg_spec;
 material.specularColorBlended *= wg_spec;
 material.specularF90 *= wg_spec;
@@ -268,13 +279,13 @@ material.clearcoat *= woodS.oil;
       );
   };
   material.customProgramCacheKey = () =>
-    `woodGrain:${tier}${kerf ? ':kerf' : ''}${scans ? ':scans' : ''}`;
+    `woodGrain:${tier}${kerf ? ':kerf' : ''}${scans ? ':scans' : ''}${coat ? '' : ':nocoat'}`;
   return material;
 }
 
 /** Keeps the clearcoat settings in sync with params (they are material properties, not uniforms). */
 export function syncWoodMaterial(material: WoodGrainMaterial, p: WoodGrainParams): void {
-  material.clearcoat = Math.max(MIN_CLEARCOAT, p.clearcoatOiled);
+  material.clearcoat = clearcoatFor(p, material.userData.coat);
   material.clearcoatRoughness = p.clearcoatRoughness;
 }
 
