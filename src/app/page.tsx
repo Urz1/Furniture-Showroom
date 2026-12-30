@@ -6,11 +6,12 @@ import { branchName, mappedBranches } from '@/content/branches';
 import { known } from '@/content/fill';
 import { formatHours } from '@/content/format';
 import { pieceKind, stagingPieces, stagingRooms } from '@/content/staging';
-import type { Category, RoomTheme } from '@/content/schemas';
 import { directionsUrl } from '@/scenes/city/project';
 import { CityMarkers, type CityMarker } from '@/ui/CityMarkers';
 import { RealMap } from '@/ui/RealMap';
 import { CollectionsLink } from '@/ui/CollectionsLink';
+import { CollectionsTeaser } from '@/ui/CollectionsTeaser';
+import { themeHref } from '@/ui/pieces/data';
 import { Contact } from '@/ui/Contact';
 import { OrbitHint } from '@/ui/OrbitHint';
 import { Poster } from '@/ui/Poster';
@@ -29,13 +30,6 @@ import { MaikaLogo } from '@/ui/MaikaLogo';
  * The 3D pieces as the inspect card shows them. They are staging (set dressing for the story),
  * so the card names their kind only: no wood, size, price or showroom is claimed for them.
  */
-/** Which room of Maika's real pieces (/collections) each staged room points to. */
-const ROOM_FOR_THEME: Record<RoomTheme, Category> = {
-  dining: 'dining',
-  living: 'living',
-  bedroom: 'closets',
-  office: 'office',
-};
 const themeOf = (room: string) => stagingRooms.find((r) => r.slug === room)?.theme;
 
 const INSPECT_PIECES: InspectPiece[] = stagingPieces.map((p) => {
@@ -50,9 +44,7 @@ const INSPECT_PIECES: InspectPiece[] = stagingPieces.map((p) => {
     price: null,
     availability: null,
     branch: null,
-    room: theme
-      ? { href: `/collections#room-${ROOM_FOR_THEME[theme]}`, label: copy.pieces.seeRoom }
-      : null,
+    room: theme ? { href: themeHref(theme), label: copy.pieces.seeRoom } : null,
   };
 });
 
@@ -95,6 +87,7 @@ export default function HomePage() {
         <StoryLines />
         <RoomOverlay />
         <StorySpacer />
+        <CollectionsTeaser />
         <Contact />
       </main>
       <CityMarkers
