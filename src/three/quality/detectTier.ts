@@ -20,7 +20,7 @@ const HEURISTIC = {
 /** detect-gpu tier numbers (0..3) mapped to ours. 0 = blocklisted or no WebGL. */
 const GPU_TIER_MAP: Record<number, Tier> = { 0: 'low', 1: 'low', 2: 'medium', 3: 'high' };
 
-export type TierSource = 'default' | 'override' | 'hint' | 'gpu' | 'heuristic';
+export type TierSource = 'default' | 'override' | 'hint' | 'gpu' | 'heuristic' | 'governor';
 
 export interface TierDecision {
   tier: Tier;

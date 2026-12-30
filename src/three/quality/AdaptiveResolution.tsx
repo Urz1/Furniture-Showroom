@@ -7,6 +7,7 @@ import { debugStats } from '@/three/debugStats';
 import { uploadsPending } from '@/three/loaders/uploadQueue';
 import { renderStats } from '@/three/post/worlds';
 import { useAppStore } from '@/store/useAppStore';
+import { judgeWindow, lowerTier, saveCap } from './governor';
 import { TIER_SETTINGS } from './tiers';
 
 /** Touch-first devices hold 30 fps, everything else 60. */
@@ -18,20 +19,32 @@ function targetFrameMs(): number {
 /**
  * Keeps the frame rate on any device by adjusting render resolution: when a measuring window has
  * too many slow frames the canvas DPR steps down (to the tier's minResolution at most), and it
- * steps back up after a run of fast windows. One-off long frames (a tab switch, an asset
+ * steps back up after a run of fast windows. Still slow at the lowest resolution, the tier itself
+ * steps down (src/three/quality/governor.ts). One-off long frames (a tab switch, an asset
  * arriving) and hand-over frames are ignored, so only sustained GPU load changes the resolution.
  * Never re-renders React.
  */
 export function AdaptiveResolution() {
   const tier = useAppStore((s) => s.tier);
+  const tierSource = useAppStore((s) => s.tierSource);
+  const setTier = useAppStore((s) => s.setTier);
   const setDpr = useThree((s) => s.setDpr);
   const settings = TIER_SETTINGS[tier];
-  const st = useRef({ scale: 1, elapsed: 0, frames: 0, slow: 0, calm: 0, since: 0, budget: 16.7 });
+  const st = useRef({
+    scale: 1,
+    elapsed: 0,
+    frames: 0,
+    slow: 0,
+    calm: 0,
+    since: 0,
+    budget: 16.7,
+    stuck: 0,
+  });
 
   useEffect(() => {
     const s = st.current;
     s.scale = 1;
-    s.elapsed = s.frames = s.slow = s.calm = s.since = 0;
+    s.elapsed = s.frames = s.slow = s.calm = s.since = s.stuck = 0;
     s.budget = targetFrameMs() * A.slowFactor;
     debugStats.resolution = 1;
   }, [tier]);
@@ -57,6 +70,22 @@ export function AdaptiveResolution() {
     if (s.elapsed < A.windowSeconds) return;
     const share = s.slow / Math.max(1, s.frames);
     s.elapsed = s.frames = s.slow = 0;
+    // Still slow at the lowest resolution: the governor steps the tier down once in a while.
+    // Never a tier set by hand, and never under automated tests (their tier is pinned).
+    const judged = judgeWindow(
+      s.stuck,
+      share > A.dropShare,
+      s.scale <= settings.minResolution + 1e-3,
+    );
+    s.stuck = judged.stuck;
+    if (judged.drop && tierSource !== 'override' && !navigator.webdriver) {
+      const lower = lowerTier(tier);
+      if (lower) {
+        saveCap(lower);
+        setTier(lower, 'governor');
+        return;
+      }
+    }
     let next = s.scale;
     if (share > A.dropShare) {
       next = Math.max(settings.minResolution, s.scale - A.step);

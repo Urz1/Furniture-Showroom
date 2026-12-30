@@ -186,3 +186,21 @@ First paint stays at 0.3-0.4 s (the poster). The live canvas takes over at about
 Still open: the workshop holds 22-30 fps on this phone, not a steady 30+. The next lever is the
 workshop's three shadow-casting lights on touch screens (shadows off gave another 1.5x in the
 same test).
+
+## Phone pass 5 (2026-12-30): for phones weaker than the test phone
+
+The ask: the story must run smoothly on any phone, not only a strong one.
+
+- **No live shadows in the workshop on touch screens** (TOUCH_SETTINGS in
+  src/three/quality/tiers.ts). In pass 4 that was the measured next lever: about 1.5x at rest on
+  the Galaxy A17. The soft contact shadows stay.
+- **Tier governor** (src/three/quality/governor.ts). Adaptive resolution can only drop to the
+  tier's floor (60% of its DPR). When frames are still slow there for 4 measuring windows in a
+  row (TIER_GOVERNOR), the tier steps down once (high to medium, medium to low: no post-processing,
+  no shadows, a quarter of the particles, 1x pixels). The visit keeps the lower tier
+  (sessionStorage), so the next page starts there instead of stuttering again. Windows during a
+  warm-up, an upload or a hand-over don't count, and neither does a tier set by hand (?tier=, the
+  debug panel). Automated tests pin their tier, so the governor stays off under webdriver.
+
+Not yet measured on the phone: it was not connected for this pass. To check it, run the
+pass 4 probe again (24 swipes, frame log) and look for the workshop at 30+ fps.

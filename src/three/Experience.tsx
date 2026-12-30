@@ -3,6 +3,7 @@
 import { Canvas } from '@react-three/fiber';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import { capTier, savedCap } from './quality/governor';
 import { AgXToneMapping } from 'three';
 import { MacroLight } from '@/scenes/grain/MacroLight';
 import { useAppStore } from '@/store/useAppStore';
@@ -48,7 +49,11 @@ export default function Experience() {
     }
     let alive = true;
     void detectTier(search).then((decision) => {
-      if (alive) setTier(decision.tier, decision.source);
+      if (!alive) return;
+      // A step down earlier in this visit (src/three/quality/governor.ts) holds.
+      const cap = savedCap();
+      const tier = capTier(decision.tier, cap);
+      setTier(tier, tier === decision.tier ? decision.source : 'governor');
     });
     return () => {
       alive = false;

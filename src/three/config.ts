@@ -71,6 +71,15 @@ export const CONTEXT_LOSS = { remountSeconds: 1 } as const;
  * Adaptive resolution (src/three/quality/AdaptiveResolution.tsx): every device keeps its frame
  * rate by trading pixels, in small steps with hysteresis, never by dropping frames.
  */
+/**
+ * Tier governor (src/three/quality/governor.ts): measuring windows of AdaptiveResolution in a
+ * row that must be slow at the lowest resolution before the tier steps down. 4 one-second
+ * windows: long enough that a heavy moment (an exploded view settling) passes on its own.
+ */
+export const TIER_GOVERNOR = {
+  windows: 4,
+} as const;
+
 export const ADAPTIVE_RESOLUTION = {
   /** Frame rate to hold: desktop 60, touch devices 30 (CLAUDE.md quality bar). */
   targetFps: { desktop: 60, touch: 30 },
