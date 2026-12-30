@@ -15,8 +15,6 @@ export interface StoryControls {
   pause: () => void;
   /** Let the story scroll again, from exactly where it was paused. */
   resume: () => void;
-  /** Glide on to the next rest point of the story (the "Continue" button). */
-  next: () => void;
 }
 
 /** Scroll position for a progress value: the story spans the spacer only (content follows it). */
@@ -34,7 +32,6 @@ const fallback: StoryControls = {
   jumpTo: (progress) => window.scrollTo({ top: nativeY(progress), behavior: 'auto' }),
   pause: () => {},
   resume: () => {},
-  next: () => window.scrollBy({ top: window.innerHeight, behavior: 'smooth' }),
 };
 
 let impl: StoryControls = fallback;
@@ -44,7 +41,6 @@ export const storyControls: StoryControls = {
   jumpTo: (p) => impl.jumpTo(p),
   pause: () => impl.pause(),
   resume: () => impl.resume(),
-  next: () => impl.next(),
 };
 
 export function registerStoryControls(next: StoryControls | null): void {

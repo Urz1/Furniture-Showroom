@@ -22,8 +22,6 @@
   --ui-line: rgba(236, 232, 225, 0.22);
   --ui-line-strong: rgba(236, 232, 225, 0.85);
   --ui-gap: clamp(1rem, 3vw, 2rem);
-  /* Room the touch screens' Continue button takes at the end of the progress line. */
-  --continue-w: 8.5rem;
   /* Maika brand accents, sampled from the client's flyer and signs (assets-src/maika, frame 77).
      For UI accents only (chips, dividers, links); the story's light palette is unchanged. */
   --brand-gold: #c4975a;
@@ -695,75 +693,6 @@ html[data-tone='light'] .story-line {
 }
 
 /* One-time hint over the exploded table. */
-/* "Continue" (src/ui/ContinueButton.tsx): touch screens only, at the end of the progress line
-   (which makes room for it), in thumb reach. One tap glides to the next beat. */
-.continue {
-  display: none;
-}
-@media (pointer: coarse) {
-  .progress {
-    right: calc(var(--ui-gap) + var(--continue-w));
-  }
-  .continue {
-    position: fixed;
-    right: var(--ui-gap);
-    bottom: max(calc(var(--ui-gap) + 0.2rem), env(safe-area-inset-bottom));
-    z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    padding: 0 0.85rem 0 1rem;
-    border: 1px solid var(--ui-line-strong);
-    border-radius: 999px;
-    background: rgba(14, 22, 21, 0.35);
-    color: var(--ui-fg);
-    font: 500 0.8125rem var(--font-sans);
-    letter-spacing: 0.04em;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      opacity 300ms ease,
-      transform 200ms ease;
-  }
-  html[data-tone='light'] .continue {
-    background: rgba(243, 237, 230, 0.55);
-  }
-  .continue:active {
-    transform: scale(0.95);
-  }
-  .continue__label {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.4rem;
-  }
-  .continue__am {
-    font-size: 0.75rem;
-    opacity: 0.75;
-  }
-  /* Out of the way while a piece is inspected, and after the story's last stop. */
-  html[data-inspecting] .continue,
-  .continue[data-done] {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  /* A slow nudge downward, so it reads as "this way". */
-  .continue svg {
-    animation: continue-nudge 2.4s ease-in-out infinite;
-  }
-}
-@keyframes continue-nudge {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-  }
-  30% {
-    transform: translateY(3px);
-  }
-}
-
 .orbit-hint {
   position: fixed;
   left: 50%;

@@ -177,8 +177,6 @@ export const copySchema = z.object({
   siteDescription: z.string().min(1),
   demoLabel: z.string().min(1),
   skipStory: z.string().min(1),
-  /** The touch screens' Continue button (src/ui/ContinueButton.tsx). */
-  continueStory: z.string().min(1),
   progressLabel: z.string().min(1),
   /** How to begin, under the Amharic welcome at the top of the story (src/ui/StoryOpening.tsx). */
   opening: z.object({ hint: z.string().min(1), hintTouch: z.string().min(1) }),
@@ -363,7 +361,6 @@ export const copySchema = z.object({
    *  ornament (src/ui/Tibeb.tsx). */
   amharic: z.object({
     welcome: ethiopic,
-    continueStory: ethiopic,
     city: ethiopic,
     chapters: z.object({
       forest: ethiopic,

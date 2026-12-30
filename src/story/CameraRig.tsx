@@ -57,7 +57,8 @@ export function CameraRig() {
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    work.smoothScale = reduced ? RIG.reducedMotionSmoothScale : 1;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    work.smoothScale = reduced ? RIG.reducedMotionSmoothScale : touch ? RIG.touchSmoothScale : 1;
     work.swayScale = reduced ? 0 : 1;
     const el = canvas;
     const orbitDef = CAMERA_OVERRIDES.find((o) => o.kind === 'orbit');

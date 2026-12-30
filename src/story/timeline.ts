@@ -11,12 +11,13 @@ export type Vec3 = [x: number, y: number, z: number];
 /** Total scroll length of the story, in viewport heights. Each chapter gets (end - start) of it. */
 export const SCROLL_LENGTH_VH = 2400;
 /**
- * The same on touch screens (pointer: coarse), shorter: a thumb swipe moves the page far less
- * than a wheel or trackpad flick, so at the desktop length a phone needed some 45 swipes for the
- * story and every scene felt like work. At this length it is about 25, and each beat still gets a
- * swipe or two of its own. Progress, not pixels, drives everything, so no timing changes.
+ * The same on touch screens (pointer: coarse), a little shorter: a thumb swipe moves the page
+ * less than a wheel or trackpad flick. 1400vh was too short: a quick fling crossed a whole scene
+ * and the story read as jumping. Here a natural swipe moves the story about 0.04 (two or three
+ * swipes per beat, measured on a phone) and a fling never skips a chapter's beat. Progress, not
+ * pixels, drives everything, so no timing changes.
  */
-export const SCROLL_LENGTH_VH_TOUCH = 1400;
+export const SCROLL_LENGTH_VH_TOUCH = 2000;
 
 export const CHAPTER_IDS = [
   'forest',
@@ -365,33 +366,6 @@ export type StoryLineId = keyof typeof STORY_LINES;
  */
 export const OPENING = { start: 0, end: 0.012 } as const satisfies Range;
 
-/**
- * "Continue" (src/ui/ContinueButton.tsx, touch screens): one tap glides the story on to its next
- * rest point, so a phone visitor can follow the story without swiping through every beat. Each
- * stop is where its beat reads best (line fully in, the motion at its clearest); the showroom's
- * room stops (WALK_STOPS) are added by the scroll engine.
- */
-export const CONTINUE = {
-  stops: [
-    0.04, // forest: walking in, the first line in full
-    0.145, // slowing at the hero tree, "rings" line
-    0.225, // inside the grain, the slice turning
-    0.345, // the saw mid-cut
-    0.455, // the exploded table, hanging for orbiting
-    0.505, // the joints locked
-    0.535, // the cloth passing over the top
-    0.6, // the table in the showroom
-    0.925, // rising over the city
-    0.975, // the closing line over the map
-  ],
-  /** Glide time per 0.1 of progress (s), and its bounds: far stops take longer, never sluggish. */
-  secondsPerTenth: 2.2,
-  minSeconds: 1.1,
-  maxSeconds: 3.2,
-  /** A stop closer than this ahead counts as reached (so a tap never does nothing). */
-  epsilon: 0.004,
-} as const;
-
 /** Progress over which a story line fades in or out. */
 export const STORY_LINE_FADE = 0.012;
 
@@ -485,6 +459,9 @@ export const RIG = {
   orbitReturnOnScroll: 0.00005,
   /** Multiplier on all smooth times under prefers-reduced-motion. */
   reducedMotionSmoothScale: 0.15,
+  /** ...and on touch screens: a finger already carries its own momentum (native scrolling), so
+   *  the full weight on top read as the scene lagging behind the thumb. */
+  touchSmoothScale: 0.55,
   /** Frame delta clamp (s) so a background tab does not make the camera lurch. */
   maxDelta: 1 / 20,
   /** Below this distance (world units) the camera counts as settled. */
