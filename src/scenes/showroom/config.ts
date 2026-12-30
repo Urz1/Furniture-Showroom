@@ -112,7 +112,8 @@ export const SHOWROOM = {
     quality: 58,
     lightWidth: 512,
     shadowOpacity: 0.32,
-    /** Scanned pieces' texture edge (px): full set and the low tier's. */
+    /** Scanned pieces' texture edge (px): full set, and the low set used by the low tier and on
+     *  touch screens. */
     scanTexture: { full: 2048, low: 1024 },
     /** Doorway crossfade: share of the doorway pass (walk room coordinate) over which the next
      *  room's photo, light and pieces take over, centred on the doorway. */

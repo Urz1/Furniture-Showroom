@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LinearFilter, SRGBColorSpace, Texture, type WebGLRenderer } from 'three';
+import {
+  DataArrayTexture,
+  LinearFilter,
+  RedFormat,
+  SRGBColorSpace,
+  Texture,
+  type WebGLRenderer,
+} from 'three';
 import { STREAMING } from '@/three/config';
 
 // Node has no ImageBitmap: a stand-in the queue recognises as a plain image.
@@ -24,7 +31,7 @@ const {
 /** A renderer that records what the queue asks of it. */
 function fakeRenderer() {
   const props = new Map<object, Record<string, unknown>>();
-  const calls = { init: 0, strips: [] as number[], mips: 0 };
+  const calls = { init: 0, strips: [] as number[], mips: 0, layers: [] as number[][] };
   const ctx = {
     TEXTURE_2D: 1,
     UNPACK_FLIP_Y_WEBGL: 2,
@@ -39,6 +46,9 @@ function fakeRenderer() {
     texSubImage2D: (_t: number, _l: number, _x: number, _y: number, _w: number, rows: number) =>
       calls.strips.push(rows),
     generateMipmap: () => calls.mips++,
+    TEXTURE_2D_ARRAY: 9,
+    RED: 10,
+    texSubImage3D: (...a: number[]) => calls.layers.push([a[4]!, a[7]!, a[11]!]),
   };
   const getProps = (o: object): Record<string, unknown> => {
     if (!props.has(o)) props.set(o, {});
@@ -109,6 +119,24 @@ describe('uploadQueue', () => {
     expect(calls.init).toBe(2);
     expect(calls.mips).toBe(0);
     expect(calls.strips.reduce((a, b) => a + b, 0)).toBe(2048); // only the big one streamed
+  });
+
+  it('streams a texture array a few layers per frame', async () => {
+    const { gl, calls } = fakeRenderer();
+    drainUploads(gl);
+    const [w, h, depth] = [256, 256, 120];
+    const t = new DataArrayTexture(new Uint8Array(w * h * depth), w, h, depth);
+    t.format = RedFormat;
+    t.needsUpdate = true;
+    const done = uploadAsync(t);
+    drainAll(gl);
+    await done;
+    const per = Math.floor(STREAMING.arrayStepBytes / (w * h));
+    expect(calls.init).toBe(1); // allocation only
+    expect(calls.layers.length).toBe(Math.ceil(depth / per));
+    // [first layer, layer count, data offset] per step: every layer once, in order.
+    expect(calls.layers[1]).toEqual([per, per, per * w * h]);
+    expect(calls.layers.reduce((a, l) => a + l[1]!, 0)).toBe(depth);
   });
 
   it('resolves for a texture disposed mid-stream and stops streaming it', async () => {

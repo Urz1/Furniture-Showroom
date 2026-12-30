@@ -9,8 +9,13 @@
  * (Source.dataReady = false) and the image goes up in strips of STREAMING.stripPixels, one strip
  * per frame (3-6 ms each), with the mipmaps built after the last strip. A texture three draws
  * before its turn comes is simply uploaded whole by three, as before.
+ *
+ * Texture arrays (the element clips' frames) stream the same way, a few layers per frame
+ * (STREAMING.arrayStepBytes): one whole 640 x 360 x 150 clip blocked a phone for 80-150 ms.
  */
 import {
+  RedFormat,
+  type DataArrayTexture,
   LinearSRGBColorSpace,
   LinearFilter,
   NearestFilter,
@@ -47,17 +52,26 @@ interface Stream {
 }
 let active: Stream | null = null;
 
+/** A texture array being streamed a few layers at a time. */
+interface LayerStream {
+  texture: DataArrayTexture;
+  z: number;
+  layers: number;
+}
+let activeLayers: LayerStream | null = null;
+
 function onDispose(this: Texture): void {
   const i = queue.indexOf(this);
   if (i >= 0) queue.splice(i, 1);
   // three deletes the GL texture and the loader closes the bitmap: stop streaming it.
   if (active?.texture === this) active = null;
+  if (activeLayers?.texture === this) activeLayers = null;
   finish(this);
 }
 
 function enqueue(textures: Texture[], first: boolean): void {
   // Front of the queue keeps the given order (the first texture goes up first).
-  const fresh = textures.filter((t) => active?.texture !== t);
+  const fresh = textures.filter((t) => active?.texture !== t && activeLayers?.texture !== t);
   for (const t of first ? [...fresh].reverse() : fresh) {
     const i = queue.indexOf(t);
     if (i >= 0) {
@@ -109,12 +123,12 @@ function upload(textures: Texture[], first: boolean): Promise<void> {
 
 /** Queued textures (the streaming one included) and GPU jobs. */
 export function uploadsQueued(): number {
-  return queue.length + (active ? 1 : 0) + jobs.length;
+  return queue.length + (active ? 1 : 0) + (activeLayers ? 1 : 0) + jobs.length;
 }
 
 /** Textures or GPU jobs still waiting (the warm-up render waits for none). */
 export function uploadsPending(): boolean {
-  return queue.length > 0 || active !== null || jobs.length > 0;
+  return queue.length > 0 || active !== null || activeLayers !== null || jobs.length > 0;
 }
 
 type Sized = { width: number; height: number };
@@ -151,6 +165,69 @@ function streamable(gl: WebGLRenderer, t: Texture): boolean {
     image.width * image.height > STREAMING.stripPixels &&
     Math.max(image.width, image.height) <= gl.capabilities.maxTextureSize
   );
+}
+
+/** Whether a texture array can go up a few layers at a time: 8-bit single channel data. */
+function streamableLayers(gl: WebGLRenderer, t: Texture): t is DataArrayTexture {
+  const a = t as DataArrayTexture;
+  return (
+    a.isDataArrayTexture === true &&
+    gl.capabilities.isWebGL2 !== false &&
+    a.image.data instanceof Uint8Array &&
+    a.format === RedFormat &&
+    a.type === UnsignedByteType &&
+    a.mipmaps.length === 0 &&
+    !a.generateMipmaps &&
+    a.image.width * a.image.height * a.image.depth > STREAMING.arrayStepBytes
+  );
+}
+
+function startLayers(gl: WebGLRenderer, t: DataArrayTexture): void {
+  t.source.dataReady = false;
+  gl.initTexture(t);
+  t.source.dataReady = true;
+  const layer = t.image.width * t.image.height;
+  activeLayers = {
+    texture: t,
+    z: 0,
+    layers: Math.max(1, Math.floor(STREAMING.arrayStepBytes / layer)),
+  };
+}
+
+function stepLayers(gl: WebGLRenderer, s: LayerStream): void {
+  const tex = glTexture(gl, s.texture);
+  const { width, height, depth, data } = s.texture.image;
+  if (!tex || s.z >= depth) {
+    activeLayers = null;
+    finish(s.texture);
+    return;
+  }
+  const ctx = gl.getContext() as WebGL2RenderingContext;
+  gl.state.bindTexture(ctx.TEXTURE_2D_ARRAY, tex);
+  const n = Math.min(s.layers, depth - s.z);
+  ctx.pixelStorei(ctx.UNPACK_FLIP_Y_WEBGL, false);
+  ctx.pixelStorei(ctx.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  ctx.pixelStorei(ctx.UNPACK_ALIGNMENT, 1);
+  ctx.texSubImage3D(
+    ctx.TEXTURE_2D_ARRAY,
+    0,
+    0,
+    0,
+    s.z,
+    width,
+    height,
+    n,
+    ctx.RED,
+    ctx.UNSIGNED_BYTE,
+    data as Uint8Array,
+    s.z * width * height,
+  );
+  ctx.pixelStorei(ctx.UNPACK_ALIGNMENT, s.texture.unpackAlignment);
+  s.z += n;
+  if (s.z >= depth) {
+    activeLayers = null;
+    finish(s.texture);
+  }
 }
 
 /** Already on the GPU (three drew it before its turn came). */
@@ -220,6 +297,10 @@ export function drainUploads(gl: WebGLRenderer): void {
     stepStream(gl, active);
     return;
   }
+  if (activeLayers) {
+    stepLayers(gl, activeLayers);
+    return;
+  }
   const t = queue.shift();
   if (!t) return;
   if (uploaded(gl, t)) {
@@ -228,6 +309,10 @@ export function drainUploads(gl: WebGLRenderer): void {
   }
   if (streamable(gl, t)) {
     startStream(gl, t);
+    return;
+  }
+  if (streamableLayers(gl, t)) {
+    startLayers(gl, t);
     return;
   }
   gl.initTexture(t);

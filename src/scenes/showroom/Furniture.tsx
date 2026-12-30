@@ -48,6 +48,7 @@ import { pickables, type Pickable } from './inspect/geometry';
 import { registerPiece } from './inspect/registry';
 import { queueUpload } from '@/three/loaders/uploadQueue';
 import { requestWarmup, worlds } from '@/three/post/worlds';
+import { isTouchScreen } from '@/three/quality/touch';
 
 /** Registers a piece's object for inspect mode while it is mounted. */
 function usePickable(pick: Pickable | undefined, ref: RefObject<Group | null>) {
@@ -286,7 +287,8 @@ function disposeScan(root: Object3D, url: string): void {
 /** A product as its real scanned piece (Poly Haven, CC0), at its own size: the scan's origin is
  *  the centre of its footprint on the floor, turned to face +z by the build. Lit by the room. */
 function ScanPiece({ placement, pick }: { placement: Placement; pick?: Pickable }) {
-  const low = useAppStore((s) => s.tier === 'low');
+  // The low set (1024 px maps) on the low tier and on touch screens (see isTouchScreen).
+  const low = useAppStore((s) => s.tier === 'low') || isTouchScreen();
   const url = scanUrl(placement.product.slug, low);
   const gltf = useGLTF(url, false, true);
   const group = useRef<Group>(null);

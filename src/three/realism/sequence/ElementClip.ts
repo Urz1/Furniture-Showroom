@@ -1,9 +1,13 @@
 /**
  * A looping element clip (dust, sawdust, mist shot on black) held whole on the GPU: one
  * single-channel DataArrayTexture, one layer per frame. Frames are decoded in workers
- * (greyDecoder.ts) in progressive order (every 8th frame first), each written into its layer
- * once. Playback only picks layers (nearest(i)), so a clip costs nothing per frame however many
- * planes show it.
+ * (greyDecoder.ts) in progressive order (every 8th frame first) into the texture's data, and the
+ * whole array goes to the GPU once, through the upload queue, after the last frame is in. Playback
+ * only picks layers (nearest(i)), so a clip costs nothing per frame however many planes show it.
+ *
+ * One upload, not one per frame: on a phone GPU (Mali-G68) writing a layer into an array the
+ * last frame drew from stalled the page for 0.1-1 s (measured), as the driver copies the whole
+ * array first. Until the upload is done nearest() reports nothing, so no plane draws the clip.
  *
  * Clips are shared and reference-counted per id and tier (acquireElementClip); a released clip
  * stays alive for ELEMENT_CLIP.keepAliveSeconds so scrolling back into a scene finds it ready.
@@ -15,6 +19,7 @@ import {
   UnsignedByteType,
   ClampToEdgeWrapping,
 } from 'three';
+import { uploadAsync } from '@/three/loaders/uploadQueue';
 import { ELEMENT_CLIP, SEQUENCE } from './config';
 import { loadSequenceManifest } from './FrameSequence';
 import { frameUrl, type SequenceManifest } from './manifest';
@@ -39,6 +44,10 @@ export class ElementClip {
   /** 1 where the layer holds its frame. */
   private readonly ready: Uint8Array;
   private readyCount = 0;
+  /** Frames decoded or failed so far; the clip uploads when every frame has been tried. */
+  private settled = 0;
+  /** The whole array is on the GPU (until then nothing draws it). */
+  private uploaded = false;
   private readonly order: number[];
   private cursor = 0;
   private inFlight = 0;
@@ -79,14 +88,14 @@ export class ElementClip {
     return this.manifest.fps;
   }
 
-  /** Frames on the GPU so far (or queued for upload with the next render). */
+  /** Frames on the GPU (0 until the whole clip has been uploaded). */
   get loaded(): number {
-    return this.readyCount;
+    return this.uploaded ? this.readyCount : 0;
   }
 
-  /** Nearest loaded layer to frame `i` (-1 until the first frame is in). Allocation-free. */
+  /** Nearest loaded layer to frame `i` (-1 until the clip is on the GPU). Allocation-free. */
   nearest(i: number): number {
-    if (this.readyCount === 0) return -1;
+    if (!this.uploaded || this.readyCount === 0) return -1;
     const n = this.manifest.frameCount;
     const k = ((Math.floor(i) % n) + n) % n;
     return nearestAvailable(k, n, this.isReady, 1);
@@ -112,8 +121,6 @@ export class ElementClip {
         if (this.disposed) return;
         const layer = this.width * this.height;
         (this.texture.image.data as Uint8Array).set(bytes, i * layer);
-        this.texture.addLayerUpdate(i);
-        this.texture.needsUpdate = true;
         this.ready[i] = 1;
         this.readyCount++;
       })
@@ -122,8 +129,18 @@ export class ElementClip {
       })
       .finally(() => {
         this.inFlight--;
-        this.pump();
+        this.settled++;
+        if (this.settled === this.order.length) this.upload();
+        else this.pump();
       });
+  }
+
+  private upload(): void {
+    if (this.disposed || this.readyCount === 0) return;
+    this.texture.needsUpdate = true;
+    void uploadAsync(this.texture).then(() => {
+      if (!this.disposed) this.uploaded = true;
+    });
   }
 }
 

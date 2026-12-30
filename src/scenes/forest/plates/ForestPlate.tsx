@@ -157,7 +157,9 @@ function updateMist(
     const la = clip.nearest(pos);
     const lb = clip.nearest((pos + n / 2) % n);
     const ready = la >= 0 && lb >= 0;
-    u.tMist.value[i] = clip.texture;
+    // Bound only once the clip is on the GPU: binding it earlier made three upload it whole, at
+    // once, on the next frame, ahead of the upload queue's layer-by-layer streaming.
+    u.tMist.value[i] = ready ? clip.texture : null;
     u.uMistLayers.value[i]!.set(Math.max(la, 0), Math.max(lb, 0));
     if (ready) forestPlateStats.mistReady += 1;
     u.uMistMix.value[i] = (1 - Math.cos((2 * Math.PI * pos) / n)) / 2;
