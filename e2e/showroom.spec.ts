@@ -164,7 +164,9 @@ test.describe('showroom walk', () => {
         await goTo(page, at[i]!, 6);
         const name = (await panels.nth(i).locator('h2').textContent())!;
         await expect(panels.nth(i)).toHaveAttribute('data-current', '');
-        const slug = (await panels.nth(i).locator('a').getAttribute('href'))!.split('/').pop();
+        const slug = (await panels.nth(i).locator('a[href^="/showrooms/"]').getAttribute('href'))!
+          .split('/')
+          .pop();
         await page.screenshot({
           path: `e2e/screenshots/showroom-room${i + 1}-${slug}-${tier}.png`,
         });
@@ -246,7 +248,7 @@ test.describe('showroom walk', () => {
     );
     // Its panel is current and its link opens the showroom page. The rooms are story staging,
     // not branches: every panel links to the one showroom (branches.ts), by its shown name.
-    const link = panels.nth(1).locator('a');
+    const link = panels.nth(1).locator('a[href^="/showrooms/"]');
     await expect(panels.nth(1)).toHaveAttribute('data-current', '');
     const showroom = branches[0]!;
     expect(await link.getAttribute('href')).toBe(`/showrooms/${showroom.slug}`);
